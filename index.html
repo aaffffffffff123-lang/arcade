@@ -1090,8 +1090,7 @@ var RANK_MAX = 100;     // 한 판에 보여줄 줄 수
   { key:'najasin',  name:'나에게서 도망치기', chip:'#4A5766', me:'najasin_name' },
   { key:'whale',    name:'고래 칭찬하기',     chip:'#1E93B0', me:'whale_name' },
   { key:'jine',     name:'지네 못 걷기',      chip:'#C0563F', me:'jine_name' },
-  { key:'forklift', name:'지게차 연수원',     chip:'#F2600C', me:'' },
-  { key:'floor3',   name:'심야물류센터3층',   chip:'#FFC400', me:'' }
+  { key:'forklift', name:'지게차 연수원',     chip:'#F2600C', me:'' }
 ];
 
   var cache = {};              // 데이터키 → { at, data }
@@ -1140,7 +1139,6 @@ var RANK_MAX = 100;     // 한 판에 보여줄 줄 수
   put('whale_phone', d.whale_phone);
   put('whale_key', d.whale_key);
   put('forklift', d.forklift);
-  put('floor3', d.floor3);
   allState = 1;
 } else {
         if (Array.isArray(d)) put('jine', d);   // 구버전 서버가 돌려준 지네 순위
@@ -1329,22 +1327,6 @@ function drawJockey(list, mine){
     return table('<th class="r"></th><th>이름</th><th class="num">수료 점수</th><th class="num">속도전</th>', body);
   }
 
-  /* 3층 — 순위가 아니라 명단 */
-  function drawFloor3(d){
-    var rows = (d && d.rows) || [];
-    if (!rows.length) return note('아직 기록이 없습니다');
-    var body = '', n = Math.min(rows.length, RANK_MAX);
-    for (var i = 0; i < n; i++){
-      body += '<tr>' +
-                '<td class="num" style="text-align:left">' + (Number(rows[i].day) || 0) + '일차</td>' +
-                '<td class="nm"><span>' + esc(rows[i].who) + '</span></td>' +
-                '<td>' + esc(rows[i].reason) + '</td>' +
-                '<td class="num">' + esc(rows[i].date) + '</td>' +
-              '</tr>';
-    }
-    return table('<th>일차</th><th>이름</th><th>사유</th><th class="num">날짜</th>', body);
-  }
-
  function draw(key, d){
   if (d === null || d === undefined) return fail();
 
@@ -1354,7 +1336,6 @@ function drawJockey(list, mine){
   if (key === 'selflove') return drawScore(d, '회', '사랑해준 횟수', myName(key));
   if (key === 'whale')    return drawWhale(d, myName(key));
   if (key === 'forklift') return drawForklift(d);
-  if (key === 'floor3')   return drawFloor3(d);
 
   return fail();
 }
