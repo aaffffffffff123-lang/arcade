@@ -6,19 +6,19 @@
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='43' rx='25' ry='15' fill='%23111820' stroke='%231A3E8C' stroke-width='6'/%3E%3Cpath d='M32 39L43 18' stroke='%23F26B1D' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='14' r='9' fill='%23F26B1D' stroke='%231B2430' stroke-width='4'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="혐규오락실">
+<meta property="og:title" data-i18n-content="site.title" content="혐규오락실">
 <meta property="og:url" content="https://aaffffffffff123-lang.github.io/arcade/">
 <meta property="og:image" content="https://aaffffffffff123-lang.github.io/arcade/assets/og-image-v1.png">
 <meta property="og:image:secure_url" content="https://aaffffffffff123-lang.github.io/arcade/assets/og-image-v1.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1730">
 <meta property="og:image:height" content="909">
-<meta property="og:image:alt" content="혐규오락실 간판과 파란 구멍 위로 올라온 네 가닥 머리카락 얼굴">
+<meta property="og:image:alt" data-i18n-content="site.preview" content="혐규오락실 간판과 파란 구멍 위로 올라온 네 가닥 머리카락 얼굴">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="혐규오락실">
+<meta name="twitter:title" data-i18n-content="site.title" content="혐규오락실">
 <meta name="twitter:image" content="https://aaffffffffff123-lang.github.io/arcade/assets/og-image-v1.png">
-<meta name="twitter:image:alt" content="혐규오락실 간판과 파란 구멍 위로 올라온 네 가닥 머리카락 얼굴">
-<title>혐규오락실</title>
+<meta name="twitter:image:alt" data-i18n-content="site.preview" content="혐규오락실 간판과 파란 구멍 위로 올라온 네 가닥 머리카락 얼굴">
+<title data-i18n="site.title">혐규오락실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
 <style>
   :root{
@@ -73,6 +73,15 @@
   }
 
   .brand-tag{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:900;line-height:1;letter-spacing:0;color:#E0301E;}
+
+  .top-controls{display:flex;align-items:center;gap:4px;}
+  .language-picker{display:flex;align-items:center;position:relative;}
+  .language-picker svg{position:absolute;left:5px;width:16px;height:16px;pointer-events:none;}
+  .language-picker select{
+    min-height:36px;padding:0 0 0 25px;border:0;background:transparent;
+    color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .language-picker select:focus-visible{outline:3px solid var(--blue);outline-offset:1px;}
 
   a.brand[href]:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
   a.brand[href]:focus-visible{outline:4px solid var(--blue);outline-offset:3px;}
@@ -324,13 +333,26 @@
 <body>
 <div class="shell">
   <div class="top">
-    <a class="brand" id="brand" aria-label="혐규오락실"><span class="brand-tag" aria-hidden="true"><span>혐</span><span>규</span></span>오락실</a>
+    <a class="brand" id="brand" aria-label="혐규오락실" data-i18n-aria-label="site.title"><span class="brand-tag" aria-hidden="true" lang="ko"><span>혐</span><span>규</span></span><span data-i18n="site.arcade">오락실</span></a>
+    <div class="top-controls">
+      <label class="language-picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <select data-language-select aria-label="언어 선택" data-i18n-aria-label="language.label">
+          <option value="auto" data-i18n="language.auto">자동</option>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+          <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+        </select>
+      </label>
+    </div>
   </div>
 
   <div class="stage" id="stage">
     <div class="hole" id="hole"></div>
     <div class="rim"></div>
-    <a class="homebtn" id="homeBtn" target="_top" aria-label="혐규만화">
+    <a class="homebtn" id="homeBtn" target="_top" aria-label="혐규만화" data-i18n-aria-label="site.comics">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#221D1F"/>
         <g stroke="#EFF1EC" stroke-width="1.9" stroke-linecap="round" fill="none">
@@ -347,7 +369,7 @@
       </svg>
     </a>
     <button class="coinbtn" id="coinBtn" type="button"
-            aria-label="후원하기" aria-haspopup="dialog" aria-expanded="false">
+            aria-label="후원하기" data-i18n-aria-label="support.open" aria-haspopup="dialog" aria-expanded="false">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="20.5" fill="#AAB3AC" stroke="#1B2430" stroke-width="3"/>
         <circle cx="24" cy="24" r="14.5" fill="#EFF1EC" stroke="#69747B" stroke-width="2"/>
@@ -361,16 +383,26 @@
 
 <div class="support-ovl" id="supportOvl" hidden>
   <section class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
-    <h2 id="supportTitle">후원하기.</h2>
+    <h2 id="supportTitle" data-i18n="support.title">후원하기.</h2>
     <div class="support-actions">
-      <button class="support-choice" id="supportCancel" type="button">안 하기</button>
+      <button class="support-choice" id="supportCancel" type="button" data-i18n="support.cancel">안 하기</button>
       <a class="support-choice go" id="supportGo"
          href="https://qr.kakaopay.com/Ej9SOogEu"
-         target="_blank" rel="noopener noreferrer">하기</a>
+         target="_blank" rel="noopener noreferrer" data-i18n="support.confirm">하기</a>
     </div>
   </section>
 </div>
 
+<script src="game-i18n.js"></script>
+<script src="messages.js"></script>
+<script>
+const arcadeText = createGameI18n({
+  messages: arcadeMessages,
+  fallback: 'ko',
+  storageKey: 'arcade.language',
+  aliases: { zh: 'zh-Hans', 'zh-TW': 'zh-Hant', 'zh-HK': 'zh-Hant', 'zh-MO': 'zh-Hant' }
+});
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ─────────────────────────────────────────────
@@ -470,7 +502,7 @@ window.__arcadeSoundEnabled = true;
 
 /* ─────────────────────────────────────────────
    게임 목록 — url 만 채우면 버튼이 살아납니다.
-   name 을 비우면 빈 칸으로 남습니다.
+   id를 비우면 빈 칸으로 남습니다. 제목은 messages.js의 game.<id>에 둡니다.
    ───────────────────────────────────────────── */
 var ICONS = {
   selfpity:
@@ -840,41 +872,41 @@ jockey:
     '</svg>'
 };
 
-// 여기 적힌 순서가 곧 화면에 나오는 순서입니다. 카드를 더하려면 이 목록에 한 줄만 쓰면 됩니다.
+// 여기 적힌 순서가 곧 화면에 나오는 순서입니다.
 var GAMES = [
-  { name: '블록 퍼즐',              url: 'https://aaffffffffff123-lang.github.io/block-puzzle/', chip: '#FF7A5C', icon: ICONS.blockPuzzle, desc: '' },
-  { name: '기대기',                 url: 'https://aaffffffffff123-lang.github.io/lean-on-me/', chip: '#A7B69A', icon: ICONS.leanOnMe, desc: '' },
-  { name: '아슬아슬 인간 탑 쌓기',    url: 'https://aaffffffffff123-lang.github.io/pull-together/', chip: '#FF7A2E', icon: ICONS.pullTogether, desc: '' },
-  { name: '부정적인 생각 뽑기',    url: 'https://aaffffffffff123-lang.github.io/plucking-negative-energy/', chip: '#D78F86', icon: ICONS.plucking, desc: '' },
-  { name: '생명의 다리',            url: 'https://aaffffffffff123-lang.github.io/not-on-my-bridge/', chip: '#D6382D', icon: ICONS.lifeBridge, desc: '' },
-  { name: '한국창작인복지재단',     url: 'https://aaffffffffff123-lang.github.io/kcwf/',          chip: '#1F4FD8', icon: ICONS.kcwf,     desc: '' },
-  { name: '침잠하기',               url: 'https://aaffffffffff123-lang.github.io/deep-down/',      chip: '#A67C52', icon: ICONS.deepdown, desc: '' },
-  { name: '鉄拳',                 url: 'https://aaffffffffff123-lang.github.io/ironfist/',       chip: '#788590', icon: ICONS.ironfist, desc: '' },
-  { name: '인정욕구 채우기',              url: 'https://aaffffffffff123-lang.github.io/egotrip/',        chip: '#E6B74E', icon: ICONS.egotrip,   desc: '' },
-  { name: '사주도사',             url: 'https://aaffffffffff123-lang.github.io/sajudosa/',       chip: '#7B5AA6', icon: ICONS.sajudo,    desc: '' },
-  { name: '자기연민 디펜스',      url: 'https://aaffffffffff123-lang.github.io/self-pity-defense/', chip: '#C85A4B', icon: ICONS.selfpity, desc: '' },
-  { name: '거미살이',             url: 'https://aaffffffffff123-lang.github.io/spider/',        chip: '#FFD21A', icon: ICONS.spider,   desc: '' },
-  { name: '친구하자드',          url: 'https://aaffffffffff123-lang.github.io/friendhazard/', chip: '#D3122C', icon: ICONS.friendhazard, desc: '' },
-  { name: '사유의 방',            url: 'https://aaffffffffff123-lang.github.io/room-of-thought/', chip: '#7A6558', icon: ICONS.room,     desc: '' },
-    { name: 'ESTEEM LAB', url: 'https://aaffffffffff123-lang.github.io/self-esteem-meter/', chip: '#FF4A7D', icon: ICONS.esteem, desc: '' },
-  { name: '삶의 의미', url: 'https://aaffffffffff123-lang.github.io/meaning-of-life/', chip: '#349DFF', icon: ICONS.meaning, desc: '' },
-  { name: 'CRYING BOWL',          url: 'https://aaffffffffff123-lang.github.io/crying-bowl/',  chip: '#C9A15A', icon: ICONS.bowl,     desc: '' },
-  { name: '나 기르기',            url: 'https://aaffffffffff123-lang.github.io/self-cultivation/', chip: '#3FB68B', icon: ICONS.grow,     desc: '' },
-  { name: 'FIRST CONTACTS',       url: 'https://aaffffffffff123-lang.github.io/kings-orbit/',      chip: '#5269A9', icon: ICONS.orbit,    desc: '' },
-  { name: '바퀴벌레',            url: 'https://aaffffffffff123-lang.github.io/roach/',        chip: '#8A4B1E', icon: ICONS.roach,    desc: '' },
-  { name: '자키 라이더',          url: 'https://aaffffffffff123-lang.github.io/jockey-rider/', chip: '#F26B1D', icon: ICONS.jockey,   desc: '' },
-  { name: '비둘기 게임',          url: 'https://aaffffffffff123-lang.github.io/pigeon/',       chip: '#2E5B45', icon: ICONS.pigeon,   desc: '' },
-  { name: '스스로를 사랑하기',    url: 'https://aaffffffffff123-lang.github.io/selflove/',     chip: '#E8306B', icon: ICONS.selflove, desc: '' },
-  { name: '나에게서 도망치기',    url: 'https://aaffffffffff123-lang.github.io/split/',        chip: '#4A5766', icon: ICONS.split,    desc: '' },
-  { name: '고래 칭찬하기',        url: 'https://aaffffffffff123-lang.github.io/whale/',        chip: '#1E93B0', icon: ICONS.whale,    desc: '' },
-  { name: '지네 못 걷기',         url: 'https://aaffffffffff123-lang.github.io/jine/',         chip: '#C0563F', icon: ICONS.jine,     desc: '' },
-  { name: '지게차 연수원',        url: 'https://aaffffffffff123-lang.github.io/forklift/',     chip: '#F2600C', icon: ICONS.forklift, desc: '' },
-  { name: '심야물류센터3층',      url: 'https://aaffffffffff123-lang.github.io/floor3/',       chip: '#FFC400', icon: ICONS.cart,     desc: '' }
+  { id: 'block-puzzle', url: 'https://aaffffffffff123-lang.github.io/block-puzzle/', chip: '#FF7A5C', icon: ICONS.blockPuzzle, desc: '' },
+  { id: 'lean-on-me', url: 'https://aaffffffffff123-lang.github.io/lean-on-me/', chip: '#A7B69A', icon: ICONS.leanOnMe, desc: '' },
+  { id: 'pull-together', url: 'https://aaffffffffff123-lang.github.io/pull-together/', chip: '#FF7A2E', icon: ICONS.pullTogether, desc: '' },
+  { id: 'plucking-negative-energy', url: 'https://aaffffffffff123-lang.github.io/plucking-negative-energy/', chip: '#D78F86', icon: ICONS.plucking, desc: '' },
+  { id: 'not-on-my-bridge', url: 'https://aaffffffffff123-lang.github.io/not-on-my-bridge/', chip: '#D6382D', icon: ICONS.lifeBridge, desc: '' },
+  { id: 'kcwf', url: 'https://aaffffffffff123-lang.github.io/kcwf/',          chip: '#1F4FD8', icon: ICONS.kcwf,     desc: '' },
+  { id: 'deep-down', url: 'https://aaffffffffff123-lang.github.io/deep-down/',      chip: '#A67C52', icon: ICONS.deepdown, desc: '' },
+  { id: 'ironfist', url: 'https://aaffffffffff123-lang.github.io/ironfist/',       chip: '#788590', icon: ICONS.ironfist, desc: '' },
+  { id: 'egotrip', url: 'https://aaffffffffff123-lang.github.io/egotrip/',        chip: '#E6B74E', icon: ICONS.egotrip,   desc: '' },
+  { id: 'sajudosa', url: 'https://aaffffffffff123-lang.github.io/sajudosa/',       chip: '#7B5AA6', icon: ICONS.sajudo,    desc: '' },
+  { id: 'self-pity-defense', url: 'https://aaffffffffff123-lang.github.io/self-pity-defense/', chip: '#C85A4B', icon: ICONS.selfpity, desc: '' },
+  { id: 'spider', url: 'https://aaffffffffff123-lang.github.io/spider/',        chip: '#FFD21A', icon: ICONS.spider,   desc: '' },
+  { id: 'friendhazard', url: 'https://aaffffffffff123-lang.github.io/friendhazard/', chip: '#D3122C', icon: ICONS.friendhazard, desc: '' },
+  { id: 'room-of-thought', url: 'https://aaffffffffff123-lang.github.io/room-of-thought/', chip: '#7A6558', icon: ICONS.room,     desc: '' },
+  { id: 'self-esteem-meter', url: 'https://aaffffffffff123-lang.github.io/self-esteem-meter/', chip: '#FF4A7D', icon: ICONS.esteem, desc: '' },
+  { id: 'meaning-of-life', url: 'https://aaffffffffff123-lang.github.io/meaning-of-life/', chip: '#349DFF', icon: ICONS.meaning, desc: '' },
+  { id: 'crying-bowl', url: 'https://aaffffffffff123-lang.github.io/crying-bowl/',  chip: '#C9A15A', icon: ICONS.bowl,     desc: '' },
+  { id: 'self-cultivation', url: 'https://aaffffffffff123-lang.github.io/self-cultivation/', chip: '#3FB68B', icon: ICONS.grow,     desc: '' },
+  { id: 'kings-orbit', url: 'https://aaffffffffff123-lang.github.io/kings-orbit/',      chip: '#5269A9', icon: ICONS.orbit,    desc: '' },
+  { id: 'roach', url: 'https://aaffffffffff123-lang.github.io/roach/',        chip: '#8A4B1E', icon: ICONS.roach,    desc: '' },
+  { id: 'jockey-rider', url: 'https://aaffffffffff123-lang.github.io/jockey-rider/', chip: '#F26B1D', icon: ICONS.jockey,   desc: '' },
+  { id: 'pigeon', url: 'https://aaffffffffff123-lang.github.io/pigeon/',       chip: '#2E5B45', icon: ICONS.pigeon,   desc: '' },
+  { id: 'selflove', url: 'https://aaffffffffff123-lang.github.io/selflove/',     chip: '#E8306B', icon: ICONS.selflove, desc: '' },
+  { id: 'split', url: 'https://aaffffffffff123-lang.github.io/split/',        chip: '#4A5766', icon: ICONS.split,    desc: '' },
+  { id: 'whale', url: 'https://aaffffffffff123-lang.github.io/whale/',        chip: '#1E93B0', icon: ICONS.whale,    desc: '' },
+  { id: 'jine', url: 'https://aaffffffffff123-lang.github.io/jine/',         chip: '#C0563F', icon: ICONS.jine,     desc: '' },
+  { id: 'forklift', url: 'https://aaffffffffff123-lang.github.io/forklift/',     chip: '#F2600C', icon: ICONS.forklift, desc: '' },
+  { id: 'floor3', url: 'https://aaffffffffff123-lang.github.io/floor3/',       chip: '#FFC400', icon: ICONS.cart,     desc: '' }
 ];
 
 // 카드 수가 홀수면 마지막 한 칸을 빈 칸으로 채웁니다 (두 칸씩 나란히 보이도록)
 if (GAMES.length % 2 === 1) {
-  GAMES.push({ name: '' });
+  GAMES.push({ id: '' });
 }
 
 
@@ -885,7 +917,7 @@ if (GAMES.length % 2 === 1) {
   for (var i = 0; i < GAMES.length; i++) {
     var g = GAMES[i];
 
-    if (!g.name) {
+    if (!g.id) {
       var blank = document.createElement('div');
       blank.className = 'game blank';
       wrap.appendChild(blank);
@@ -897,7 +929,9 @@ if (GAMES.length % 2 === 1) {
     a.style.setProperty('--chip', g.chip);
     a.innerHTML = g.icon;
     var label = document.createElement('span');
-    label.textContent = g.name;
+    var title = document.createElement('span');
+    arcadeText.bind(title, 'game.' + g.id);
+    label.appendChild(title);
     if (g.desc) {
       var sub = document.createElement('small');
       sub.textContent = g.desc;
@@ -1402,7 +1436,7 @@ if (GAMES.length % 2 === 1) {
   soundBtn.type = 'button';
   soundBtn.className = 'soundbtn';
 
-  document.querySelector('.top').appendChild(soundBtn);
+  document.querySelector('.top-controls').appendChild(soundBtn);
 
   var chipCtx = null;
   var chipGain = null;
@@ -1433,13 +1467,13 @@ if (GAMES.length % 2 === 1) {
       chipOn ? 'true' : 'false'
     );
 
-    soundBtn.setAttribute(
-      'aria-label',
-      chipOn ? '게임 소리 끄기' : '게임 소리 켜기'
-    );
-
-    soundBtn.title =
-      chipOn ? '소리 끄기' : '소리 켜기';
+    if (soundBtn.disabled) {
+      arcadeText.bind(soundBtn, 'sound.unsupported', {}, 'aria-label');
+      arcadeText.bind(soundBtn, 'sound.unavailable', {}, 'title');
+    } else {
+      arcadeText.bind(soundBtn, chipOn ? 'sound.mute' : 'sound.unmute', {}, 'aria-label');
+      arcadeText.bind(soundBtn, chipOn ? 'sound.muteShort' : 'sound.unmuteShort', {}, 'title');
+    }
   }
 
 
@@ -1452,11 +1486,6 @@ if (GAMES.length % 2 === 1) {
       chipOn = false;
       soundBtn.disabled = true;
       paintSoundButton();
-      soundBtn.setAttribute(
-        'aria-label',
-        '소리를 지원하지 않는 브라우저입니다'
-      );
-      soundBtn.title = '소리 미지원';
       return;
     }
 
