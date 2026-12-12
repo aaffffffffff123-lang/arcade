@@ -65,7 +65,7 @@ const arcadeMessages = {
     "sound.unavailable": "Audio unavailable",
     "game.block-puzzle": "Block Puzzle",
     "game.lean-on-me": "Lean on Me",
-    "game.pull-together": "Pull Together",
+    "game.pull-together": "Wobbly Human Tower",
     "game.plucking-negative-energy": "plucking negative energy",
     "game.not-on-my-bridge": "Not on My Bridge",
     "game.kcwf": "KOREAN CREATORS WELFARE FOUNDATION",
