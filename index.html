@@ -277,14 +277,22 @@
   position:fixed;
   inset:0;
   z-index:70;
-  display:grid;
+  margin:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  border:0;
   place-items:center;
   padding:20px;
-  background:rgba(27,36,48,.42);
+  color:var(--ink);
+  background:transparent;
 }
-.support-ovl[hidden]{display:none;}
+.support-ovl[open]{display:grid;}
+.support-ovl::backdrop{background:rgba(27,36,48,.42);}
+.support-ovl [hidden]{display:none;}
 .support-sheet{
-  width:min(100%,320px);
+  width:min(100%,336px);
   padding:24px;
   background:var(--paper);
   border:3px solid var(--ink);
@@ -320,6 +328,23 @@
   transition:transform .06s ease, box-shadow .06s ease;
 }
 .support-choice.go{background:#FFC400;}
+.support-method-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-8px -8px 12px 0;}
+.support-method-header h2{margin:0;}
+.support-close{
+  display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
+  border:0;background:transparent;color:var(--ink);font:inherit;font-size:27px;cursor:pointer;
+}
+.support-close:focus-visible{outline:3px solid var(--blue);outline-offset:-4px;}
+.support-methods{display:grid;gap:12px;}
+.support-method{
+  display:flex;justify-content:flex-start;gap:12px;min-height:54px;
+  padding:8px 12px;text-align:left;line-height:1.2;
+}
+.support-method svg{flex:none;width:32px;height:32px;}
+.support-arrow{margin-left:auto;font-size:18px;}
+@media (hover:hover){
+  .support-method:hover{background:#f3f4ef;}
+}
 .support-choice:active{transform:translate(3px,3px);box-shadow:none;}
 .support-choice:focus-visible{outline:4px solid var(--blue);outline-offset:3px;}
 
@@ -370,7 +395,7 @@
       </svg>
     </a>
     <button class="coinbtn" id="coinBtn" type="button"
-            aria-label="후원하기" data-i18n-aria-label="support.open" aria-haspopup="dialog" aria-expanded="false">
+            aria-label="후원하기" data-i18n-aria-label="support.open" aria-haspopup="dialog" aria-controls="supportOvl" aria-expanded="false">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="20.5" fill="#AAB3AC" stroke="#1B2430" stroke-width="3"/>
         <circle cx="24" cy="24" r="14.5" fill="#EFF1EC" stroke="#69747B" stroke-width="2"/>
@@ -382,20 +407,36 @@
   <nav class="games" id="games"></nav>
 </div>
 
-<div class="support-ovl" id="supportOvl" hidden>
-  <section class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
-    <h2 id="supportTitle" data-i18n="support.title">후원하기.</h2>
-    <div class="support-actions">
-      <button class="support-choice" id="supportCancel" type="button" data-i18n="support.cancel">안 하기</button>
-      <a class="support-choice go" id="supportGo"
-         href="https://qr.kakaopay.com/Ej9SOogEu"
-         target="_blank" rel="noopener noreferrer" data-i18n="support.confirm">하기</a>
+<dialog class="support-ovl" id="supportOvl" aria-labelledby="supportTitle">
+  <div class="support-sheet">
+    <div id="supportIntro">
+      <h2 id="supportTitle" data-i18n="support.title">후원하기.</h2>
+      <div class="support-actions">
+        <button class="support-choice" id="supportCancel" type="button" data-i18n="support.cancel">안 하기</button>
+        <button class="support-choice go" id="supportGo" type="button" data-i18n="support.confirm">하기</button>
+      </div>
     </div>
-  </section>
-</div>
+    <div id="supportPicker" hidden>
+      <div class="support-method-header">
+        <h2 id="supportMethodTitle" data-i18n="support.method">후원 방법 선택</h2>
+        <button class="support-close" id="supportClose" type="button" aria-label="닫기" data-i18n-aria-label="support.close"><span aria-hidden="true">×</span></button>
+      </div>
+      <div class="support-methods" id="supportMethods">
+        <a class="support-choice support-method" id="supportKakao" href="https://qr.kakaopay.com/Ej9SOogEu" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#FEE500"/><path d="M16 7.8c-6.3 0-10 3.4-10 7.4 0 2.9 2.1 5.1 5.3 6.4l-1.1 4.1 5.2-3.2h.6c5.8 0 10-3.1 10-7.3 0-4.1-4.2-7.4-10-7.4Z" fill="#29221f"/></svg>
+          <span data-i18n="support.kakao">카카오페이</span><span class="support-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="support-choice support-method" id="supportCoffee" href="https://buymeacoffee.com/aaffffffffff123" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#FFDD00"/><g stroke="#202020" stroke-width="1.8" stroke-linejoin="round"><path d="m9.5 12 1.9 14h9.2l1.9-14Z" fill="#fff"/><path d="m10 15.5.9 6.5h10.2l.9-6.5Z" fill="#FFDD00"/><path d="m10 10 1-3.6h10l1 3.6M8.4 10h15.2v2.8H8.4Z" fill="#fff"/></g></svg>
+          <span lang="en">Buy Me a Coffee</span><span class="support-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <script src="game-i18n.js"></script>
-<script src="messages.js"></script>
+<script src="messages.js?v=support-methods"></script>
 <script>
 const arcadeText = createGameI18n({
   messages: arcadeMessages,
@@ -418,6 +459,11 @@ window.__arcadeSoundEnabled = true;
   var ovl = document.getElementById('supportOvl');
   var cancel = document.getElementById('supportCancel');
   var go = document.getElementById('supportGo');
+  var intro = document.getElementById('supportIntro');
+  var picker = document.getElementById('supportPicker');
+  var methods = document.getElementById('supportMethods');
+  var kakao = document.getElementById('supportKakao');
+  var coffee = document.getElementById('supportCoffee');
   var openTimer = 0;
   var opening = false;
   // User-provided reference sounds: mechanical coin drop, then two-tone chime.
@@ -445,13 +491,16 @@ window.__arcadeSoundEnabled = true;
   function show(){
     openTimer = 0;
     opening = false;
-    ovl.hidden = false;
+    intro.hidden = false;
+    picker.hidden = true;
+    ovl.setAttribute('aria-labelledby', 'supportTitle');
+    ovl.showModal();
     trigger.setAttribute('aria-expanded', 'true');
     cancel.focus();
   }
 
   function open(){
-    if (opening || !ovl.hidden) return;
+    if (opening || ovl.open) return;
 
     playCoinInsertSound();
     window.dispatchEvent(new CustomEvent('arcade:coin'));
@@ -461,9 +510,7 @@ window.__arcadeSoundEnabled = true;
     var delay = window.__arcadeCharacterReady && !reduced ? 1000 : 0;
 
     if (!delay) {
-      ovl.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
-      cancel.focus();
+      show();
       return;
     }
 
@@ -475,22 +522,38 @@ window.__arcadeSoundEnabled = true;
     if (openTimer) window.clearTimeout(openTimer);
     openTimer = 0;
     opening = false;
-    ovl.hidden = true;
+    if (ovl.open) ovl.close();
     trigger.setAttribute('aria-expanded', 'false');
     trigger.focus();
   }
 
   trigger.addEventListener('click', open);
   cancel.addEventListener('click', close);
+  document.getElementById('supportClose').addEventListener('click', close);
+  function orderMethods(){
+    var first = document.documentElement.lang === 'ko' ? kakao : coffee;
+    if (methods.firstElementChild !== first) methods.prepend(first);
+  }
   go.addEventListener('click', function(){
-    ovl.hidden = true;
-    trigger.setAttribute('aria-expanded', 'false');
+    orderMethods();
+    intro.hidden = true;
+    picker.hidden = false;
+    ovl.setAttribute('aria-labelledby', 'supportMethodTitle');
+    methods.firstElementChild.focus();
+  });
+  window.addEventListener('languagechange', orderMethods);
+  methods.addEventListener('click', function(e){
+    if (e.target.closest('a')) close();
   });
   ovl.addEventListener('click', function(e){
     if (e.target === ovl) close();
   });
+  ovl.addEventListener('cancel', function(e){
+    e.preventDefault();
+    close();
+  });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && (opening || !ovl.hidden)) close();
+    if (e.key === 'Escape' && opening) close();
   });
 })();
 
