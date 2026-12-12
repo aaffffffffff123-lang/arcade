@@ -1151,6 +1151,34 @@ if (GAMES.length % 2 === 1) {
   nose.scale.set(0.78, 0.92, 1.15);
   head.add(nose);
 
+  // Relief is measured from the front of the skull or jaw at each vertex.
+  var jawRadius = jaw.geometry.parameters.radius;
+  function faceDepth(x, y){
+    var skullFront = skull.scale.z * Math.sqrt(Math.max(0,
+      1 - (x / skull.scale.x) ** 2 - (y / skull.scale.y) ** 2));
+    var jawSection = 1 - ((x - jaw.position.x) / (jawRadius * jaw.scale.x)) ** 2
+                       - ((y - jaw.position.y) / (jawRadius * jaw.scale.y)) ** 2;
+    if (jawSection <= 0) return skullFront;
+    return Math.max(skullFront, jaw.position.z + jawRadius * jaw.scale.z * Math.sqrt(jawSection));
+  }
+
+  function mountFace(group, mesh){
+    var center = faceDepth(mesh.position.x, mesh.position.y);
+    mesh.position.z += center;
+    mesh.updateMatrix();
+    var inverse = mesh.matrix.clone().invert();
+    var vertices = mesh.geometry.attributes.position;
+    var point = new THREE.Vector3();
+    for (var i = 0; i < vertices.count; i++){
+      point.fromBufferAttribute(vertices, i).applyMatrix4(mesh.matrix);
+      point.z += faceDepth(point.x, point.y) - center;
+      point.applyMatrix4(inverse);
+      vertices.setXYZ(i, point.x, point.y, point.z);
+    }
+    mesh.geometry.computeVertexNormals();
+    group.add(mesh);
+  }
+
   // 평상시 얼굴
   var calm = new THREE.Group();
   head.add(calm);
@@ -1158,23 +1186,21 @@ if (GAMES.length % 2 === 1) {
   var calmEyes = [];
   [-1, 1].forEach(function (s) {
     var eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 20), INK);
-    eye.position.set(0.365 * s, 0.10, 0.855);
+    eye.position.set(0.365 * s, 0.10, -0.01);
     eye.scale.set(0.95, 1.18, 0.55);
-    calm.add(eye);
+    mountFace(calm, eye);
     calmEyes.push(eye);
 
-    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07), INK);
-    brow.position.set(0.375 * s, 0.40, 0.86);
+    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07, 8, 2, 1), INK);
+    brow.position.set(0.375 * s, 0.40, 0.008);
     brow.rotation.z = -0.13 * s;
-    brow.rotation.x = -0.18;
-    calm.add(brow);
+    mountFace(calm, brow);
   });
 
   var smile = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.042, 12, 32, Math.PI), INK);
-  smile.position.set(0, -0.36, 0.88);
+  smile.position.set(0, -0.36, 0.012);
   smile.rotation.z = Math.PI;
-  smile.rotation.x = -0.16;
-  calm.add(smile);
+  mountFace(calm, smile);
 
   // 코인을 넣었을 때만 보이는 신난 얼굴
   var victoryFace = new THREE.Group();
@@ -1183,40 +1209,39 @@ if (GAMES.length % 2 === 1) {
 
   [-1, 1].forEach(function (s) {
     var eyeV = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 20), INK);
-    eyeV.position.set(0.365 * s, 0.12, 0.86);
+    eyeV.position.set(0.365 * s, 0.12, -0.01);
     eyeV.scale.set(1.08, 1.42, 0.56);
-    victoryFace.add(eyeV);
+    mountFace(victoryFace, eyeV);
 
     var shine = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), TOOTH);
-    shine.position.set(0.365 * s - 0.035, 0.18, 0.945);
+    shine.position.set(0.365 * s - 0.035, 0.18, 0.069);
     shine.scale.set(0.82, 1.08, 0.42);
-    victoryFace.add(shine);
+    mountFace(victoryFace, shine);
 
-    var browV = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.055, 0.07), INK);
-    browV.position.set(0.375 * s, 0.46, 0.86);
+    var browV = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.055, 0.07, 8, 2, 1), INK);
+    browV.position.set(0.375 * s, 0.46, 0.008);
     browV.rotation.z = -0.22 * s;
-    browV.rotation.x = -0.18;
-    victoryFace.add(browV);
+    mountFace(victoryFace, browV);
 
     var cheekV = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), BLUSH);
-    cheekV.position.set(0.54 * s, -0.19, 0.76);
+    cheekV.position.set(0.54 * s, -0.19, -0.014);
     cheekV.scale.set(1.0, 0.68, 0.28);
-    victoryFace.add(cheekV);
+    mountFace(victoryFace, cheekV);
   });
 
   var victoryMouth = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 22), INK);
-  victoryMouth.position.set(0, -0.40, 0.85);
+  victoryMouth.position.set(0, -0.40, -0.008);
   victoryMouth.scale.set(1.34, 1.13, 0.36);
-  victoryFace.add(victoryMouth);
+  mountFace(victoryFace, victoryMouth);
 
-  var victoryTeeth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.065, 0.028), TOOTH);
-  victoryTeeth.position.set(0, -0.325, 0.935);
-  victoryFace.add(victoryTeeth);
+  var victoryTeeth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.065, 0.028, 8, 2, 1), TOOTH);
+  victoryTeeth.position.set(0, -0.325, 0.067);
+  mountFace(victoryFace, victoryTeeth);
 
   var victoryTongue = new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 14), TONGUE);
-  victoryTongue.position.set(0, -0.50, 0.937);
+  victoryTongue.position.set(0, -0.50, 0.068);
   victoryTongue.scale.set(1.15, 0.52, 0.26);
-  victoryFace.add(victoryTongue);
+  mountFace(victoryFace, victoryTongue);
 
   // 어지러운 얼굴
   var dizzy = new THREE.Group();
@@ -1226,26 +1251,24 @@ if (GAMES.length % 2 === 1) {
   [-1, 1].forEach(function (s) {
     for (var r = 0; r < 2; r++) {
       var ring = new THREE.Mesh(new THREE.TorusGeometry(0.06 + r * 0.055, 0.022, 10, 28), INK);
-      ring.position.set(0.365 * s, 0.10, 0.86 - r * 0.005);
-      ring.rotation.x = -0.12;
-      dizzy.add(ring);
+      ring.position.set(0.365 * s, 0.10, 0.009);
+      mountFace(dizzy, ring);
     }
     var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 16), BLUSH);
-    cheek.position.set(0.53 * s, -0.20, 0.76);
+    cheek.position.set(0.53 * s, -0.20, -0.013);
     cheek.scale.set(1.0, 0.68, 0.28);
-    dizzy.add(cheek);
+    mountFace(dizzy, cheek);
 
-    var browD = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.07), INK);
-    browD.position.set(0.375 * s, 0.44, 0.85);
+    var browD = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.07, 8, 2, 1), INK);
+    browD.position.set(0.375 * s, 0.44, 0.008);
     browD.rotation.z = 0.30 * s;
-    browD.rotation.x = -0.18;
-    dizzy.add(browD);
+    mountFace(dizzy, browD);
   });
 
   var mouthO = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 20), INK);
-  mouthO.position.set(0, -0.40, 0.86);
+  mouthO.position.set(0, -0.40, -0.005);
   mouthO.scale.set(1.05, 0.85, 0.35);
-  dizzy.add(mouthO);
+  mountFace(dizzy, mouthO);
 
   // 우는 얼굴
   var cry = new THREE.Group();
@@ -1255,29 +1278,27 @@ if (GAMES.length % 2 === 1) {
   [-1, 1].forEach(function (s) {
     // 질끈 감은 눈
     var shut = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.038, 10, 26, Math.PI), INK);
-    shut.position.set(0.365 * s, 0.06, 0.855);
-    shut.rotation.x = -0.14;
-    cry.add(shut);
+    shut.position.set(0.365 * s, 0.06, 0.012);
+    mountFace(cry, shut);
 
     // 안쪽이 올라간 눈썹
-    var browC = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07), INK);
-    browC.position.set(0.375 * s, 0.42, 0.85);
+    var browC = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07, 8, 2, 1), INK);
+    browC.position.set(0.375 * s, 0.42, 0.008);
     browC.rotation.z = -0.34 * s;
-    browC.rotation.x = -0.18;
-    cry.add(browC);
+    mountFace(cry, browC);
 
     // 얻어맞은 자국
     var sore = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16), SORE);
-    sore.position.set(0.56 * s, -0.14, 0.74);
+    sore.position.set(0.56 * s, -0.14, -0.014);
     sore.scale.set(1.0, 0.72, 0.26);
-    cry.add(sore);
+    mountFace(cry, sore);
   });
 
   // 벌린 입
   var wail = new THREE.Mesh(new THREE.SphereGeometry(0.19, 26, 22), INK);
-  wail.position.set(0, -0.44, 0.84);
+  wail.position.set(0, -0.44, -0.008);
   wail.scale.set(1.0, 1.15, 0.35);
-  cry.add(wail);
+  mountFace(cry, wail);
 
   // 눈물 — 눈꼬리에서 흘러내린다
   var tears = new THREE.Group();
@@ -1303,28 +1324,27 @@ if (GAMES.length % 2 === 1) {
 
   [-1, 1].forEach(function (s) {
     var eyeA = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 20), INK);
-    eyeA.position.set(0.365 * s, 0.11, 0.855);
+    eyeA.position.set(0.365 * s, 0.11, -0.01);
     eyeA.scale.set(1.02, 1.42, 0.55);
-    angry.add(eyeA);
+    mountFace(angry, eyeA);
 
     // 안쪽이 내려온 눈썹
-    var browA = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.062, 0.07), INK);
-    browA.position.set(0.375 * s, 0.42, 0.85);
+    var browA = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.062, 0.07, 8, 2, 1), INK);
+    browA.position.set(0.375 * s, 0.42, 0.008);
     browA.rotation.z = 0.40 * s;
-    browA.rotation.x = -0.18;
-    angry.add(browA);
+    mountFace(angry, browA);
 
     var flush = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), MAD);
-    flush.position.set(0.52 * s, -0.16, 0.74);
+    flush.position.set(0.52 * s, -0.16, -0.015);
     flush.scale.set(1.0, 0.80, 0.24);
-    angry.add(flush);
+    mountFace(angry, flush);
   });
 
   // 앙다문 입
   var grim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.045, 12, 32, Math.PI), INK);
-  grim.position.set(0, -0.34, 0.88);
-  grim.rotation.x = -0.16;
-  angry.add(grim);
+  grim.position.set(0, -0.48, 0.012);
+  grim.scale.y = 0.70;
+  mountFace(angry, grim);
 
 
 
@@ -1340,50 +1360,49 @@ if (GAMES.length % 2 === 1) {
     var eye = new THREE.Mesh(
       new THREE.SphereGeometry(0.13, 20, 16), INK
     );
-    eye.position.set(0.365 * s, 0.045, 0.88);
+    eye.position.set(0.365 * s, 0.045, -0.01);
     eye.scale.set(0.95, 0.94, 0.55);
-    sleep.add(eye);
+    mountFace(sleep, eye);
     gameEyes.push(eye);
 
     var brow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.29, 0.05, 0.07), INK
+      new THREE.BoxGeometry(0.29, 0.05, 0.07, 8, 2, 1), INK
     );
-    brow.position.set(0.375 * s, 0.37, 0.88);
+    brow.position.set(0.375 * s, 0.37, 0.008);
     brow.rotation.z = 0.10 * s;
-    sleep.add(brow);
+    mountFace(sleep, brow);
   });
 
   var gameMouth = new THREE.Mesh(
-    new THREE.BoxGeometry(0.17, 0.035, 0.035), INK
+    new THREE.BoxGeometry(0.17, 0.035, 0.035, 8, 2, 1), INK
   );
-  gameMouth.position.set(0, -0.40, 0.93);
-  sleep.add(gameMouth);
+  gameMouth.position.set(0, -0.40, 0.005);
+  mountFace(sleep, gameMouth);
 
   // 코인 승리 포즈 전용 팔 — 게임기/팻말 손과 분리한다.
   var victoryRig = new THREE.Group();
   victoryRig.visible = false;
   head.add(victoryRig);
 
-  function victoryLimb(a, b, radiusA, radiusB){
-    var start = new THREE.Vector3(a[0], a[1], a[2]);
-    var end = new THREE.Vector3(b[0], b[1], b[2]);
-    var direction = end.clone().sub(start);
-    var limb = new THREE.Mesh(
-      new THREE.CylinderGeometry(radiusB, radiusA, direction.length(), 18),
-      SKIN
-    );
+  var shirt = new THREE.MeshStandardMaterial({color:0x536981, roughness:0.94});
+  var chestProfile = [
+    [0, -2.55], [0.64, -2.55], [0.73, -1.72], [0.74, -1.50],
+    [0.70, -1.39], [0.61, -1.31], [0.45, -1.23], [0.32, -1.22]
+  ].map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+  var chest = new THREE.Mesh(new THREE.LatheGeometry(chestProfile, 36), shirt);
+  chest.scale.z = 0.79;
+  victoryRig.add(chest);
 
-    limb.position.copy(start).add(end).multiplyScalar(0.5);
-    limb.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      direction.normalize()
-    );
-    victoryRig.add(limb);
+  function victoryLimb(parent, end, radiusA, radiusB, material){
+    var limb = new THREE.Mesh(new THREE.CylinderGeometry(radiusB, radiusA, end.length(), 20), material);
+    limb.position.copy(end).multiplyScalar(0.5);
+    limb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().normalize());
+    parent.add(limb);
   }
 
-  function victoryFist(x, y, z, innerSide, scale){
+  function victoryFist(parent, wrist, innerSide, scale){
     var fist = new THREE.Group();
-    fist.position.set(x, y, z);
+    fist.position.copy(wrist);
     fist.scale.setScalar(scale);
 
     var palm = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 20), SKIN);
@@ -1403,18 +1422,33 @@ if (GAMES.length % 2 === 1) {
     thumb.rotation.z = -0.50 * innerSide;
     fist.add(thumb);
 
-    victoryRig.add(fist);
+    parent.add(fist);
   }
 
-  // 화면 오른쪽 팔은 머리 위로, 왼쪽 팔은 몸 옆에서 굽힌다.
-  victoryLimb([ 0.72, -0.88, 0.08], [ 1.07, -0.18, 0.25], 0.15, 0.13);
-  victoryLimb([ 1.07, -0.18, 0.25], [ 0.98,  1.00, 0.36], 0.14, 0.12);
-  victoryFist(0.98, 1.24, 0.40, -1, 1.0);
+  // Each chain starts inside the shirt. The forearm and fist turn around the same elbow.
+  function victoryArm(side, elbowOffset, wristOffset, fistScale){
+    var shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.60, -1.42, 0.01);
+    victoryRig.add(shoulder);
+    var sleeveEnd = elbowOffset.clone().multiplyScalar(0.35);
+    victoryLimb(shoulder, elbowOffset, 0.145, 0.127, SKIN);
+    victoryLimb(shoulder, sleeveEnd, 0.205, 0.17, shirt);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 14), shirt);
+    shoulder.add(cap);
 
-  victoryLimb([-0.72, -0.88, 0.08], [-1.08, -0.52, 0.27], 0.15, 0.13);
-  victoryLimb([-1.08, -0.52, 0.27], [-0.96, -0.12, 0.50], 0.14, 0.12);
-  victoryFist(-0.94, 0.08, 0.56, 1, 0.84);
+    var elbow = new THREE.Group();
+    elbow.position.copy(elbowOffset);
+    shoulder.add(elbow);
+    elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), SKIN));
+    victoryLimb(elbow, wristOffset, 0.134, 0.112, SKIN);
+    victoryFist(elbow, wristOffset, -side, fistScale);
+    return {shoulder:shoulder, elbow:elbow};
+  }
 
+  var raisedArm = victoryArm(1, new THREE.Vector3(0.63, 1.13, 0.13),
+                                new THREE.Vector3(-0.09, 1.37, 0.18), 1.0);
+  var bentArm = victoryArm(-1, new THREE.Vector3(-0.52, 0.46, 0.21),
+                                new THREE.Vector3(0.11, 0.80, 0.29), 0.84);
 
   // 가로형 휴대용 게임기 + 전용 손
   // 기존 팻말과 팻말용 손은 그대로 둔다.
@@ -1519,6 +1553,8 @@ if (GAMES.length % 2 === 1) {
 
   var chipCtx = null;
   var chipGain = null;
+  var gestureGain = null;
+  var gestureNoise = null;
   var chipOn = window.__arcadeSoundEnabled !== false;
   var chipLevel = -1;
 
@@ -1574,15 +1610,19 @@ if (GAMES.length % 2 === 1) {
         chipGain = chipCtx.createGain();
         chipGain.gain.value = 0;
         chipGain.connect(chipCtx.destination);
+        gestureGain = chipCtx.createGain();
+        gestureGain.gain.value = chipOn && !document.hidden ? 1 : 0;
+        gestureGain.connect(chipCtx.destination);
+        gestureNoise = chipCtx.createBuffer(1, Math.ceil(chipCtx.sampleRate * 0.25), chipCtx.sampleRate);
+        var samples = gestureNoise.getChannelData(0);
+        for (var i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
         chipCtx.onstatechange = paintSoundButton;
       }
 
       if (chipCtx.state !== 'running'){
-        chipCtx.resume().catch(function(){});
+        return chipCtx.resume().catch(function(){});
       }
     } catch(e) {}
-
-    paintSoundButton();
   }
 
   function gateChipAudio(active){
@@ -1604,6 +1644,7 @@ if (GAMES.length % 2 === 1) {
   soundBtn.addEventListener('click', function(){
     chipOn = !chipOn;
     window.__arcadeSoundEnabled = chipOn;
+    if (gestureGain) gestureGain.gain.value = chipOn && !document.hidden ? 1 : 0;
 
     if (chipOn){
       unlockChipAudio();
@@ -1621,11 +1662,61 @@ if (GAMES.length % 2 === 1) {
   }, true);
 
   document.addEventListener('visibilitychange', function(){
+    if (gestureGain) gestureGain.gain.value = chipOn && !document.hidden ? 1 : 0;
     if (document.hidden) gateChipAudio(false);
   });
 
   paintSoundButton();
 
+  function playGesture(kind, speed){
+    if (!chipOn || document.hidden || !chipCtx || chipCtx.state !== 'running' || !gestureNoise) return;
+    var hit = kind === 'hit';
+    var strength = Math.min(1, speed / 24);
+    var now = chipCtx.currentTime;
+    var duration = hit ? 0.058 : 0.10 + strength * 0.09;
+    var noise = chipCtx.createBufferSource();
+    noise.buffer = gestureNoise;
+    var filter = chipCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = hit ? 0.75 : 1.1;
+    filter.frequency.setValueAtTime(hit ? 1550 : 620 + 900 * strength, now);
+    filter.frequency.exponentialRampToValueAtTime(hit ? 510 : 280, now + duration);
+    var envelope = chipCtx.createGain();
+    envelope.gain.setValueAtTime(0.0001, now);
+    envelope.gain.linearRampToValueAtTime(hit ? 0.30 : 0.13 + 0.17 * strength, now + (hit ? 0.003 : 0.028));
+    envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    noise.connect(filter).connect(envelope).connect(gestureGain);
+    noise.onended = function(){ noise.disconnect(); filter.disconnect(); envelope.disconnect(); };
+    noise.start(now);
+    noise.stop(now + duration);
+
+    if (hit){
+      var thud = chipCtx.createOscillator();
+      var body = chipCtx.createGain();
+      thud.frequency.setValueAtTime(195, now);
+      thud.frequency.exponentialRampToValueAtTime(62, now + 0.092);
+      body.gain.setValueAtTime(0.0001, now);
+      body.gain.linearRampToValueAtTime(0.28, now + 0.005);
+      body.gain.exponentialRampToValueAtTime(0.0001, now + 0.105);
+      thud.connect(body).connect(gestureGain);
+      thud.onended = function(){ thud.disconnect(); body.disconnect(); };
+      thud.start(now);
+      thud.stop(now + 0.11);
+    }
+  }
+
+  // Touch browsers may grant audio playback only when the finger lifts.
+  function releaseSound(kind, speed){
+    if (!chipOn || document.hidden) return;
+    var resumed = unlockChipAudio();
+    if (!chipCtx) return;
+    if (chipCtx.state === 'running') { playGesture(kind, speed); return; }
+    if (!resumed) return;
+    var releasedAt = performance.now();
+    resumed.then(function(){
+      if (performance.now() - releasedAt < 300) playGesture(kind, speed);
+    });
+  }
 
   // 녹음 파일 없이 합성하는 8비트 효과음
   function chipSound(kind){
@@ -1929,6 +2020,16 @@ if (GAMES.length % 2 === 1) {
   var lastX = 0, lastY = 0, lastT = 0;
   var dragVel = 0;
   var movedX = 0, movedY = 0, downT = 0;
+  var userSpin = false, swished = false, spinTravel = 0, lastSwish = -1;
+  function trackSpinSound(radians, speed){
+    spinTravel += Math.abs(radians);
+    if (!chipOn || document.hidden || !chipCtx || chipCtx.state !== 'running') return;
+    if (spinTravel < (swished ? Math.PI * 0.8 : 0.16) || chipCtx.currentTime - lastSwish < 0.16) return;
+    spinTravel = 0;
+    swished = true;
+    lastSwish = chipCtx.currentTime;
+    playGesture('spin', speed);
+  }
   var isDizzy = false;
   var dizzyHold = 0;
   var cryT = 0, hitT = 0, angryT = 0, hideT = 0, wakeT = 0, victoryT = 0;
@@ -1954,6 +2055,7 @@ if (GAMES.length % 2 === 1) {
 
   function celebrateCoin(){
     wake();
+    userSpin = false;
     victoryT = VICTORY_TIME;
     cryT = 0;
     hitT = 0;
@@ -1964,10 +2066,13 @@ if (GAMES.length % 2 === 1) {
     sleeping = false;
     vel = 0;
 
-    if (signPhase === 'rise' || signPhase === 'hold') {
-      signPhase = 'fall';
-      signT = 0;
-    }
+    // Stow the props and their separate hands before raising the fists.
+    gameShow = 0;
+    gameRig.visible = false;
+    signShown = 0;
+    signGroup.visible = false;
+    signPhase = 'wait';
+    signT = 0;
   }
 
   window.addEventListener('arcade:coin', celebrateCoin);
@@ -1975,6 +2080,7 @@ if (GAMES.length % 2 === 1) {
 
   function punch() {
     if (hideT > 0) return;
+    releaseSound('hit', 0);
     wake();
     if (clock - lastHit > COMBO) hits = 0;
     hits++;
@@ -1999,6 +2105,10 @@ if (GAMES.length % 2 === 1) {
   stage.addEventListener('pointerdown', function (e) {
     if (e.target && e.target.closest && e.target.closest('.homebtn, .coinbtn')) return;
     if (pointerId !== null) return;
+    unlockChipAudio();
+    userSpin = false;
+    swished = false;
+    spinTravel = 0;
     pointerId = e.pointerId;
     dragging = true;
     dragVel = 0;
@@ -2023,6 +2133,10 @@ if (GAMES.length % 2 === 1) {
     movedY += Math.abs(e.clientY - lastY);
     angle += dx * 0.011;
     dragVel = dragVel * 0.55 + (dx * 0.011 / dt) * 0.45;
+    if (movedX > 10 && movedX > movedY){
+      userSpin = true;
+      trackSpinSound(dx * 0.011, Math.abs(dragVel));
+    }
     lastX = e.clientX;
     lastY = e.clientY;
     lastT = now;
@@ -2034,10 +2148,18 @@ if (GAMES.length % 2 === 1) {
     dragging = false;
     pointerId = null;
     stage.classList.remove('dragging');
-    if (cancelled) return;   // 세로 스크롤로 넘어간 경우 — 때린 게 아니다
+    if (cancelled) { userSpin = false; return; }
     // 거의 안 움직이고 짧게 눌렀으면 때린 것으로 친다
     if (movedX < 9 && movedY < 12 && performance.now() - downT < 350) punch();
-    else vel = Math.max(-40, Math.min(40, dragVel));
+    else {
+      vel = Math.max(-40, Math.min(40, dragVel));
+      if (userSpin && !swished && spinTravel >= 0.16 && chipOn &&
+          (!chipCtx || chipCtx.state !== 'running')){
+        swished = true;
+        spinTravel = 0;
+        releaseSound('spin', Math.abs(vel));
+      }
+    }
   }
   stage.addEventListener('pointerup', function (e) { endDrag(e, false); });
   stage.addEventListener('pointercancel', function (e) { endDrag(e, true); });
@@ -2103,6 +2225,8 @@ if (GAMES.length % 2 === 1) {
       var target = reduced ? 0 : (sleeping ? 0.16 : IDLE);
       vel = target + (vel - target) * Math.exp(-dt / TAU);
       angle += vel * dt;
+      if (userSpin && Math.abs(vel) >= 2) trackSpinSound(vel * dt, Math.abs(vel));
+      else userSpin = false;
     }
 
   
@@ -2143,10 +2267,13 @@ if (GAMES.length % 2 === 1) {
     if (reduced && mode === 'victory') victoryShow = 1;
 
     victoryRig.visible = mode === 'victory';
-    victoryRig.position.y = reduced ? 0 : -0.46 * (1 - victoryShow);
-    victoryRig.rotation.z = -0.025 * victoryShow +
-      Math.sin(victoryElapsed * 13) * 0.012 * victoryShow;
-    victoryRig.scale.setScalar(0.96 + victoryShow * 0.04);
+    if (victoryRig.visible) {
+      var pump = reduced ? 0 : Math.sin(victoryElapsed * 13) * 0.045 * victoryShow;
+      raisedArm.shoulder.rotation.z = -0.32 * (1 - victoryShow) + pump;
+      raisedArm.elbow.rotation.z = 0.40 * (1 - victoryShow);
+      bentArm.shoulder.rotation.z = 0.21 * (1 - victoryShow) - pump;
+      bentArm.elbow.rotation.z = -0.24 * victoryShow;
+    }
 
     /* 눈 깜빡임 */
     if (mode === 'calm') {
@@ -2163,11 +2290,9 @@ if (GAMES.length % 2 === 1) {
       for (var i = 0; i < drops.length; i++) {
         var d = drops[i];
         var p = (clock * 0.85 + d.userData.offset) % 1;
-        d.position.set(
-          0.50 * d.userData.side + p * 0.05 * d.userData.side,
-          0.02 - p * 1.35,
-          0.82 - p * 0.20
-        );
+        var tearX = (0.50 + p * 0.05) * d.userData.side;
+        var tearY = 0.02 - p * 1.35;
+        d.position.set(tearX, tearY, faceDepth(tearX, Math.max(-0.48, tearY)) + 0.035);
         var grow = Math.min(1, p * 5);
         d.scale.set(grow, 1.5 * grow, 0.8 * grow);
         d.material.opacity = 0.9 * fade;
