@@ -1097,12 +1097,6 @@ if (GAMES.length % 2 === 1) {
   skull.scale.set(1, 1.07, 0.97);
   head.add(skull);
 
-  // 턱
-  var jaw = new THREE.Mesh(new THREE.SphereGeometry(0.66, 40, 32), SKIN);
-  jaw.position.set(0, -0.56, 0.10);
-  jaw.scale.set(0.98, 0.86, 0.95);
-  head.add(jaw);
-
   /* 머리카락 — 정수리에서 앞으로 네 가닥, 뒤로 네 가닥.
      두피를 따라 내려앉은 모양이라 서 있지 않습니다. */
   function strand(offset, dir, phiEnd) {
@@ -1151,32 +1145,9 @@ if (GAMES.length % 2 === 1) {
   nose.scale.set(0.78, 0.92, 1.15);
   head.add(nose);
 
-  // Relief is measured from the front of the skull or jaw at each vertex.
-  var jawRadius = jaw.geometry.parameters.radius;
   function faceDepth(x, y){
-    var skullFront = skull.scale.z * Math.sqrt(Math.max(0,
+    return skull.scale.z * Math.sqrt(Math.max(0,
       1 - (x / skull.scale.x) ** 2 - (y / skull.scale.y) ** 2));
-    var jawSection = 1 - ((x - jaw.position.x) / (jawRadius * jaw.scale.x)) ** 2
-                       - ((y - jaw.position.y) / (jawRadius * jaw.scale.y)) ** 2;
-    if (jawSection <= 0) return skullFront;
-    return Math.max(skullFront, jaw.position.z + jawRadius * jaw.scale.z * Math.sqrt(jawSection));
-  }
-
-  function mountFace(group, mesh){
-    var center = faceDepth(mesh.position.x, mesh.position.y);
-    mesh.position.z += center;
-    mesh.updateMatrix();
-    var inverse = mesh.matrix.clone().invert();
-    var vertices = mesh.geometry.attributes.position;
-    var point = new THREE.Vector3();
-    for (var i = 0; i < vertices.count; i++){
-      point.fromBufferAttribute(vertices, i).applyMatrix4(mesh.matrix);
-      point.z += faceDepth(point.x, point.y) - center;
-      point.applyMatrix4(inverse);
-      vertices.setXYZ(i, point.x, point.y, point.z);
-    }
-    mesh.geometry.computeVertexNormals();
-    group.add(mesh);
   }
 
   // 평상시 얼굴
@@ -1186,21 +1157,23 @@ if (GAMES.length % 2 === 1) {
   var calmEyes = [];
   [-1, 1].forEach(function (s) {
     var eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 20), INK);
-    eye.position.set(0.365 * s, 0.10, -0.01);
+    eye.position.set(0.365 * s, 0.10, 0.855);
     eye.scale.set(0.95, 1.18, 0.55);
-    mountFace(calm, eye);
+    calm.add(eye);
     calmEyes.push(eye);
 
-    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07, 8, 2, 1), INK);
-    brow.position.set(0.375 * s, 0.40, 0.008);
+    var brow = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07), INK);
+    brow.position.set(0.375 * s, 0.40, 0.86);
     brow.rotation.z = -0.13 * s;
-    mountFace(calm, brow);
+    brow.rotation.x = -0.18;
+    calm.add(brow);
   });
 
   var smile = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.042, 12, 32, Math.PI), INK);
-  smile.position.set(0, -0.36, 0.012);
+  smile.position.set(0, -0.36, 0.88);
   smile.rotation.z = Math.PI;
-  mountFace(calm, smile);
+  smile.rotation.x = -0.16;
+  calm.add(smile);
 
   // 코인을 넣었을 때만 보이는 신난 얼굴
   var victoryFace = new THREE.Group();
@@ -1209,39 +1182,40 @@ if (GAMES.length % 2 === 1) {
 
   [-1, 1].forEach(function (s) {
     var eyeV = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 20), INK);
-    eyeV.position.set(0.365 * s, 0.12, -0.01);
+    eyeV.position.set(0.365 * s, 0.12, 0.86);
     eyeV.scale.set(1.08, 1.42, 0.56);
-    mountFace(victoryFace, eyeV);
+    victoryFace.add(eyeV);
 
     var shine = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), TOOTH);
-    shine.position.set(0.365 * s - 0.035, 0.18, 0.069);
+    shine.position.set(0.365 * s - 0.035, 0.18, 0.945);
     shine.scale.set(0.82, 1.08, 0.42);
-    mountFace(victoryFace, shine);
+    victoryFace.add(shine);
 
-    var browV = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.055, 0.07, 8, 2, 1), INK);
-    browV.position.set(0.375 * s, 0.46, 0.008);
+    var browV = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.055, 0.07), INK);
+    browV.position.set(0.375 * s, 0.46, 0.86);
     browV.rotation.z = -0.22 * s;
-    mountFace(victoryFace, browV);
+    browV.rotation.x = -0.18;
+    victoryFace.add(browV);
 
     var cheekV = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), BLUSH);
-    cheekV.position.set(0.54 * s, -0.19, -0.014);
+    cheekV.position.set(0.54 * s, -0.19, 0.76);
     cheekV.scale.set(1.0, 0.68, 0.28);
-    mountFace(victoryFace, cheekV);
+    victoryFace.add(cheekV);
   });
 
   var victoryMouth = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 22), INK);
-  victoryMouth.position.set(0, -0.40, -0.008);
+  victoryMouth.position.set(0, -0.40, 0.85);
   victoryMouth.scale.set(1.34, 1.13, 0.36);
-  mountFace(victoryFace, victoryMouth);
+  victoryFace.add(victoryMouth);
 
-  var victoryTeeth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.065, 0.028, 8, 2, 1), TOOTH);
-  victoryTeeth.position.set(0, -0.325, 0.067);
-  mountFace(victoryFace, victoryTeeth);
+  var victoryTeeth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.065, 0.028), TOOTH);
+  victoryTeeth.position.set(0, -0.325, 0.935);
+  victoryFace.add(victoryTeeth);
 
   var victoryTongue = new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 14), TONGUE);
-  victoryTongue.position.set(0, -0.50, 0.068);
+  victoryTongue.position.set(0, -0.50, 0.937);
   victoryTongue.scale.set(1.15, 0.52, 0.26);
-  mountFace(victoryFace, victoryTongue);
+  victoryFace.add(victoryTongue);
 
   // 어지러운 얼굴
   var dizzy = new THREE.Group();
@@ -1251,24 +1225,26 @@ if (GAMES.length % 2 === 1) {
   [-1, 1].forEach(function (s) {
     for (var r = 0; r < 2; r++) {
       var ring = new THREE.Mesh(new THREE.TorusGeometry(0.06 + r * 0.055, 0.022, 10, 28), INK);
-      ring.position.set(0.365 * s, 0.10, 0.009);
-      mountFace(dizzy, ring);
+      ring.position.set(0.365 * s, 0.10, 0.86 - r * 0.005);
+      ring.rotation.x = -0.12;
+      dizzy.add(ring);
     }
     var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 16), BLUSH);
-    cheek.position.set(0.53 * s, -0.20, -0.013);
+    cheek.position.set(0.53 * s, -0.20, 0.76);
     cheek.scale.set(1.0, 0.68, 0.28);
-    mountFace(dizzy, cheek);
+    dizzy.add(cheek);
 
-    var browD = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.07, 8, 2, 1), INK);
-    browD.position.set(0.375 * s, 0.44, 0.008);
+    var browD = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.07), INK);
+    browD.position.set(0.375 * s, 0.44, 0.85);
     browD.rotation.z = 0.30 * s;
-    mountFace(dizzy, browD);
+    browD.rotation.x = -0.18;
+    dizzy.add(browD);
   });
 
   var mouthO = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 20), INK);
-  mouthO.position.set(0, -0.40, -0.005);
+  mouthO.position.set(0, -0.40, 0.86);
   mouthO.scale.set(1.05, 0.85, 0.35);
-  mountFace(dizzy, mouthO);
+  dizzy.add(mouthO);
 
   // 우는 얼굴
   var cry = new THREE.Group();
@@ -1278,27 +1254,29 @@ if (GAMES.length % 2 === 1) {
   [-1, 1].forEach(function (s) {
     // 질끈 감은 눈
     var shut = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.038, 10, 26, Math.PI), INK);
-    shut.position.set(0.365 * s, 0.06, 0.012);
-    mountFace(cry, shut);
+    shut.position.set(0.365 * s, 0.06, 0.855);
+    shut.rotation.x = -0.14;
+    cry.add(shut);
 
     // 안쪽이 올라간 눈썹
-    var browC = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07, 8, 2, 1), INK);
-    browC.position.set(0.375 * s, 0.42, 0.008);
+    var browC = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.07), INK);
+    browC.position.set(0.375 * s, 0.42, 0.85);
     browC.rotation.z = -0.34 * s;
-    mountFace(cry, browC);
+    browC.rotation.x = -0.18;
+    cry.add(browC);
 
     // 얻어맞은 자국
     var sore = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16), SORE);
-    sore.position.set(0.56 * s, -0.14, -0.014);
+    sore.position.set(0.56 * s, -0.14, 0.74);
     sore.scale.set(1.0, 0.72, 0.26);
-    mountFace(cry, sore);
+    cry.add(sore);
   });
 
   // 벌린 입
   var wail = new THREE.Mesh(new THREE.SphereGeometry(0.19, 26, 22), INK);
-  wail.position.set(0, -0.44, -0.008);
+  wail.position.set(0, -0.44, 0.84);
   wail.scale.set(1.0, 1.15, 0.35);
-  mountFace(cry, wail);
+  cry.add(wail);
 
   // 눈물 — 눈꼬리에서 흘러내린다
   var tears = new THREE.Group();
@@ -1324,27 +1302,29 @@ if (GAMES.length % 2 === 1) {
 
   [-1, 1].forEach(function (s) {
     var eyeA = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 20), INK);
-    eyeA.position.set(0.365 * s, 0.11, -0.01);
+    eyeA.position.set(0.365 * s, 0.11, 0.855);
     eyeA.scale.set(1.02, 1.42, 0.55);
-    mountFace(angry, eyeA);
+    angry.add(eyeA);
 
     // 안쪽이 내려온 눈썹
-    var browA = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.062, 0.07, 8, 2, 1), INK);
-    browA.position.set(0.375 * s, 0.42, 0.008);
+    var browA = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.062, 0.07), INK);
+    browA.position.set(0.375 * s, 0.42, 0.85);
     browA.rotation.z = 0.40 * s;
-    mountFace(angry, browA);
+    browA.rotation.x = -0.18;
+    angry.add(browA);
 
     var flush = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), MAD);
-    flush.position.set(0.52 * s, -0.16, -0.015);
+    flush.position.set(0.52 * s, -0.16, 0.74);
     flush.scale.set(1.0, 0.80, 0.24);
-    mountFace(angry, flush);
+    angry.add(flush);
   });
 
   // 앙다문 입
-  var grim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.045, 12, 32, Math.PI), INK);
-  grim.position.set(0, -0.48, 0.012);
-  grim.scale.y = 0.70;
-  mountFace(angry, grim);
+  var frownLine = new THREE.CatmullRomCurve3([
+    [-0.15, -0.393], [0, -0.338], [0.15, -0.393]
+  ].map(function(p){ return new THREE.Vector3(p[0], p[1], faceDepth(p[0], p[1]) + 0.003); }));
+  var grim = new THREE.Mesh(new THREE.TubeGeometry(frownLine, 20, 0.026, 10, false), INK);
+  angry.add(grim);
 
 
 
@@ -1360,24 +1340,24 @@ if (GAMES.length % 2 === 1) {
     var eye = new THREE.Mesh(
       new THREE.SphereGeometry(0.13, 20, 16), INK
     );
-    eye.position.set(0.365 * s, 0.045, -0.01);
+    eye.position.set(0.365 * s, 0.045, 0.88);
     eye.scale.set(0.95, 0.94, 0.55);
-    mountFace(sleep, eye);
+    sleep.add(eye);
     gameEyes.push(eye);
 
     var brow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.29, 0.05, 0.07, 8, 2, 1), INK
+      new THREE.BoxGeometry(0.29, 0.05, 0.07), INK
     );
-    brow.position.set(0.375 * s, 0.37, 0.008);
+    brow.position.set(0.375 * s, 0.37, 0.88);
     brow.rotation.z = 0.10 * s;
-    mountFace(sleep, brow);
+    sleep.add(brow);
   });
 
   var gameMouth = new THREE.Mesh(
-    new THREE.BoxGeometry(0.17, 0.035, 0.035, 8, 2, 1), INK
+    new THREE.BoxGeometry(0.17, 0.035, 0.035), INK
   );
-  gameMouth.position.set(0, -0.40, 0.005);
-  mountFace(sleep, gameMouth);
+  gameMouth.position.set(0, -0.40, 0.93);
+  sleep.add(gameMouth);
 
   // 코인 승리 포즈 전용 팔 — 게임기/팻말 손과 분리한다.
   var victoryRig = new THREE.Group();
@@ -1445,10 +1425,10 @@ if (GAMES.length % 2 === 1) {
     return {shoulder:shoulder, elbow:elbow};
   }
 
-  var raisedArm = victoryArm(1, new THREE.Vector3(0.63, 1.13, 0.13),
-                                new THREE.Vector3(-0.09, 1.37, 0.18), 1.0);
-  var bentArm = victoryArm(-1, new THREE.Vector3(-0.52, 0.46, 0.21),
-                                new THREE.Vector3(0.11, 0.80, 0.29), 0.84);
+  var raisedArm = victoryArm(1, new THREE.Vector3(0.65, 1.02, 0.08),
+                                new THREE.Vector3(0.05, 1.30, 0.08), 1.0);
+  var bentArm = victoryArm(-1, new THREE.Vector3(-0.54, 0.39, 0.08),
+                                new THREE.Vector3(-0.24, 0.65, 0.11), 0.84);
 
   // 가로형 휴대용 게임기 + 전용 손
   // 기존 팻말과 팻말용 손은 그대로 둔다.
@@ -2033,6 +2013,7 @@ if (GAMES.length % 2 === 1) {
   var isDizzy = false;
   var dizzyHold = 0;
   var cryT = 0, hitT = 0, angryT = 0, hideT = 0, wakeT = 0, victoryT = 0;
+  var victoryFraming = 0;
   var hits = 0, lastHit = -99;
   var clock = 0, lastAct = 0;
   var sleeping = false;
@@ -2054,6 +2035,12 @@ if (GAMES.length % 2 === 1) {
   }
 
   function celebrateCoin(){
+    if (pointerId !== null){
+      if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
+      dragging = false;
+      pointerId = null;
+      stage.classList.remove('dragging');
+    }
     wake();
     userSpin = false;
     victoryT = VICTORY_TIME;
@@ -2104,7 +2091,7 @@ if (GAMES.length % 2 === 1) {
 
   stage.addEventListener('pointerdown', function (e) {
     if (e.target && e.target.closest && e.target.closest('.homebtn, .coinbtn')) return;
-    if (pointerId !== null) return;
+    if (pointerId !== null || victoryT > 0) return;
     unlockChipAudio();
     userSpin = false;
     swished = false;
@@ -2209,11 +2196,13 @@ if (GAMES.length % 2 === 1) {
       clock - lastAct > SLEEP_AFTER;
 
     /* 회전 */
-    if (dragging) {
+    if (victoryT > 0) {
+      var remainingTurn = Math.atan2(Math.sin(angle), Math.cos(angle));
+      angle -= remainingTurn * (reduced ? 1 : 1 - Math.exp(-14 * dt));
+    } else if (dragging) {
       // pointermove 에서 angle 을 직접 돌린다
     } else if (
       hiding ||
-      victoryT > 0 ||
       sleeping ||
       signPhase === 'rise' ||
       signPhase === 'hold'
@@ -2266,13 +2255,23 @@ if (GAMES.length % 2 === 1) {
     victoryShow = victoryShow * victoryShow * (3 - 2 * victoryShow);
     if (reduced && mode === 'victory') victoryShow = 1;
 
-    victoryRig.visible = mode === 'victory';
+    // Frame the hands inside the blue rim, then show the pose facing the viewer.
+    var framingTarget = mode === 'victory' ? 1 : 0;
+    if (victoryFraming !== framingTarget) {
+      var framingStep = reduced ? 1 : dt / 0.20;
+      victoryFraming = framingTarget ? Math.min(1, victoryFraming + framingStep)
+                                    : Math.max(0, victoryFraming - framingStep);
+      var ease = victoryFraming * victoryFraming * (3 - 2 * victoryFraming);
+      camera.zoom = 1 - 0.38 * ease;
+      camera.updateProjectionMatrix();
+    }
+    victoryRig.visible = mode === 'victory' && victoryFraming >= 0.98 && Math.cos(angle) > 0.99;
     if (victoryRig.visible) {
-      var pump = reduced ? 0 : Math.sin(victoryElapsed * 13) * 0.045 * victoryShow;
-      raisedArm.shoulder.rotation.z = -0.32 * (1 - victoryShow) + pump;
-      raisedArm.elbow.rotation.z = 0.40 * (1 - victoryShow);
-      bentArm.shoulder.rotation.z = 0.21 * (1 - victoryShow) - pump;
-      bentArm.elbow.rotation.z = -0.24 * victoryShow;
+      var pump = reduced ? 0 : Math.sin(victoryElapsed * 13) * 0.018 * victoryShow;
+      raisedArm.shoulder.rotation.z = -0.04 * (1 - victoryShow) + pump;
+      raisedArm.elbow.rotation.x = 0.24 * (1 - victoryShow);
+      bentArm.shoulder.rotation.z = 0.025 * (1 - victoryShow) - pump;
+      bentArm.elbow.rotation.z = 0.035 * victoryShow;
     }
 
     /* 눈 깜빡임 */
