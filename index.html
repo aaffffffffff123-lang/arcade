@@ -127,6 +127,21 @@
     cursor:default;
   }
 
+  /* Small repeating tiles drift independently, including while the page scrolls. */
+  .winter-sky{
+    position:fixed; inset:0; overflow:hidden; z-index:3; pointer-events:none;
+  }
+  .winter-sky > div{
+    position:absolute; inset:-320px -80px 0;
+    animation:flurries 10s linear infinite;
+  }
+  .winter-sky > div + div{animation-duration:6.8s;}
+  @keyframes flurries{
+    0%{transform:translate(0,0);}
+    50%{transform:translate(42px,160px);}
+    100%{transform:translate(0,320px);}
+  }
+  @media (prefers-reduced-motion:reduce){.winter-sky{display:none;}}
   .stage{
     margin:clamp(22px,6vh,48px) 0 clamp(24px,5vh,40px);
     width:min(74vw,44vh,360px);
@@ -1853,6 +1868,30 @@ if (GAMES.length % 2 === 1) {
   var updateCostume = christmas ? dressReindeer() : null;
 
   function dressReindeer(){
+    if (!reduced){
+      var sky = document.createElement('div');
+      sky.className = 'winter-sky';
+      sky.setAttribute('aria-hidden','true');
+      [1.5,2.6].forEach(function(radius){
+        var tile = document.createElement('canvas');
+        tile.width = tile.height = 640;
+        var ctx = tile.getContext('2d');
+        ctx.scale(2,2);
+        ctx.fillStyle = 'rgba(255,255,255,0.89)';
+        ctx.strokeStyle = 'rgba(110,156,196,0.36)';
+        for (var i=0; i<(radius<2 ? 19 : 9); i++){
+          ctx.beginPath();
+          ctx.arc(5+Math.random()*310,5+Math.random()*310,radius*(0.6+Math.random()*0.5),0,Math.PI*2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        var layer = document.createElement('div');
+        layer.style.backgroundImage = 'url('+tile.toDataURL()+')';
+        layer.style.backgroundSize = '320px 320px';
+        sky.appendChild(layer);
+      });
+      document.body.appendChild(sky);
+    }
     head.scale.setScalar(0.91);
     renderer.domElement.classList.add("festive");
     shirt.color.setHex(0x824627);
@@ -1903,22 +1942,36 @@ if (GAMES.length % 2 === 1) {
     ball(santa,red,0,0.12,0,0.21,0.20,0.17);
     ball(santa,INK,0,0.09,0,0.218,0.052,0.18);
     ball(santa,gold,0,0.09,0.18,0.046,0.045,0.018);
-    ball(santa,TOOTH,0,0.335,0.04,0.242,0.208,0.21);
-    ball(santa,SKIN,0,0.402,0.125,0.201,0.128,0.149);
-    ball(santa,TOOTH,0,0.267,0.162,0.187,0.112,0.105);
-    ball(santa,BLUSH,0,0.36,0.283,0.058,0.045,0.04);
-    part(santa,new THREE.ConeGeometry(0.235,0.30,20),red,0.042,0.637,0.067).rotation.z = -0.36;
-    ball(santa,TOOTH,0,0.514,0.075,0.26,0.061,0.223);
-    ball(santa,TOOTH,0.16,0.742,0.085,0.077,0.077,0.077);
+    var dollHead = new THREE.Group();
+    santa.add(dollHead);
+    dollHead.position.y = 0.23;
+    var face = new THREE.Group();
+    dollHead.add(face);
+    face.position.y = -0.23;
+    var mittens = [], dollEyes = [], reins = [], hands = [];
+    ball(face,TOOTH,0,0.335,0.04,0.242,0.208,0.21);
+    ball(face,SKIN,0,0.402,0.125,0.201,0.128,0.149);
+    ball(face,TOOTH,0,0.267,0.162,0.187,0.112,0.105);
+    ball(face,BLUSH,0,0.36,0.283,0.058,0.045,0.04);
+    part(face,new THREE.ConeGeometry(0.235,0.30,20),red,0.042,0.637,0.067).rotation.z = -0.36;
+    ball(face,TOOTH,0,0.514,0.075,0.26,0.061,0.223);
+    ball(face,TOOTH,0.16,0.742,0.085,0.077,0.077,0.077);
     var horns = [];
     [-1,1].forEach(function(s){
       ball(bow,red,s*0.195,0,0,0.155,0.135,0.075).rotation.z = s*0.28;
-      ball(santa,INK,s*0.09,0.412,0.26,0.024,0.032,0.018);
+      dollEyes.push(ball(face,INK,s*0.09,0.412,0.26,0.024,0.032,0.018));
       ball(santa,red,s*0.167,0,0.14,0.081,0.13,0.085);
       ball(santa,INK,s*0.18,-0.094,0.212,0.093,0.079,0.114);
-      ball(santa,red,s*0.236,0.167,0.036,0.144,0.07,0.075).rotation.z = -s*0.45;
-      ball(santa,INK,s*0.347,0.11,0.076,0.073,0.075,0.074);
-      cord(band,gold,0.018,[[s*0.347,1.25,0.166],[s*0.51,1.084,0.22],[s*0.79,1.046,0.07]]);
+      var arm = new THREE.Group();
+      santa.add(arm);
+      arm.position.set(s*0.15,0.19,0.05);
+      arm.scale.x = s;
+      mittens.push(arm);
+      ball(arm,red,0.11,0,0,0.143,0.071,0.071);
+      ball(arm,TOOTH,0.185,0,0,0.036,0.078,0.078);
+      hands.push(ball(arm,INK,0.247,0,0,0.078,0.076,0.075));
+      var rein = part(band,new THREE.CylinderGeometry(0.018,0.018,1,6),gold,0,0,0);
+      reins.push(rein);
       var horn = new THREE.Group();
       band.add(horn);
       horns.push(horn);
@@ -1933,14 +1986,202 @@ if (GAMES.length % 2 === 1) {
       ball(horn,red,0.06,0.095,0,0.124,0.074,0.116).rotation.z = -0.52;
     });
 
-    return function(mode,dt){
+    var carrier = new THREE.Group();
+    scene.add(carrier);
+    carrier.add(head);
+    var parcel = new THREE.Group();
+    mittens[0].add(parcel);
+    parcel.position.set(0.25,0,0.03);
+    function box(w,h,d,mat,x,y,z){
+      part(parcel,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
+    }
+    var pine = new THREE.MeshStandardMaterial({color:0x008352});
+    box(0.41,0.34,0.33,pine,0,0.205,0);
+    box(0.45,0.076,0.36,pine,0,0.35,0);
+    box(0.077,0.36,0.37,gold,0,0.21,0);
+    box(0.46,0.055,0.37,gold,0,0.32,0);
+    [-1,1].forEach(function(s){
+      ball(parcel,gold,s*0.072,0.433,0,0.10,0.054,0.062).rotation.z = s*0.45;
+    });
+
+    function limit(v){return Math.max(0,Math.min(1,v));}
+    function ease(v){v=limit(v);return v*v*(3-2*v);}
+    function pulse(t,start,end,ramp){
+      return ease((t-start)/ramp)*ease((end-t)/ramp);
+    }
+
+    // Keep the settled snow attached to its surface. Loose snow moves in scene space.
+    var ice = new THREE.MeshBasicMaterial({color:0xf8fdff,toneMapped:false});
+    var caps = [];
+    function cap(parent,x,y,z,w,h,d){
+      caps.push(ball(parent,ice,x,y,z,w,h,d));
+    }
+    cap(face,0.16,0.795,0.09,0.089,0.045,0.087);
+    cap(face,-0.07,0.63,0.14,0.12,0.048,0.101);
+    horns.forEach(function(h){
+      cap(h,0.26,0.744,0,0.108,0.06,0.098);
+      cap(h,0.55,0.57,0,0.092,0.048,0.086);
+      cap(h,0.04,0.65,0,0.085,0.048,0.084);
+    });
+    [-1,1].forEach(function(s){
+      cap(head,s*0.4,0.993,0.32,0.26,0.08,0.14);
+      cap(head,s*0.20,1.015,0.43,0.15,0.074,0.135);
+    });
+    var flake = ball(head,ice,0,0,0,0.065,0.065,0.065);
+    var breath = new THREE.Group();
+    head.add(breath);
+    var mist = new THREE.MeshBasicMaterial({color:0xf4fcff,toneMapped:false,transparent:true,depthWrite:false});
+    ball(breath,mist,0,0,0,0.16,0.128,0.096);
+    ball(breath,mist,0.13,0.03,0,0.12,0.087,0.07);
+    ball(breath,mist,-0.12,0.05,0,0.10,0.09,0.07);
+
+    var burst = new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,5),ice,36);
+    burst.frustumCulled = false;
+    scene.add(burst);
+    var dot = new THREE.Object3D(), grains = [];
+    for (var i=0;i<burst.count;i++) grains.push({p:new THREE.Vector3(),v:new THREE.Vector3()});
+    var depth = 0, age = 2, spun = false, lastPunch = -99;
+    function scatter(turn){
+      if (depth < 0.045) return;
+      age = 0;
+      carrier.updateMatrixWorld(true);
+      grains.forEach(function(g,i){
+        g.p.setFromMatrixPosition(caps[i%caps.length].matrixWorld);
+        g.v.set((Math.random()-0.5)*3.4+turn*g.p.z,
+          Math.random()*1.4+0.2,(Math.random()-0.5)*2-turn*g.p.x);
+        g.size = (0.022+Math.random()*0.052)*Math.min(1,0.38+depth);
+      });
+      depth = 0;
+    }
+    function snow(dt,turn,hit,sneeze){
+      var fast = Math.abs(turn)>1.8;
+      if (hit || sneeze || (fast && !spun)) scatter(hit || sneeze ? 0 : turn);
+      spun = fast;
+      if (!fast && hideT<=0 && hitT<=0 && !sneeze) depth = Math.min(1,depth+dt/9);
+      caps.forEach(function(c,i){
+        var amount = ease((depth-(i%3)*0.065)/0.82);
+        c.visible = amount>0;
+        c.scale.y = (i>=8 ? 0.08 : 0.057)*amount;
+        c.scale.x = (i>=8 ? (i%2===0 ? 0.26 : 0.15) : 0.10)*Math.sqrt(amount);
+        c.scale.z = c.scale.x*0.85;
+      });
+      age += dt;
+      burst.visible = age < 1.05;
+      if (!burst.visible) return;
+      grains.forEach(function(g,i){
+        g.v.y -= dt*6.8;
+        g.p.addScaledVector(g.v,dt);
+        dot.position.copy(g.p);
+        dot.scale.setScalar(g.size*limit((1.05-age)*3));
+        dot.updateMatrix();
+        burst.setMatrixAt(i,dot.matrix);
+      });
+      burst.instanceMatrix.needsUpdate = true;
+    }
+    var nextFlake=12.8, nextNap=24, nextWave=0.22;
+    var sneezeAt=-100, napAt=-100, waveAt=-100, launched=false;
+    var lean=0, look=0;
+    var grip=new THREE.Vector3(), anchor=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
+    function holdRein(i){
+      var rein=reins[i];
+      if (!rein.visible) return;
+      // Resolve the hand in headband coordinates, including Santa's lean during a spin.
+      grip.set(0,0,0);
+      for (var node=hands[i];node!==band;node=node.parent){
+        node.updateMatrix();
+        grip.applyMatrix4(node.matrix);
+      }
+      anchor.set(i===0 ? -0.77 : 0.77,1.04,0.06);
+      rein.position.lerpVectors(grip,anchor,0.5);
+      rein.scale.y=grip.distanceTo(anchor);
+      rein.quaternion.setFromUnitVectors(up,grip.sub(anchor).normalize());
+    }
+
+    return function(mode,dt,victoryShow){
       var wobble = reduced || hitT <= 0 ? 0 : Math.sin((HIT_TIME-hitT)*35)*hitT/HIT_TIME;
-      var tilt = mode === 'angry' ? -0.25 : 0;
+      var tilt = mode === 'angry' && !hideT ? -0.25 : 0;
       band.rotation.z += (tilt - band.rotation.z)*Math.min(1,dt*12);
       horns[0].rotation.z = 0.27*wobble;
       horns[1].rotation.z = -0.27*wobble;
       bow.rotation.z = 0.43*wobble;
-      santa.rotation.z = -0.22*wobble - 0.35*band.rotation.z;
+      var quiet = !reduced && !dragging && !hideT && Math.cos(angle)>0.96 &&
+        (mode==='sleep' || mode==='calm');
+      var free = quiet && signShown < 0.01 && signPhase==='wait';
+      if (!quiet) waveAt = -100;
+      if (!free) napAt = sneezeAt = -100;
+      if (free && clock>=nextFlake && clock-napAt>3){
+        sneezeAt=clock; nextFlake=clock+25+Math.random()*7; launched=false;
+      } else if (free && clock>=nextNap && clock-sneezeAt>3){
+        napAt=clock; nextNap=clock+44+Math.random()*15;
+      } else if (quiet && clock>=nextWave && clock-sneezeAt>3 && clock-napAt>3){
+        waveAt=clock; nextWave=clock+16+Math.random()*4;
+      }
+      var waveTime=clock-waveAt, nap=clock-napAt, t=clock-sneezeAt;
+      var wave=pulse(waveTime,0,1.65,0.27);
+      var nod=pulse(nap,0,2.05,0.91)+0.62*pulse(nap,1.35,2.1,0.20);
+      var startle=pulse(nap,2.02,2.5,0.13);
+      var inhale=pulse(t,0.84,1.49,0.23);
+      var achoo=pulse(t,1.38,2.2,0.17);
+      var jump=limit((t-1.42)/0.65);
+      var flight=4*jump*(1-jump);
+      var hitArc=reduced || hideT>0 ? 0 : Math.sin(Math.PI*limit(hitT/HIT_TIME));
+      var lifting=mode==='victory' ? victoryShow : 0;
+      var elapsed=HIDE_TOTAL-hideT;
+      var peek=hideT>0 ? pulse(elapsed,0.55,1.4,0.2) : 0;
+      // A long swipe still sheds snow when a slow device delivers few pointer events.
+      var spinSpeed = vel;
+      if (dragging){
+        var swipe = Math.min(8,movedX*0.077);
+        spinSpeed = (Math.sign(dragVel) || 1)*Math.max(Math.abs(dragVel),swipe);
+      }
+      var turn=!reduced && userSpin && !hideT && !victoryT ?
+        Math.max(-5,Math.min(5,spinSpeed*0.65)) : 0;
+      lean += (turn/5-lean)*Math.min(1,dt*10);
+      look += (gameShow-look)*Math.min(1,dt*5);
+      var punched=lastHit!==lastPunch;
+      lastPunch=lastHit;
+      var launch=t>=1.42 && t<2 && !launched;
+      if (launch) launched=true;
+      if (!reduced) snow(dt,turn,punched,launch);
+      else {caps.forEach(function(c){c.visible=false;});burst.visible=false;}
+
+      // Dip the rider's mount so both the leap and the landing fit inside the canvas.
+      carrier.position.y = -0.40*achoo-0.15*hitArc-0.115*lifting-0.075*startle;
+      carrier.rotation.x = 0.082*achoo-0.055*inhale;
+      gameRig.position.y -= 0.33*achoo;
+      flake.visible = t>=0 && t<1.42;
+      flake.position.set(0.17*Math.sin(t*6)*(1-limit(t/0.9)),0.06+1.52*(1-limit(t/0.93)),1.115);
+      if (t<2.25){
+        var eyes=mode==='sleep' ? gameEyes : calmEyes;
+        eyes.forEach(function(eye){eye.scale.y=(mode==='sleep'?0.94:1.18)*(1-0.94*limit(inhale+achoo));});
+      }
+      var puff = achoo ? jump : ((clock+2.1)%5.6)/1.13;
+      breath.visible = !reduced && !hideT && !victoryT && puff<1 && (achoo>0 || t>2.25);
+      if (breath.visible){
+        breath.position.set((achoo ? -1 : 1)*(0.12+0.62*puff),-0.23-0.20*puff,1.21+puff*0.6);
+        breath.scale.setScalar((0.25+puff)*(achoo ? 1.8 : 1));
+        mist.opacity = Math.sin(Math.PI*puff)*0.66;
+      }
+
+      santa.position.y = 1.14+0.43*flight+0.145*hitArc+0.08*startle+0.93*peek;
+      santa.position.x = -0.08*lean-0.2*peek;
+      santa.rotation.z = -0.22*wobble - 0.35*band.rotation.z + 0.47*lean + 0.14*flight;
+      santa.rotation.x = -0.22*Math.abs(lean)-0.2*flight;
+      dollHead.rotation.x = 0.4*look*(1-wave)+0.86*nod-0.52*startle;
+      dollHead.rotation.y = peek*Math.sin((elapsed-0.87)*8)*0.57;
+      dollEyes.forEach(function(eye){eye.scale.y=0.032*(1-0.92*limit(nod)+0.4*startle);});
+      var surprise=Math.max(flight,hitArc,startle);
+      mittens[0].rotation.z=0.43-1.03*lifting-1.2*surprise;
+      mittens[1].rotation.z=-0.43+wave*(1.28+0.48*Math.sin(waveTime*15))+1.2*surprise;
+      parcel.visible=lifting>0.01;
+      parcel.scale.setScalar(lifting);
+      parcel.rotation.z=mittens[0].rotation.z;
+      parcel.position.z=0.04-0.55*(1-lifting);
+      parcel.position.x=0.25-0.27*(1-lifting);
+      reins[0].visible=surprise<0.1 && lifting<0.1 && peek<0.1;
+      reins[1].visible=surprise<0.1 && wave<0.1 && peek<0.1;
+
+      holdRein(0); holdRein(1);
       nose.material.emissiveIntensity = mode === 'sleep' ? 0 : mode === 'victory' ? 2.2 :
         0.30 + (reduced ? 0 : 0.26*Math.sin(clock*3.2));
     };
@@ -2310,7 +2551,7 @@ if (GAMES.length % 2 === 1) {
       // pointermove 에서 angle 을 직접 돌린다
     } else if (
       hiding ||
-      (christmas && angryT > 0) ||
+      (christmas && (angryT > 0 || (!userSpin && clock < 2.1 && cryT <= 0))) ||
       sleeping ||
       signPhase === 'rise' ||
       signPhase === 'hold'
@@ -2438,6 +2679,8 @@ if (GAMES.length % 2 === 1) {
       else if (e < 1.75) drop = -2.55 + 1.35 * ((e - 1.35) / 0.40);       // 눈만 빼꼼
       else if (e < 2.65) drop = -1.20 + Math.sin(clock * 3.2) * 0.03;
       else               drop = -1.20 * (1 - Math.min(1, (e - 2.65) / 0.75));
+      // Leave only Santa's head above the lower rim during the first dip.
+      if (christmas) drop -= 0.72*Math.max(0,(-drop-1.2)/1.35);
       y += drop;
       rz = 0;
       rx = 0;
@@ -2498,7 +2741,7 @@ if (GAMES.length % 2 === 1) {
     head.position.x += (px - head.position.x) * Math.min(1, dt * 16);
     head.position.y += (y - head.position.y) * Math.min(1, dt * 14);
 
-    if (updateCostume) updateCostume(mode,dt);
+    if (updateCostume) updateCostume(mode,dt,victoryShow);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
