@@ -298,6 +298,12 @@
   .coinbtn svg{width:44px;height:44px;}
 }
 
+.afdian-profile{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:20px;
+  color:var(--blue-dark);font-size:13px;font-weight:700;text-underline-offset:3px;
+}
+.afdian-profile:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+
 /* 후원 확인창 */
 .support-ovl{
   position:fixed;
@@ -319,6 +325,8 @@
 .support-ovl [hidden]{display:none;}
 .support-sheet{
   width:min(100%,336px);
+  max-height:100%;
+  overflow-y:auto;
   padding:24px;
   background:var(--paper);
   border:3px solid var(--ink);
@@ -367,6 +375,7 @@
   padding:8px 12px;text-align:left;line-height:1.2;
 }
 .support-method svg{flex:none;width:32px;height:32px;}
+.support-method small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#465365;}
 .support-arrow{margin-left:auto;font-size:18px;}
 @media (hover:hover){
   .support-method:hover{background:#f3f4ef;}
@@ -446,6 +455,9 @@
   </div>
 
   <nav class="games" id="games"></nav>
+  <a class="afdian-profile" id="afdian" href="https://afdian.com/a/aaffffffffff123" target="_blank" rel="noopener noreferrer">
+    <span lang="zh-Hans">爱发电</span> · @aaffffffffff123 <span aria-hidden="true">↗</span>
+  </a>
 </div>
 
 <dialog class="support-ovl" id="supportOvl" aria-labelledby="supportTitle">
@@ -471,13 +483,18 @@
           <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#FFDD00"/><g stroke="#202020" stroke-width="1.8" stroke-linejoin="round"><path d="m9.5 12 1.9 14h9.2l1.9-14Z" fill="#fff"/><path d="m10 15.5.9 6.5h10.2l.9-6.5Z" fill="#FFDD00"/><path d="m10 10 1-3.6h10l1 3.6M8.4 10h15.2v2.8H8.4Z" fill="#fff"/></g></svg>
           <span lang="en">Buy Me a Coffee</span><span class="support-arrow" aria-hidden="true">↗</span>
         </a>
+        <a class="support-choice support-method" id="supportAfdian" href="https://afdian.com/order/create?user_id=80200852f99511f1a39252540083324c&amp;remark=&amp;affiliate_code=" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#8758DF"/><path d="M18 5 8 18h7l-1 9 10-14h-7Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span><span lang="zh-Hans">爱发电</span> Afdian<small data-i18n="support.afdianMethods">위챗페이 · 알리페이</small></span>
+          <span class="support-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </div>
 </dialog>
 
 <script src="game-i18n.js"></script>
-<script src="messages.js?v=coin-slot"></script>
+<script src="messages.js?v=afdian-1"></script>
 <script>
 const arcadeText = createGameI18n({
   messages: arcadeMessages,
@@ -507,6 +524,7 @@ var christmas = arcadeDate.getMonth() === 11 && arcadeDate.getDate() <= 26;
   var methods = document.getElementById('supportMethods');
   var kakao = document.getElementById('supportKakao');
   var coffee = document.getElementById('supportCoffee');
+  var afdian = document.getElementById('supportAfdian');
   var openTimer = 0;
   var opening = false;
   // User-provided reference sounds: mechanical coin drop, then two-tone chime.
@@ -585,8 +603,12 @@ var christmas = arcadeDate.getMonth() === 11 && arcadeDate.getDate() <= 26;
   cancel.addEventListener('click', close);
   document.getElementById('supportClose').addEventListener('click', close);
   function orderMethods(){
-    var first = document.documentElement.lang === 'ko' ? kakao : coffee;
-    if (methods.firstElementChild !== first) methods.prepend(first);
+    var lang = document.documentElement.lang;
+    var order = lang === 'zh-Hans' ? [afdian, coffee, kakao] :
+                lang === 'ko' ? [kakao, coffee, afdian] : [coffee, kakao, afdian];
+    order.forEach(function(link, i){
+      if (methods.children[i] !== link) methods.insertBefore(link, methods.children[i]);
+    });
   }
   go.addEventListener('click', function(){
     orderMethods();
