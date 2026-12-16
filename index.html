@@ -1731,7 +1731,11 @@ if (GAMES.length % 2 === 1) {
 
   // The crossfaded passage between chimes contains just the sleigh-bell rattle.
   var spinBells, spinLoop;
+  // Slow drags and busy frames can deliver pointer moves in short batches.
+  // Keep the same loop (and beat) only while the pointer is still held.
+  var RATTLE_HOLD_MS = 450, rattleUntil = 0;
   function stopRattle(){
+    rattleUntil = 0;
     if (!spinLoop) return;
     var now = chipCtx.currentTime;
     spinLoop.gain.gain.setTargetAtTime(0,now,0.016);
@@ -2543,6 +2547,7 @@ if (GAMES.length % 2 === 1) {
     if (pointerId !== null || victoryT > 0) return;
     unlockChipAudio();
     userSpin = false;
+    rattleUntil = 0;
     swished = false;
     spinTravel = 0;
     pointerId = e.pointerId;
@@ -2571,6 +2576,7 @@ if (GAMES.length % 2 === 1) {
     dragVel = dragVel * 0.55 + (dx * 0.011 / dt) * 0.45;
     if (movedX > 10 && movedX > movedY){
       userSpin = true;
+      if (christmas && dx && chipOn && !document.hidden) rattleUntil = now + RATTLE_HOLD_MS;
       trackSpinSound(dx * 0.011, Math.abs(dragVel));
     }
     lastX = e.clientX;
@@ -2603,6 +2609,7 @@ if (GAMES.length % 2 === 1) {
   }
   stage.addEventListener('pointerup', function (e) { endDrag(e, false); });
   stage.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+  stage.addEventListener('lostpointercapture', function (e) { endDrag(e, true); });
 
  
 
@@ -2678,7 +2685,7 @@ if (GAMES.length % 2 === 1) {
 
     // Ignore idle rotation and automatic turns back to the front.
     if (christmas){
-      var moving = dragging && userSpin && now-lastT<110;
+      var moving = dragging && userSpin && performance.now() < rattleUntil;
       updateRattle(moving || coasting);
     }
 
