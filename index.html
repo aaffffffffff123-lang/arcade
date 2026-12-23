@@ -991,7 +991,7 @@ function fitNearPlane(renderer, opts) {
 }
 </script>
 <script src="game-i18n.js"></script>
-<script src="messages.js?v=ad50730a0b"></script>
+<script src="messages.js?v=ca3192a134"></script>
 <script>
 const arcadeText = createGameI18n({
   messages: arcadeMessages,
@@ -1142,6 +1142,24 @@ var christmas = arcadeDate.getMonth() === 11 && arcadeDate.getDate() <= 26;
    id를 비우면 빈 칸으로 남습니다. 제목은 messages.js의 game.<id>에 둡니다.
    ───────────────────────────────────────────── */
 var ICONS = {
+  belittle:
+    '<svg class="ico" viewBox="0 0 40 30" aria-hidden="true">' +
+      '<defs><clipPath id="belittleHead"><path d="M26.77 12.16A10.5 10.5 0 1 1 19.73 5.86A5.8 5.8 0 0 0 26.77 12.16Z"/></clipPath></defs>' +
+      '<path d="M26.77 12.16A10.5 10.5 0 1 1 19.73 5.86A5.8 5.8 0 0 0 26.77 12.16Z" fill="#F4CE9E"/>' +
+      '<g clip-path="url(#belittleHead)">' +
+        '<path d="M4 16C4 3 14 -1 24 1H32V10.6C29.6 11.6 27 12 24.6 11.4L22.6 12.7L21 11.2L18.2 12.4L16.6 11L13.4 12.2C11.2 12.5 9 13.9 7.2 16.6Z" fill="#28252E"/>' +
+        '<circle cx="25.5" cy="6.5" r="7.5" fill="#FBE2BC"/>' +
+      '</g>' +
+      '<path d="M26.77 12.16A10.5 10.5 0 1 1 19.73 5.86A5.8 5.8 0 0 0 26.77 12.16Z" fill="none" stroke="#1B2430" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<g fill="#F49166" opacity=".55"><ellipse cx="9.6" cy="20.4" rx="1.6" ry="1"/><ellipse cx="22.7" cy="20.1" rx="1.6" ry="1"/></g>' +
+      '<g stroke="#1B2430" stroke-linecap="round" fill="none">' +
+        '<path d="M10.4 14.5H14M17.4 13.5C18.4 12.6 20 12.4 21.3 13.1" stroke-width="1.4"/>' +
+        '<path d="M10.6 17.2H14.4M17.6 16.9H21.4M13.2 22.1C15.2 22.8 17.4 22.4 19.5 20.2" stroke-width="1.5"/>' +
+      '</g>' +
+      '<g fill="#1B2430"><path d="M11.3 17.5A1.65 1.65 0 0 0 14.6 17.5Z"/><path d="M18.3 17.2A1.65 1.65 0 0 0 21.6 17.2Z"/></g>' +
+      '<g fill="#F4CE9E" stroke="#1B2430" stroke-width="1" stroke-linejoin="round"><path d="M30.6 3.4L33.4 2.3L34 4.9Z"/><path d="M33.4 9.2L36 9.6L34.5 11.8Z"/></g>' +
+    '</svg>',
+
   selfpity:
     '<svg class="ico" aria-hidden="true" viewBox="0 0 64 64"> <rect width="64" height="64" rx="12" fill="#FFF1CE"/> <path d="M32 8L51 15V32C51 44 43 54 32 59C21 54 13 44 13 32V15Z" fill="#C85A4B" stroke="#292220" stroke-width="3.5" stroke-linejoin="round"/> <g transform="rotate(42 32 32)" stroke="#292220" stroke-width="2.8" stroke-linejoin="round"> <path d="M32 2L38 11L36 38H28L26 11Z" fill="#E3ECF0"/> <rect x="21" y="36.5" width="22" height="6" rx="2" fill="#D79A32"/> <rect x="29" y="41" width="6" height="14" rx="2" fill="#6E4335"/> <circle cx="32" cy="58" r="4" fill="#D79A32"/> </g> </svg>',
   spider:
@@ -1511,6 +1529,7 @@ jockey:
 
 // 여기 적힌 순서가 곧 화면에 나오는 순서입니다.
 var GAMES = [
+  { id: 'belittle', url: 'https://aaffffffffff123-lang.github.io/belittle/', chip: '#3D7A70', icon: ICONS.belittle, desc: '' },
   { id: 'block-puzzle', url: 'https://aaffffffffff123-lang.github.io/block-puzzle/', chip: '#FF7A5C', icon: ICONS.blockPuzzle, desc: '' },
   { id: 'lean-on-me', url: 'https://aaffffffffff123-lang.github.io/lean-on-me/', chip: '#A7B69A', icon: ICONS.leanOnMe, desc: '' },
   { id: 'pull-together', url: 'https://aaffffffffff123-lang.github.io/pull-together/', chip: '#FF7A2E', icon: ICONS.pullTogether, desc: '' },
