@@ -198,8 +198,8 @@
 
   function showKorea() {
     card.parentNode.className = 'shut';
-    draw('한국에서는 게임을 제공하지 않습니다', '한국에서는 게임을<br>제공하지 않습니다.',
-      '게임물관리위원회에서 공문이 날아와서 한국 접속을 막았습니다.</p><p>지금 접속 위치: 대한민국', 'Games are not available in South Korea.', '/aaffffffffff123/', '메인 페이지로 가기');
+    draw('한국에서는 게임을 제공하지 않습니다', '게임물관리위원회에서<br>공문이 날아와서<br>한국 접속을 막았습니다.',
+      '한국에서는 게임을 제공하지 않습니다.</p><p>지금 접속 위치: 대한민국', 'Games are not available in South Korea.', '/aaffffffffff123/', '메인 페이지로 가기');
   }
 
   function draw(title, head, line, english, href, label) {
