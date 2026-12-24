@@ -177,6 +177,11 @@
       '#hg-notice p+p{margin-top:4px}' +
       '#hg-notice .why{margin-top:14px;font-size:16px;line-height:1.65;color:#1B2430;text-wrap:balance}' +
       '#hg-notice .why+p{margin-top:16px}' +
+      // 샷다 내린 가게 앞에 안내를 띄워 둔 모습. --u 는 배경 그림의 1픽셀이 화면에서 차지하는 길이
+      '#hg-notice.shut{--u:calc(100vw/1080);padding-top:calc(var(--u)*452);background:#8f4636 url(/arcade/shutter-m.webp) top center/100% auto no-repeat local}' +
+      '#hg-notice.shut>div{width:min(79vw,306px);max-width:none;padding:28px 14px 26px;box-shadow:6px 6px 0 #1B2430,0 18px 36px rgba(0,0,0,.42)}#hg-notice.shut p[lang]{font-size:13px}' +
+      '@media (min-aspect-ratio:1/1){#hg-notice.shut{--u:max(calc(100vw/1920),calc(100vh/1200));padding-top:calc(var(--u)*452);background-image:url(/arcade/shutter-w.webp);background-size:calc(var(--u)*1920) auto}}' +
+      '@media (min-aspect-ratio:1/1) and (max-height:520px){#hg-notice.shut{padding-top:18px}#hg-notice.shut>div{margin:auto 3.4vw auto auto}}' +
       '#hg-notice a{display:inline-block;margin-top:26px;padding:13px 20px;border:3px solid #1B2430;background:#1A3E8C;color:#fff;font-size:16px;font-weight:800;letter-spacing:-.02em;text-decoration:none;box-shadow:4px 4px 0 #1B2430}' +
       '#hg-notice a:active{transform:translate(4px,4px);box-shadow:0 0 0 #1B2430}' +
       '#hg-notice a:focus-visible{outline:4px solid #F26B1D;outline-offset:3px}';
@@ -192,6 +197,7 @@
   }
 
   function showKorea() {
+    card.parentNode.className = 'shut';
     draw('한국에서는 게임을 제공하지 않습니다', '한국에서는 게임을<br>제공하지 않습니다.',
       '게임물관리위원회에서 공문이 날아와서 한국 접속을 막았습니다.</p><p>지금 접속 위치: 대한민국', 'Games are not available in South Korea.', '/aaffffffffff123/', '메인 페이지로 가기');
   }
