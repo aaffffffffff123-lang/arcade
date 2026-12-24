@@ -175,6 +175,8 @@
       '#hg-notice h1{margin:0;font-size:24px;line-height:1.45;font-weight:800;letter-spacing:-.03em}' +
       '#hg-notice p{margin:12px 0 0;font-size:14px;line-height:1.5;color:#5A6470}' +
       '#hg-notice p+p{margin-top:4px}' +
+      '#hg-notice .why{margin-top:14px;font-size:16px;line-height:1.65;color:#1B2430}' +
+      '#hg-notice .why+p{margin-top:16px}' +
       '#hg-notice a{display:inline-block;margin-top:26px;padding:13px 20px;border:3px solid #1B2430;background:#1A3E8C;color:#fff;font-size:16px;font-weight:800;letter-spacing:-.02em;text-decoration:none;box-shadow:4px 4px 0 #1B2430}' +
       '#hg-notice a:active{transform:translate(4px,4px);box-shadow:0 0 0 #1B2430}' +
       '#hg-notice a:focus-visible{outline:4px solid #F26B1D;outline-offset:3px}';
@@ -190,14 +192,15 @@
   }
 
   function showKorea() {
-    draw('한국에서는 게임을 제공하지 않습니다', '한국에서는 게임을<br>제공하지 않습니다.', '지금 접속 위치: 대한민국', 'Games are not available in South Korea.', '/hyeomgyu/', '혐규만화 보러 가기');
+    draw('한국에서는 게임을 제공하지 않습니다', '한국에서는 게임을<br>제공하지 않습니다.',
+      '등급 심의 문제로<br>한국 접속을 닫아 두었습니다.</p><p>지금 접속 위치: 대한민국', 'Games are not available in South Korea.', '/hyeomgyu/', '혐규만화 보러 가기');
   }
 
   function draw(title, head, line, english, href, label) {
     if (!card.className && document.title === title) return; // 이미 같은 안내가 떠 있음
     document.title = title;
     card.className = '';
-    card.innerHTML = '<h1>' + head + '</h1><p>' + line + '</p><p lang="en">' + english + '</p><a target="_top">' + label + '</a>';
+    card.innerHTML = '<h1>' + head + '</h1><p class="why">' + line + '</p><p lang="en">' + english + '</p><a target="_top">' + label + '</a>';
     card.lastChild.setAttribute('href', href);
   }
 
