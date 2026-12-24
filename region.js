@@ -1,15 +1,19 @@
-// 한국 IP 로 접속하면 게임을 제공하지 않습니다.
+// 접속한 나라에 따라 페이지를 다르게 보여 주는 파일입니다. 모든 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다.
 //
-// 오락실과 모든 게임 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다.
-// 막는 기준은 접속한 IP 의 나라 하나입니다. 해외 IP 로 접속하면 열립니다.
-// 기기 시간대가 서울이면 게임을 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
-// 만화(hyeomgyu)와 홈(aaffffffffff123)은 이 파일을 부르지 않습니다. 한국에서도 그대로 열립니다.
+// 아래 BLOCK 이 false 이면 아무것도 하지 않고 전부 그대로 엽니다.
+// BLOCK 이 true 이면 한국 IP 로 접속했을 때 이렇게 됩니다. 해외 IP 로 접속하면 전부 그대로입니다.
+//   OPEN 에 적힌 게임 : 그대로 열립니다. 광고와 후원 없이 무료로 공개하는 게임입니다.
+//   나머지 게임       : 샷다 내린 안내 화면이 뜨고 게임은 실행되지 않습니다.
+//   오락실            : 열립니다. OPEN 에 없는 게임 카드에는 "한국에서 이용불가" 뱃지가 붙고, 후원 버튼이 보이지 않습니다.
+//   홈과 만화         : 열립니다. 후원 버튼만 보이지 않습니다.
 //
-// 전부 다시 열려면 아래 BLOCK 을 false 로 바꾸면 됩니다.
+// 기준은 접속한 IP 의 나라 하나입니다. 기기 시간대가 서울이면 막는 게임은 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 //
 // 새 게임을 올릴 때는 그 게임의 모든 HTML 에 아래 코드를 그대로 넣어야 합니다. <meta charset> 바로 다음 줄입니다.
 //
-// <script>/* 한국에는 게임을 제공하지 않습니다. 내용은 /arcade/region.js 에 있습니다. */
+// 한국에서도 열 게임이면 OPEN 에 저장소 이름을 더합니다. 적지 않으면 한국에서는 막힙니다.
+//
+// <script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. */
 // (function(){var k=/[?&](me|region)=/.test(location.search);
 // try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
 // document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
@@ -17,7 +21,28 @@
 (function () {
   'use strict';
 
-  var BLOCK = true;
+  var BLOCK = false;
+
+  // 한국에서도 여는 게임 (주소의 저장소 이름)
+  var OPEN = [
+    'belittle',          // 나 깎아내리기
+    'crying-bowl',       // CRYING BOWL
+    'deep-down',         // 침잠하기
+    'egotrip',           // 인정욕구 채우기
+    'floor3',            // 심야물류센터 3층
+    'forklift',          // 지게차 연수원
+    'jine',              // 지네 못 걷기
+    'jockey-rider',      // 자키 라이더
+    'lean-on-me',        // 기대기
+    'pigeon',            // 비둘기 게임
+    'pull-together',     // 아슬아슬 인간 탑 쌓기
+    'room-of-thought',   // 사유의 방
+    'self-esteem-meter', // 에스팀랩
+    'selflove',          // 스스로를 사랑하기
+    'spider',            // 거미살이
+    'split'              // 나에게서 도망치기
+  ];
+
   var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 제작자 확인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
   var KEEP = 12 * 60 * 60 * 1000; // 해외 IP 로 한 번 확인된 기기에 다시 물어보는 간격
 
@@ -34,9 +59,15 @@
   var params = query();
   var card = null;
 
+  // 막지 않고 한국에서 볼 모습만 바꾸는 페이지: 오락실 목록, 홈, 만화
+  var place = location.pathname.split('/')[1] || '';
+  var arcade = /^\/arcade\/(index\.html)?$/.test(location.pathname);
+  var soft = arcade || place === 'aaffffffffff123' || place === 'hyeomgyu';
+
   if (!BLOCK) { if (params.me || params.region) clean(); return; }
   if (isMe()) return;
-  if (params.region === 'kr') { if (inHead) { hold(); showKorea(); } return; }
+  if (!soft && OPEN.indexOf(place) >= 0) return;
+  if (params.region === 'kr') { if (soft) mark(true); else if (inHead) { hold(); showKorea(); } return; }
 
   var known = String(load('hg-country') || nameTag() || '').split(' ');
   var test = /^ask([1-4]?)$/.exec(params.region || ''); // ?region=ask : 한국 기기처럼 먼저 확인시켜 보는 시험용
@@ -44,20 +75,25 @@
   if (test && test[1]) ASK = [ASK[test[1] - 1]];
 
   // 한국에 있을 것 같은 기기는 게임을 세워 두고 먼저 확인하고, 나머지는 게임을 바로 열고 뒤에서 확인합니다.
-  var stopped = inHead && (!!test || known[0] === 'KR' || seoul());
+  // 오락실, 홈, 만화는 세워 두지 않습니다. 한국 화면으로 먼저 보여 주고, 해외로 확인되면 그 자리에서 되돌립니다.
+  var guess = !!test || known[0] === 'KR' || seoul();
+  var stopped = !soft && inHead && guess;
   var asked = 0, waiting = 0, saidKorea = false, finished = false, left = false;
   if (stopped) {
     hold();
     setTimeout(function () { if (!finished) { if (saidKorea) korea(); else ask(2); } }, 3000);
     setTimeout(function () { if (!finished) { if (saidKorea) korea(); else unknown(); } }, 10000);
   }
-  ask(!stopped ? 1 : known[0] === 'KR' ? ASK.length : 2); // 전에 한국으로 잡혔던 기기는 처음부터 네 곳 모두 확인합니다
+  if (soft && guess) mark(true);
+  if (soft && !arcade && !test && known[0] === 'KR' && Date.now() - known[1] < KEEP) return; // 홈과 만화는 후원 버튼만 다르므로 매번 묻지 않습니다
+  ask(!stopped && !(soft && guess) ? 1 : known[0] === 'KR' ? ASK.length : 2); // 전에 한국으로 잡혔던 기기는 처음부터 네 곳 모두 확인합니다
 
   // 안내 화면을 띄워 둔 채 다른 앱에 갔다 오거나 연결이 바뀌면, 새로고침하지 않아도 접속 위치를 다시 확인합니다.
   var last = 0;
-  if (stopped) {
+  if (stopped || soft) {
     document.addEventListener('visibilitychange', again);
     window.addEventListener('online', again);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) again(); });
     if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', again);
   }
 
@@ -86,7 +122,7 @@
   }
 
   function again() {
-    if (Date.now() - last < 5000 || document.hidden || !finished || left) return;
+    if (Date.now() - last < 5000 || document.hidden || !finished || left || (soft && !marked())) return;
     last = Date.now();
     recheck();
     setTimeout(recheck, 3000);
@@ -108,6 +144,7 @@
     var tag = country + ' ' + Date.now(), kept = save('hg-country', tag);
     if (left) return;
     finished = true;
+    if (soft) { mark(false); if (params.region) clean(); return; }
     if (!stopped) return;
     left = true;
     if (!kept) window.name = 'hg-country=' + tag; // 저장이 막힌 브라우저에서는 이 탭에만 적어 둡니다
@@ -119,7 +156,8 @@
     if (left) return;
     finished = true;
     var kept = save('hg-country', 'KR ' + Date.now());
-    if (stopped) showKorea();
+    if (soft) mark(true);
+    else if (stopped) showKorea();
     else if (kept) { left = true; location.reload(); }
     else { left = true; location.replace(location.pathname + '?region=kr'); }
   }
@@ -150,6 +188,29 @@
     }
     var kept = load('hg-me');
     return !!kept && sha256(kept) === ME;
+  }
+
+  /* ── 오락실, 홈, 만화의 한국 화면 ─────────────────────── */
+
+  function marked() { return document.documentElement.classList.contains('hg-kr'); }
+
+  function mark(on) {
+    if (on && !document.getElementById('hg-kr-css')) {
+      var css = document.createElement('style'), shut = '.game[href]' + OPEN.map(function (id) { return ':not([href$="/' + id + '/"])'; }).join('');
+      css.id = 'hg-kr-css';
+      css.textContent =
+        '.hg-kr #coinBtn,.hg-kr #supportOvl,.hg-kr #supportCoin,.hg-kr #supportModal{display:none!important}' +
+        '.hg-kr ' + shut + '{background:#EEF0EC;color:#7C868D}' +
+        '.hg-kr ' + shut + '::before{background:#AEB6AF}' +
+        '.hg-kr ' + shut + ' .ico{filter:grayscale(1);opacity:.5}' +
+        '.hg-kr ' + shut + '::after{content:"한국에서 이용불가";position:absolute;top:-13px;right:-9px;z-index:2;padding:6px 8px 7px;border:3px solid #1B2430;' +
+        'background:#E0301E;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 #1B2430}' +
+        [['en', 'Not available in Korea'], ['ja', '韓国では利用不可'], ['zh-Hans', '韩国不可用'], ['zh-Hant', '韓國無法使用']].map(function (p) {
+          return '.hg-kr:lang(' + p[0] + ') ' + shut + '::after{content:"' + p[1] + '"}';
+        }).join('');
+      document.head.appendChild(css);
+    }
+    document.documentElement.classList.toggle('hg-kr', on);
   }
 
   /* ── 안내 화면 ────────────────────────────────────────── */
@@ -198,8 +259,8 @@
 
   function showKorea() {
     card.parentNode.className = 'shut';
-    draw('한국에서는 게임을 제공하지 않습니다', '게임물관리위원회에서<br>공문이 날아와서<br>한국 접속을 막았습니다.',
-      '한국에서는 게임을 제공하지 않습니다.</p><p>지금 접속 위치: 대한민국', 'Games are not available in South Korea.', '/aaffffffffff123/', '메인 페이지로 가기');
+    draw('한국에서는 이 게임을 제공하지 않습니다', '게임물관리위원회에서<br>공문이 날아와서<br>한국 접속을 막았습니다.',
+      '한국에서는 이 게임을 제공하지 않습니다.</p><p>지금 접속 위치: 대한민국', 'This game is not available in South Korea.', '/arcade/', '오락실로 가기');
   }
 
   function draw(title, head, line, english, href, label) {
