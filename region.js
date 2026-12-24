@@ -1,17 +1,21 @@
 // 접속한 나라에 따라 페이지를 다르게 보여 주는 파일입니다. 모든 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다. 맨 아래에는 게임을 방문자 기기에 저장해 두는 코드(STORE)도 있으니, 파일을 통째로 바꿀 때는 같이 옮겨 주세요.
 //
-// 아래 BLOCK 이 false 이면 아무것도 하지 않고 전부 그대로 엽니다.
-// BLOCK 이 true 이면 한국 IP 로 접속했을 때 이렇게 됩니다. 해외 IP 로 접속하면 전부 그대로입니다.
-//   OPEN 에 적힌 게임 : 그대로 열립니다. 광고와 후원 없이 무료로 공개하는 게임입니다.
+// 아래 BLOCK 이 false 이면 아무것도 하지 않고 전부 원본 그대로 엽니다.
+// BLOCK 이 true 이면 한국 IP 로 접속했을 때 이렇게 됩니다. 해외 IP 로 접속하면 전부 원본 그대로입니다.
+//   OPEN 에 적힌 게임 : 원본 그대로 열립니다.
+//   MILD 에 적힌 게임 : 안내를 먼저 띄우고 한국판으로 엽니다. 게임 코드가 window.HG_MILD 를 보고 바꾸고, 화면 위쪽에는 "한국 전용 좁밥 버전" 글상자가 내내 떠 있습니다.
 //   나머지 게임       : 샷다 내린 안내 화면이 뜨고 게임은 실행되지 않습니다.
-//   오락실            : 열립니다. OPEN 에 없는 게임 카드에는 "한국에서 이용불가" 뱃지가 붙고, 후원 버튼이 보이지 않습니다.
-//   홈과 만화         : 열립니다. 후원 버튼만 보이지 않습니다.
+//   홈과 만화         : 언제나 그대로 열립니다.
+//   오락실            : 열립니다. 샷다가 뜨는 게임 카드에는 "한국에서 이용불가", 한국판으로 열리는 게임 카드에는 "한국 전용 좁밥 버전" 뱃지가 붙고, 후원 버튼이 보이지 않습니다.
 //
 // 기준은 접속한 IP 의 나라 하나입니다. 기기 시간대가 서울이면 막는 게임은 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 //
-// 새 게임을 올릴 때는 그 게임의 모든 HTML 에 아래 코드를 그대로 넣어야 합니다. <meta charset> 바로 다음 줄입니다.
+// BLOCK 이 false 여도 한국 화면을 미리 볼 수 있습니다.
+//   ?region=preview : 그 탭에서는 계속 한국 화면으로 보입니다. ?region=off 로 끝냅니다.
+//   ?region=kr      : 그 페이지만 한 번 한국 화면으로 봅니다.
 //
-// 한국에서도 열 게임이면 OPEN 에 저장소 이름을 더합니다. 적지 않으면 한국에서는 막힙니다.
+// 새 게임을 올릴 때는 그 게임의 모든 HTML 에 아래 코드를 그대로 넣어야 합니다. <meta charset> 바로 다음 줄입니다.
+// 한국에서도 열 게임이면 OPEN 이나 MILD 에 저장소 이름을 더합니다. 적지 않으면 한국에서는 막힙니다.
 //
 // <script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. */
 // (function(){var k=/[?&](me|region)=/.test(location.search);
@@ -43,6 +47,11 @@
     'split'              // 나에게서 도망치기
   ];
 
+  // 한국에서는 한국판으로 여는 게임
+  var MILD = [
+    'block-puzzle'       // 블록 퍼즐
+  ];
+
   var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 제작자 확인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
   var KEEP = 12 * 60 * 60 * 1000; // 해외 IP 로 한 번 확인된 기기에 다시 물어보는 간격
 
@@ -58,39 +67,43 @@
   var inHead = !!here && !here.async; // 뒤따르는 게임 코드보다 먼저 실행되고 있는지
   var params = query();
   var card = null;
+  var note = null; // 한국판에 들어가기 전에 띄우는 안내
 
-  // 막지 않고 한국에서 볼 모습만 바꾸는 페이지: 오락실 목록, 홈, 만화
+  // 막지 않고 한국에서 볼 모습만 바꾸는 페이지: 오락실 목록과 한국판이 있는 게임
   var place = location.pathname.split('/')[1] || '';
   var arcade = /^\/arcade\/(index\.html)?$/.test(location.pathname);
-  var soft = arcade || place === 'aaffffffffff123' || place === 'hyeomgyu';
+  var mild = MILD.indexOf(place) >= 0;
+  var free = OPEN.indexOf(place) >= 0 || place === 'aaffffffffff123' || place === 'hyeomgyu'; // 홈과 만화는 게임이 아니므로 언제나 그대로 엽니다
+
+  // 미리보기는 스위치와 상관없이 봅니다.
+  if (params.region === 'preview' || params.region === 'off') { keepPreview(params.region === 'preview'); clean(); }
+  if (params.region === 'kr' || params.region !== 'off' && previewing()) { preview(); return; }
 
   if (!BLOCK) { if (params.me || params.region) clean(); return; }
-  if (isMe()) return;
-  if (!soft && OPEN.indexOf(place) >= 0) return;
-  if (params.region === 'kr') { if (soft) mark(true); else if (inHead) { hold(); showKorea(); } return; }
+  if (isMe() || free) return;
 
   var known = String(load('hg-country') || nameTag() || '').split(' ');
   var test = /^ask([1-4]?)$/.exec(params.region || ''); // ?region=ask : 한국 기기처럼 먼저 확인시켜 보는 시험용
   if (!test && known[0] && known[0] !== 'KR' && Date.now() - known[1] < KEEP) return;
   if (test && test[1]) ASK = [ASK[test[1] - 1]];
 
-  // 한국에 있을 것 같은 기기는 게임을 세워 두고 먼저 확인하고, 나머지는 게임을 바로 열고 뒤에서 확인합니다.
-  // 오락실, 홈, 만화는 세워 두지 않습니다. 한국 화면으로 먼저 보여 주고, 해외로 확인되면 그 자리에서 되돌립니다.
+  // 한국에 있을 것 같은 기기에서 막는 게임은 세워 두고 먼저 확인하고, 나머지는 바로 열고 뒤에서 확인합니다.
+  // 오락실과 한국판은 세워 두지 않습니다. 한국 화면으로 먼저 보여 주고, 해외로 확인되면 되돌립니다.
   var guess = !!test || known[0] === 'KR' || seoul();
-  var stopped = !soft && inHead && guess;
-  var asked = 0, waiting = 0, saidKorea = false, finished = false, left = false;
+  var stopped = !arcade && !mild && inHead && guess;
+  var asked = 0, waiting = 0, saidKorea = false, finished = false, left = false, began = Date.now();
   if (stopped) {
     hold();
     setTimeout(function () { if (!finished) { if (saidKorea) korea(); else ask(2); } }, 3000);
     setTimeout(function () { if (!finished) { if (saidKorea) korea(); else unknown(); } }, 10000);
   }
-  if (soft && guess) mark(true);
-  if (soft && !arcade && !test && known[0] === 'KR' && Date.now() - known[1] < KEEP) return; // 홈과 만화는 후원 버튼만 다르므로 매번 묻지 않습니다
-  ask(!stopped && !(soft && guess) ? 1 : known[0] === 'KR' ? ASK.length : 2); // 전에 한국으로 잡혔던 기기는 처음부터 네 곳 모두 확인합니다
+  if (arcade && guess) mark(true);
+  if (mild && guess && inHead) dress();
+  ask(!guess ? 1 : known[0] === 'KR' ? ASK.length : 2); // 전에 한국으로 잡혔던 기기는 처음부터 네 곳 모두 확인합니다
 
   // 안내 화면을 띄워 둔 채 다른 앱에 갔다 오거나 연결이 바뀌면, 새로고침하지 않아도 접속 위치를 다시 확인합니다.
   var last = 0;
-  if (stopped || soft) {
+  if (stopped || arcade) {
     document.addEventListener('visibilitychange', again);
     window.addEventListener('online', again);
     window.addEventListener('pageshow', function (e) { if (e.persisted) again(); });
@@ -122,7 +135,7 @@
   }
 
   function again() {
-    if (Date.now() - last < 5000 || document.hidden || !finished || left || (soft && !marked())) return;
+    if (Date.now() - last < 5000 || document.hidden || !finished || left || (arcade && !marked())) return;
     last = Date.now();
     recheck();
     setTimeout(recheck, 3000);
@@ -144,8 +157,8 @@
     var tag = country + ' ' + Date.now(), kept = save('hg-country', tag);
     if (left) return;
     finished = true;
-    if (soft) { mark(false); if (params.region) clean(); return; }
-    if (!stopped) return;
+    if (arcade) { mark(false); if (params.region) clean(); return; }
+    if (!stopped && !(window.HG_MILD && (note || Date.now() - began < 6000))) return; // 한국판으로 한참 하고 있었으면 끊지 않고, 다음에 열 때부터 원본이 나옵니다
     left = true;
     if (!kept) window.name = 'hg-country=' + tag; // 저장이 막힌 브라우저에서는 이 탭에만 적어 둡니다
     if (params.region) location.replace(location.pathname + rest() + location.hash);
@@ -156,8 +169,9 @@
     if (left) return;
     finished = true;
     var kept = save('hg-country', 'KR ' + Date.now());
-    if (soft) mark(true);
+    if (arcade) mark(true);
     else if (stopped) showKorea();
+    else if (window.HG_MILD) return;
     else if (kept) { left = true; location.reload(); }
     else { left = true; location.replace(location.pathname + '?region=kr'); }
   }
@@ -179,6 +193,19 @@
     return zone === 'Asia/Seoul' || zone === 'ROK';
   }
 
+  /* ── 미리보기 ─────────────────────────────────────────── */
+
+  function keepPreview(on) { try { if (on) sessionStorage.setItem('hg-preview', '1'); else sessionStorage.removeItem('hg-preview'); } catch (e) {} }
+  function previewing() { try { return sessionStorage.getItem('hg-preview') === '1'; } catch (e) { return params.region === 'preview'; } }
+
+  function preview() {
+    if (free) return;
+    if (arcade) mark(true);
+    else if (!inHead) location.replace(location.pathname + '?region=kr' + rest().replace('?', '&') + location.hash); // 게임이 이미 시작된 뒤라서 처음부터 다시 엽니다
+    else if (mild) dress();
+    else { hold(); showKorea(); }
+  }
+
   /* ── 본인 기기 ────────────────────────────────────────── */
 
   function isMe() {
@@ -190,16 +217,16 @@
     return !!kept && sha256(kept) === ME;
   }
 
-  /* ── 오락실, 홈, 만화의 한국 화면 ─────────────────────── */
+  /* ── 오락실의 한국 화면 ───────────────────────────────── */
 
   function marked() { return document.documentElement.classList.contains('hg-kr'); }
 
   function mark(on) {
     if (on && !document.getElementById('hg-kr-css')) {
-      var css = document.createElement('style'), shut = '.game[href]' + OPEN.map(function (id) { return ':not([href$="/' + id + '/"])'; }).join('');
+      var css = document.createElement('style'), shut = '.game[href]' + OPEN.concat(MILD).map(function (id) { return ':not([href$="/' + id + '/"])'; }).join('');
       css.id = 'hg-kr-css';
       css.textContent =
-        '.hg-kr #coinBtn,.hg-kr #supportOvl,.hg-kr #supportCoin,.hg-kr #supportModal{display:none!important}' +
+        '.hg-kr #coinBtn,.hg-kr #supportOvl{display:none!important}' +
         '.hg-kr ' + shut + '{background:#EEF0EC;color:#7C868D}' +
         '.hg-kr ' + shut + '::before{background:#AEB6AF}' +
         '.hg-kr ' + shut + ' .ico{filter:grayscale(1);opacity:.5}' +
@@ -207,10 +234,126 @@
         'background:#E0301E;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 #1B2430}' +
         [['en', 'Not available in Korea'], ['ja', '韓国では利用不可'], ['zh-Hans', '韩国不可用'], ['zh-Hant', '韓國無法使用']].map(function (p) {
           return '.hg-kr:lang(' + p[0] + ') ' + shut + '::after{content:"' + p[1] + '"}';
+        }).join('') +
+        // 한국판으로 열리는 게임에 다는 뱃지. 카드 색은 그대로 둡니다
+        [['', '한국 전용 좁밥 버전'], ['en', 'Wimpy Korean edition'], ['ja', '韓国限定ザコ版'], ['zh-Hans', '韩国限定弱鸡版'], ['zh-Hant', '韓國限定弱雞版']].map(function (p) {
+          var to = MILD.map(function (id) { return '.hg-kr' + (p[0] && ':lang(' + p[0] + ')') + ' .game[href$="/' + id + '/"]::after'; }).join(',');
+          return to + (p[0] ? '{content:"' + p[1] + '"}' : '{content:"' + p[1] + '";position:absolute;top:-13px;right:-9px;z-index:2;padding:6px 8px 7px;border:3px solid #1B2430;' +
+            'background:#FFD02E;color:#1B2430;font-size:12.5px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 #1B2430}');
         }).join('');
       document.head.appendChild(css);
     }
     document.documentElement.classList.toggle('hg-kr', on);
+  }
+
+  /* ── 한국판에 덧대는 것 ───────────────────────────────── */
+
+  // 들어가기 전에 샷다에 안내문을 붙여 먼저 보여 주고, 확인을 누르면 샷다를 올립니다. 게임하는 내내 위쪽에는 작은 글상자가 떠 있습니다.
+  // 글상자 높이는 게임마다 --hg-sign-top 으로 옮길 수 있습니다.
+  function dress() {
+    window.HG_MILD = true;
+    try { if (window.parent !== window && window.parent.HG_MILD) return; } catch (e) {} // 게임 안에 들어 있는 페이지에는 바깥 것이 이미 떠 있습니다
+    // 굴림으로 찍은 글자 그림입니다. 글꼴: 백묵 굴림, Copyright (c) 1986-2002 Kim Jeong-Hwan
+    var SIGN = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAANAQMAAABfKySzAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAL5JREFUeNotzsFJQ0EYReEz/4w4guC8XdzIEFJGkDEFiCXYhTsziyx0aQdpIhAXwhAsQBtQO8hbBFR4cl0kp4CP46d+6z5XL+9POvnY0u02kKkWciLGMbOUi4lDp8cNADsfgRvpjevfqwpdZZIdRyEW9/gw5j7dFLtAqILm88br7Q+GVwvtbu2/nzMspzDJkRT2JrOOYjug56xBAAQUpxpJ2bEwLlPFkANSj/zABrD9Xp9wfwdNX6BBS0kDoPYPqsU8fBD042UAAAAASUVORK5CYII=', NOTE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAyVJREFUeNrtlzFrI0cUx39vdk67CkY7gQtsQMTjI2UgRyoXh7zu8i3ikCZluCpFQKMUgXT3EZSPkE+QtQnJkSKkSHHNcStIoc6yMYllr/RSrC3JxpJVGEI4/ZtlH7+dNzNv9s17sCgZtQH45YYVc+Ot8RFALLIKik+5S4Y1dBNqjR9qJIiKNaBJfi9k4jWct1ptIBZdNdK4VT9froKqP9dY3cQ91D5FAYDv7hnpL6D6eg13E/MQsVtDolMA+fWm2d54U2GjjTba6P+lF7tOy8rj2q7jOo5PcXQLLXEEj8fjzIgtenmDigYRRzzFQe+glz8D2GUXh8no1Bc524CGbHazA2yxNc++vk7gSHi2mEmzDp1rSIuaPQodICvBa7EHfAmQlSbiiJ6fZBUDNERIwEPR84AGsqMMbyaciZ68Hn7LBc0SNLTh8kRHQA+GZ8M2JuHl8aPU1HePnwAdkPSRAyjhFR2MAy6LembwG0i3nvQhdAtAuljP3o/i8xKaSTaCn1HY/tx+A/R++BBUMTkDrwWlAoz+CUOA/bLiArrFmRwHgBfeBXJwifNQhyX3ARw5dVjsnfH0/vZ9p6WWWgLo6Mr6k9cSqK0bvQ0SaEY9OSc+SivSQVwRa/IEJB3MSrRD0qbdbzTAYBBJDPjkCcmOCKO0ArA78H2yYw3bpzPo1RUUbWEWiixjGTgMtPSC+OP4MAAt+bs+mbY+jpenxIehQp5fPGb8/ngvgDyHtLpODU8r/yZBPpuomFmtHf/+XgHjmbs/NE8V7Q/2seUHx6Rvun3Gn9hS36k/SN5Fmtd/RQ6zii3ZQRjF06vVmeZCqSiAFWtqaG43RGrBklYYjc5nK1YgB4P2sagBmJ40gGaLaBpVaP9WWIxYsPWeJ6Z2hxjqke6AthpzKNVtnUGi0ZRoikE0Oq/dIbd7hY3eCuXkyCiQE5Z2QLlYnDphfoKXtElxBZqshrKxPVjZcH0RoC2j/kpoEs7pSAZwsAySr0ikq0OA/lLoHES7bmUTaCqYEuhOtVoKVVX9hwWjdsUW6Bmg9/WcCQu5Z+lmxlrMq6e7e04Yy3/feP4L3AX1JRwopRgAAAAASUVORK5CYII=', OK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAANAQMAAABmYFetAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAEhJREFUeNoFwTEKgCAYhuH3/3RwlJaWIMULeEPpZs1NXiEIGhtriXoeNw096rCKvuXBF0AzoHcMaDs7uteEtwS0HSCDABzxsh/mdA0QUrr3TwAAAABJRU5ErkJggg==';
+    var layer = document.createElement('div'), root = layer.attachShadow ? layer.attachShadow({ mode: 'open' }) : layer;
+    layer.id = 'hg-layer';
+    root.innerHTML = '<style>:host{all:initial}*{box-sizing:border-box}img{display:block;image-rendering:crisp-edges;image-rendering:pixelated}' +
+      '.sign{position:fixed;z-index:2147483646;top:var(--hg-sign-top,calc(6px + env(safe-area-inset-top)));left:calc(50% - 75px);width:150px;padding:5px 0 5px 6px;background:#fff;border:1px solid #000;pointer-events:none}' +
+      '.shop{position:fixed;z-index:2147483647;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}' +
+      '.door,.curtain,.wall,.shade,.bar,.paper{position:absolute}.door{overflow:hidden}.curtain{background-color:#cfd4d8;will-change:transform}.wall{background-color:#8f4636}' +
+      '.bar{left:0;right:0;height:15px;background:linear-gradient(#f4f6f7,#b9c0c5 22%,#868e94 62%,#3f464b 88%,#14181b)}' +
+      '.shade{left:0;right:0;top:0;height:46px;background:linear-gradient(rgba(10,6,4,.62),rgba(10,6,4,0));pointer-events:none}' +
+      '.paper{width:min(100%,312px);padding:26px 0 24px;background:#fff;border:1px solid #000}' +
+      '.text{position:relative;width:284px;max-width:calc(100% - 12px);margin:0 auto}.text img{width:100%;height:auto}.text i{position:absolute;left:68.31%;top:84.68%;width:2px;height:15.4%;background:#000;animation:on 1.06s steps(1) infinite}@keyframes on{50%{opacity:0}}' +
+      'button{display:block;margin:28px auto 0;padding:15px 48px;background:#c3c3c3;border:2px solid;border-color:#fff #404040 #404040 #fff;outline:1px solid #000;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      'button:active,.on button{border-color:#404040 #fff #fff #404040}button:active img,.on button img{transform:translate(1px,1px)}</style>' +
+      '<div class="sign"><img alt="한국 전용 좁밥 버전" width="130" height="13" src="' + SIGN + '"></div>' +
+      '<div class="shop" role="dialog" aria-modal="true" aria-label="안내"><div class="door"><div class="curtain"><div class="paper">' +
+      '<div class="text"><img alt="안내. 게임물관리위원회에서 공문이 날아와서 이 게임은 한국 전용 좁밥 버전으로 서비스합니다." width="284" height="124" src="' + NOTE + '"><i></i></div>' +
+      '<button type="button"><img alt="확인" width="25" height="13" src="' + OK + '"></button></div><div class="bar"></div></div><div class="shade"></div></div>' +
+      '<div class="wall"></div><div class="wall"></div><div class="wall"></div></div>';
+    var part = function (s) { return root.querySelector(s); };
+    var button = part('button'), door = part('.door'), curtain = part('.curtain'), paper = part('.paper'), wall = root.querySelectorAll('.wall');
+    var types = 'pointerdown pointermove pointerup pointercancel mousedown mousemove mouseup click dblclick contextmenu touchstart touchmove touchend touchcancel wheel keydown keyup keypress'.split(' ');
+    var sound = null, rise = 0, went = false;
+    note = part('.shop');
+    if (passed()) shut();
+    else {
+      types.forEach(function (t) { window.addEventListener(t, first, true); });
+      try { sound = new Audio('/arcade/shutter.mp3'); sound.preload = 'auto'; sound.volume = .8; } catch (e) {}
+    }
+    document.documentElement.appendChild(layer);
+    document.addEventListener('fullscreenchange', function () { (document.fullscreenElement || document.documentElement).appendChild(layer); });
+    if (note) { fit(); window.addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', fit); }
+
+    // 샷다 그림에서 움직이는 부분과 벽돌 벽을 나눠서 화면에 맞춥니다.
+    function fit() {
+      if (!note || went) return;
+      var W = note.clientWidth, H = note.clientHeight, wide = W >= H, w = wide ? 1920 : 1080, h = wide ? 1200 : 2600;
+      var u = Math.max(W / w, H / h), x = (W - w * u) / 2, a = Math.max(0, x + (wide ? 184 : 76) * u), b = W - a, t = (wide ? 112 : 92) * u;
+      var pic = 'url(/arcade/shutter-' + (wide ? 'w' : 'm') + '.webp)';
+      function lay(e, l, y, r, z) {
+        var s = e.style;
+        s.left = l + 'px'; s.top = y + 'px'; s.width = r + 'px'; s.height = z + 'px';
+        return function (px, py) { s.backgroundImage = pic; s.backgroundSize = w * u + 'px ' + h * u + 'px'; s.backgroundPosition = px + 'px ' + py + 'px'; };
+      }
+      lay(door, a, t, b - a, H - t);
+      lay(curtain, 0, 0, b - a, H - t + 15)(x - a, -t);
+      lay(wall[0], 0, 0, W, t)(x, 0);
+      lay(wall[1], 0, t, a, H - t)(x, -t);
+      lay(wall[2], b, t, W - b, H - t)(x - b, -t);
+      part('.bar').style.top = H - t + 'px';
+      rise = H - t + 40;
+      var side = wide && H < 520, room = b - x - 1056 * u; // 눕힌 폰에서는 그림 오른쪽 빈자리에 놓습니다
+      paper.style.width = side ? Math.min(312, Math.max(250, room)) + 'px' : '';
+      var pw = paper.offsetWidth, ph = paper.offsetHeight, y = side ? (H - t - ph) / 2 : 452 * u - t + 6;
+      paper.style.left = Math.round(side ? b - a - pw - Math.max(0, room - pw) / 2 : (b - a - pw) / 2) + 'px';
+      paper.style.top = Math.round(Math.max(6, Math.min(y, H - t - ph - 10))) + 'px';
+    }
+
+    // 안내가 떠 있는 동안에는 누르는 것이 게임까지 가지 않습니다.
+    function first(e) {
+      if (!note) return;
+      e.stopImmediatePropagation();
+      if (e.type === 'touchmove' || e.type === 'wheel') { if (e.cancelable) e.preventDefault(); return; }
+      var path = e.composedPath ? e.composedPath() : [e.target];
+      if (e.type === 'click' && path.indexOf(button) >= 0 || e.type === 'keydown' && /^(Enter| )$/.test(e.key)) { e.preventDefault(); lift(); }
+    }
+
+    // 덜컹하고 들썩인 다음 말려 올라가고, 문 안으로 걸어 들어갑니다. 시간은 shutter.mp3 에 맞춰져 있습니다.
+    function lift() {
+      if (went) return;
+      went = true; note.className = 'shop on';
+      try { var p = sound && sound.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      var began = 0;
+      requestAnimationFrame(function step(now) {
+        if (!note) return;
+        began = began || now;
+        var t = (now - began) / 1000, y = 0, s = Math.min(1, Math.max(0, (t - .24) / 1.05)), k = Math.min(1, Math.max(0, (t - 1.2) / .5));
+        if (t < .24) y = t < .09 ? 16 * Math.sin(t / .09 * 1.5708) : t < .165 ? 16 - 11 * (t - .09) / .075 : 5;
+        else y = 5 + (rise - 5) * Math.pow(s, 1.9);
+        curtain.style.transform = 'translate3d(' + (s > 0 && s < 1 ? Math.sin(t * 95) * .8 : 0).toFixed(2) + 'px,' + -y.toFixed(1) + 'px,0)';
+        note.style.transform = k ? 'scale(' + (1 + .42 * k * k).toFixed(4) + ')' : '';
+        note.style.opacity = 1 - Math.max(0, k - .35) / .65;
+        if (k < 1) requestAnimationFrame(step); else shut();
+      });
+      setTimeout(shut, 4000); // 화면이 멈춰 있던 때
+    }
+
+    function shut() {
+      if (!note) return;
+      note.parentNode.removeChild(note); note = null;
+      types.forEach(function (t) { window.removeEventListener(t, first, true); });
+      try { sessionStorage.setItem('hg-kr-' + place, '1'); } catch (e) {}
+    }
+  }
+
+  // 새로고침했거나 같은 게임 안에서 페이지만 옮긴 것이면 안내를 다시 띄우지 않습니다.
+  function passed() {
+    var type = 'navigate';
+    try { if (sessionStorage.getItem('hg-kr-' + place) !== '1') return false; } catch (e) { return false; }
+    try { type = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
+    return type !== 'navigate' || document.referrer.indexOf(location.origin + '/' + place + '/') === 0;
   }
 
   /* ── 안내 화면 ────────────────────────────────────────── */
