@@ -24,7 +24,7 @@
   // 접속한 IP 의 나라를 알려 주는 곳. 둘째는 IPv4 로만 접속되는 곳이라, IPv6 만 다른 나라로 잡히는 경우까지 가려냅니다.
   var ASK = [
     ['https://www.cloudflare.com/cdn-cgi/trace', /^loc=([A-Z0-9]{2})\s*$/m],
-    ['https://1.1.1.1/cdn-cgi/trace', /^loc=([A-Z0-9]{2})\s*$/m],
+    ['https://ipv4.icanhazip.com/cdn-cgi/trace', /^loc=([A-Z0-9]{2})\s*$/m],
     ['https://api.country.is/', /"country"\s*:\s*"([A-Z]{2})"/],
     ['https://get.geojs.io/v1/ip/country.json', /"country"\s*:\s*"([A-Z]{2})"/]
   ];
