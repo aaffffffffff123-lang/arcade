@@ -325,3 +325,63 @@
     return H.map(function (v) { return ('0000000' + (v >>> 0).toString(16)).slice(-8); }).join('');
   }
 })();
+
+/* ── 한 번 열린 게임을 방문자 기기에 저장해 두기 ───────────── */
+
+// 깃허브 연결이 자주 끊기는 곳(중국 등)에서도 한 번 열어 본 게임은 다시 열리게 합니다. 저장하고 꺼내는 일은 /keep.js 가 합니다.
+// 한국 시간대 기기에는 저장하지 않습니다. 위에서 BLOCK 을 켰을 때 저장해 둔 것으로 열리는 일이 없게 하려는 것입니다.
+// 끄려면 STORE 를 false 로 바꿉니다. 방문자가 다음에 들어올 때 저장해 둔 것도 지워집니다.
+(function () {
+  'use strict';
+
+  var STORE = true;
+
+  var place = location.pathname.split('/')[1] || '', sw = null, zone = '', sent = false;
+  try { sw = window.caches && navigator.serviceWorker; } catch (e) {}
+  if (!sw || !place || place === 'aaffffffffff123' || place === 'hyeomgyu') return;
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var use = STORE && zone !== 'Asia/Seoul' && zone !== 'ROK' ? start : forget;
+
+  if (document.readyState === 'complete') setTimeout(use, 1500);
+  else {
+    window.addEventListener('load', function () { setTimeout(use, 1500); });
+    setTimeout(use, 12000); // 글꼴 하나가 늦어 load 가 안 끝나는 때
+  }
+
+  function start() {
+    if (sent || document.getElementById('hg-notice')) return;
+    sent = true;
+    try { localStorage.setItem('hg-keep', '1'); } catch (e) {}
+    sw.register('/keep.js', { scope: '/' }).then(function () { return sw.ready; }).then(function (reg) {
+      [0, 20, 60, 180].forEach(function (s) { setTimeout(tell, s * 1000, reg); }); // 하다가 새로 받은 소리나 그림도 같이 저장
+    }).catch(function () {});
+  }
+
+  function tell(reg) {
+    if (!reg.active || document.getElementById('hg-notice')) return;
+    var list = window.performance && performance.getEntriesByType ? performance.getEntriesByType('resource') : [];
+    reg.active.postMessage({
+      keep: place, path: location.pathname, url: location.href.split('#')[0], made: Date.parse(document.lastModified) || 0,
+      seen: list.map(function (r) { return r.name; }).filter(function (n) { return /^https?:/.test(n); })
+    });
+  }
+
+  // 다른 나라에서 저장한 기기가 한국 시간대로 바뀌었거나 STORE 를 껐을 때
+  function forget() {
+    var had = !!sw.controller;
+    if (sent) return;
+    sent = true;
+    try { had = had || !!localStorage.getItem('hg-keep'); localStorage.removeItem('hg-keep'); } catch (e) {}
+    if (!had) return;
+    sw.getRegistrations().then(function (list) {
+      var on = false;
+      list.forEach(function (reg) {
+        var w = reg.active || reg.waiting || reg.installing;
+        if (!w || w.scriptURL !== location.origin + '/keep.js') return;
+        on = true;
+        w.postMessage({ forget: 1 });
+      });
+      if (!on) caches.keys().then(function (names) { names.forEach(function (n) { if (/^keep\d/.test(n)) caches.delete(n); }); });
+    }).catch(function () {});
+  }
+})();
