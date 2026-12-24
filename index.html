@@ -2,6 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 한국에는 게임을 제공하지 않습니다. 내용은 /arcade/region.js 에 있습니다. */
+(function(){var k=/[?&](me|region)=/.test(location.search);
+try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
+document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -1528,6 +1532,7 @@ jockey:
 };
 
 // 여기 적힌 순서가 곧 화면에 나오는 순서입니다.
+// 새 게임을 넣을 때는 그 게임의 모든 HTML 에 region.js 부르는 코드도 넣어야 합니다 (한국 차단, region.js 맨 위 설명 참고).
 var GAMES = [
   { id: 'belittle', url: 'https://aaffffffffff123-lang.github.io/belittle/', chip: '#3D7A70', icon: ICONS.belittle, desc: '' },
   { id: 'block-puzzle', url: 'https://aaffffffffff123-lang.github.io/block-puzzle/', chip: '#FF7A5C', icon: ICONS.blockPuzzle, desc: '' },
