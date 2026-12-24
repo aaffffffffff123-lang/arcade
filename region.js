@@ -1,4 +1,4 @@
-// 접속한 나라에 따라 페이지를 다르게 보여 주는 파일입니다. 모든 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다.
+// 접속한 나라에 따라 페이지를 다르게 보여 주는 파일입니다. 모든 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다. 맨 아래에는 게임을 방문자 기기에 저장해 두는 코드(STORE)도 있으니, 파일을 통째로 바꿀 때는 같이 옮겨 주세요.
 //
 // 아래 BLOCK 이 false 이면 아무것도 하지 않고 전부 그대로 엽니다.
 // BLOCK 이 true 이면 한국 IP 로 접속했을 때 이렇게 됩니다. 해외 IP 로 접속하면 전부 그대로입니다.
@@ -329,18 +329,18 @@
 /* ── 한 번 열린 게임을 방문자 기기에 저장해 두기 ───────────── */
 
 // 깃허브 연결이 자주 끊기는 곳(중국 등)에서도 한 번 열어 본 게임은 다시 열리게 합니다. 저장하고 꺼내는 일은 /keep.js 가 합니다.
-// 한국 시간대 기기에는 저장하지 않습니다. 위에서 BLOCK 을 켰을 때 저장해 둔 것으로 열리는 일이 없게 하려는 것입니다.
+// 한국 기기에도 저장합니다. 저장해 둔 게임도 열 때마다 이 파일부터 새로 받아 실행하므로, 위의 BLOCK 은 저장해 둔 기기에서도 똑같이 적용됩니다.
+// 인터넷이 끊긴 채로 열면 마지막으로 받아 둔 이 파일대로 열립니다.
 // 끄려면 STORE 를 false 로 바꿉니다. 방문자가 다음에 들어올 때 저장해 둔 것도 지워집니다.
 (function () {
   'use strict';
 
   var STORE = true;
 
-  var place = location.pathname.split('/')[1] || '', sw = null, zone = '', sent = false;
+  var place = location.pathname.split('/')[1] || '', sw = null, sent = false;
   try { sw = window.caches && navigator.serviceWorker; } catch (e) {}
   if (!sw || !place || place === 'aaffffffffff123' || place === 'hyeomgyu') return;
-  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-  var use = STORE && zone !== 'Asia/Seoul' && zone !== 'ROK' ? start : forget;
+  var use = STORE ? start : forget;
 
   if (document.readyState === 'complete') setTimeout(use, 1500);
   else {
@@ -366,7 +366,7 @@
     });
   }
 
-  // 다른 나라에서 저장한 기기가 한국 시간대로 바뀌었거나 STORE 를 껐을 때
+  // STORE 를 껐을 때: 전에 저장해 둔 것을 지웁니다
   function forget() {
     var had = !!sw.controller;
     if (sent) return;
