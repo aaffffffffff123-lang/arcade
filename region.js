@@ -1,8 +1,8 @@
-// 한국에서는 게임을 제공하지 않습니다.
+// 한국 IP 로 접속하면 게임을 제공하지 않습니다.
 //
 // 오락실과 모든 게임 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다.
-// 해외에서는 이 파일을 기다리지 않고 게임이 바로 열립니다.
-// 한국으로 보는 경우: 기기 시간대가 서울이거나, 접속한 IP 가 한국일 때. 하나라도 맞으면 막습니다.
+// 막는 기준은 접속한 IP 의 나라 하나입니다. 해외 IP 로 접속하면 열립니다.
+// 기기 시간대가 서울이면 게임을 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 // 만화(hyeomgyu)와 홈(aaffffffffff123)은 이 파일을 부르지 않습니다. 한국에서도 그대로 열립니다.
 //
 // 전부 다시 열려면 아래 BLOCK 을 false 로 바꾸면 됩니다.
@@ -18,54 +18,68 @@
   'use strict';
 
   var BLOCK = true;
-  var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 본인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
-  var KEEP = 12 * 60 * 60 * 1000; // 해외로 확인된 기기의 접속 국가를 다시 물어보는 간격
+  var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 제작자 확인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
+  var KEEP = 12 * 60 * 60 * 1000; // 해외 IP 로 한 번 확인된 기기에 다시 물어보는 간격
+  var WAIT = 2500; // 아래 한 곳의 대답을 기다리는 시간
+
+  // 접속한 IP 의 나라를 알려 주는 곳. 앞이 안 되면 다음으로 넘어갑니다.
+  var ASK = [
+    ['https://www.cloudflare.com/cdn-cgi/trace', /^loc=([A-Z0-9]{2})\s*$/m],
+    ['https://api.country.is/', /"country"\s*:\s*"([A-Z]{2})"/],
+    ['https://get.geojs.io/v1/ip/country.json', /"country"\s*:\s*"([A-Z]{2})"/]
+  ];
 
   var here = document.currentScript;
   var inHead = !!here && !here.async; // 뒤따르는 게임 코드보다 먼저 실행되고 있는지
   var params = query();
+  var card = null;
 
   if (!BLOCK) { if (params.me || params.region) clean(); return; }
   if (isMe()) return;
-
-  if (params.region === 'kr' || seoul()) {
-    if (inHead) notice(); else reopen('KR');
-    return;
-  }
+  if (params.region === 'kr') { if (inHead) { hold(); korea(); } return; }
 
   var known = String(load('hg-country') || '').split(' ');
-  if (known[0] === 'KR') {
-    if (inHead) notice();
-    ask(true); // 그사이 해외로 나갔으면 다시 엽니다
-  } else if (!known[0] || !(Date.now() - known[1] < KEEP)) {
-    ask(false);
+  var test = /^ask([1-3]?)$/.exec(params.region || ''); // ?region=ask : 한국 기기처럼 먼저 확인시켜 보는 시험용
+  if (!test && known[0] && known[0] !== 'KR' && Date.now() - known[1] < KEEP) return;
+
+  // 한국에 있을 것 같은 기기는 게임을 세워 두고 먼저 확인하고, 나머지는 게임을 바로 열고 뒤에서 확인합니다.
+  var stopped = inHead && (!!test || known[0] === 'KR' || seoul());
+  if (stopped) hold();
+  ask(test && test[1] ? test[1] - 1 : 0);
+
+  /* ── 접속한 나라 ──────────────────────────────────────── */
+
+  function ask(i) {
+    if (!window.fetch || i >= ASK.length) { if (stopped) korea(); return; }
+    var over = false, timer = setTimeout(next, WAIT);
+    function next() { if (!over) { over = true; clearTimeout(timer); ask(i + 1); } }
+    fetch(ASK[i][0], { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var m = ASK[i][1].exec(t);
+        if (!m || m[1] === 'XX') { next(); return; }
+        if (!over) { over = true; clearTimeout(timer); decide(m[1]); }
+      })
+      .catch(next);
   }
 
-  /* ── 한국인지 ─────────────────────────────────────────── */
+  function decide(country) {
+    var kept = save('hg-country', country + ' ' + Date.now());
+    if (country === 'KR') {
+      if (stopped) korea();
+      else if (kept) location.reload();
+      else location.replace(location.pathname + '?region=kr');
+    } else if (stopped) {
+      if (!kept) korea(); // 확인한 것을 기억할 수 없는 브라우저
+      else if (params.region) location.replace(location.pathname + rest() + location.hash);
+      else location.reload();
+    }
+  }
 
   function seoul() {
     var zone = '';
     try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    if (zone) return zone === 'Asia/Seoul' || zone === 'ROK';
-    return new Date().getTimezoneOffset() === -540 && /^ko/i.test(navigator.language || '');
-  }
-
-  function ask(blocked) {
-    if (!window.fetch) return;
-    fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        var m = /^loc=([A-Z0-9]{2})\s*$/m.exec(t);
-        if (!m) return;
-        var kr = m[1] === 'KR';
-        if (kr !== blocked) reopen(m[1]); else save('hg-country', m[1] + ' ' + Date.now());
-      })
-      .catch(function () {}); // 확인이 안 되면 그냥 둡니다
-  }
-
-  function reopen(country) {
-    if (save('hg-country', country + ' ' + Date.now())) location.reload();
-    else if (country === 'KR') location.replace(location.pathname + '?region=kr');
+    return zone === 'Asia/Seoul' || zone === 'ROK';
   }
 
   /* ── 본인 기기 ────────────────────────────────────────── */
@@ -81,23 +95,24 @@
 
   /* ── 안내 화면 ────────────────────────────────────────── */
 
-  function notice() {
-    // 이 뒤에 오는 게임 코드는 전부 글자로만 취급되어 하나도 실행되지 않습니다.
+  // 이 뒤에 오는 게임 코드는 전부 글자로만 취급되어 하나도 실행되지 않습니다.
+  function hold() {
     document.write('<plaintext id="hg-rest" style="display:none">');
-    var head = document.head, box = document.createElement('div');
-    meta('viewport', 'width=device-width,initial-scale=1,viewport-fit=cover');
-    meta('color-scheme', 'only light');
-    meta('theme-color', '#E7EAE6');
-    meta('robots', 'noindex');
-    document.title = '한국에서는 게임을 제공하지 않습니다';
-    var css = document.createElement('style');
+    var head = document.head, box = document.createElement('div'), css = document.createElement('style');
+    [['viewport', 'width=device-width,initial-scale=1,viewport-fit=cover'], ['color-scheme', 'only light'],
+      ['theme-color', '#E7EAE6'], ['robots', 'noindex']].forEach(function (p) {
+      var m = document.createElement('meta');
+      m.name = p[0]; m.content = p[1]; head.appendChild(m);
+    });
+    document.title = '접속 위치 확인';
     css.textContent =
       'html,body{margin:0;padding:0;height:100%;color-scheme:only light}' +
-      '#hg-notice{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;overflow:auto;display:flex;box-sizing:border-box;' +
+      '#hg-notice{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;display:flex;box-sizing:border-box;' +
       'padding:24px 18px calc(24px + env(safe-area-inset-bottom));color:#1B2430;text-align:center;word-break:keep-all;' +
       'font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;' +
       'background-color:#E7EAE6;background-image:linear-gradient(#D3D8D2 1px,transparent 1px),linear-gradient(90deg,#D3D8D2 1px,transparent 1px);background-size:72px 72px}' +
       '#hg-notice>div{margin:auto;width:100%;max-width:400px;box-sizing:border-box;padding:34px 22px 30px;background:#fff;border:3px solid #1B2430;box-shadow:6px 6px 0 #1B2430}' +
+      '#hg-notice>.wait{animation:hg-in 1ms .6s both}@keyframes hg-in{from{opacity:0}to{opacity:1}}' +
       '#hg-notice h1{margin:0;font-size:24px;line-height:1.45;font-weight:800;letter-spacing:-.03em}' +
       '#hg-notice p{margin:12px 0 0;font-size:14px;line-height:1.5;color:#5A6470}' +
       '#hg-notice a{display:inline-block;margin-top:26px;padding:13px 20px;border:3px solid #1B2430;background:#1A3E8C;color:#fff;font-size:16px;font-weight:800;letter-spacing:-.02em;text-decoration:none;box-shadow:4px 4px 0 #1B2430}' +
@@ -105,18 +120,21 @@
       '#hg-notice a:focus-visible{outline:4px solid #F26B1D;outline-offset:3px}';
     head.appendChild(css);
     box.id = 'hg-notice';
-    box.innerHTML = '<div><h1>한국에서는 게임을<br>제공하지 않습니다.</h1>' +
-      '<p lang="en">Games are not available in South Korea.</p>' +
-      '<a href="/hyeomgyu/" target="_top">혐규만화 보러 가기</a></div>';
+    box.innerHTML = '<div class="wait"><h1>접속 위치를<br>확인하고 있습니다.</h1><p lang="en">Checking your location.</p></div>';
+    card = box.firstChild;
     document.body.insertBefore(box, document.body.firstChild);
     document.addEventListener('DOMContentLoaded', function () {
-      var rest = document.getElementById('hg-rest');
-      if (rest) rest.parentNode.removeChild(rest);
+      var left = document.getElementById('hg-rest');
+      if (left) left.parentNode.removeChild(left);
     });
-    function meta(name, content) {
-      var m = document.createElement('meta');
-      m.name = name; m.content = content; head.appendChild(m);
-    }
+  }
+
+  function korea() {
+    document.title = '한국에서는 게임을 제공하지 않습니다';
+    card.className = '';
+    card.innerHTML = '<h1>한국에서는 게임을<br>제공하지 않습니다.</h1>' +
+      '<p lang="en">Games are not available in South Korea.</p>' +
+      '<a href="/hyeomgyu/" target="_top">혐규만화 보러 가기</a>';
   }
 
   /* ── 자잘한 것 ────────────────────────────────────────── */
@@ -130,10 +148,14 @@
     return out;
   }
 
+  function rest() {
+    var keep = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^(me|region)=/.test(p); });
+    return keep.length ? '?' + keep.join('&') : '';
+  }
+
   // 열쇠가 주소창에 남아 다른 사람에게 같이 공유되지 않게 지웁니다.
   function clean() {
-    var rest = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^(me|region)=/.test(p); });
-    try { history.replaceState(history.state, '', location.pathname + (rest.length ? '?' + rest.join('&') : '') + location.hash); } catch (e) {}
+    try { history.replaceState(history.state, '', location.pathname + rest() + location.hash); } catch (e) {}
   }
 
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
