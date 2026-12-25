@@ -49,6 +49,18 @@ const write = ids => fs.writeFileSync(notes, `### [租碟店文件 · 대여점 
 - iPhone · iPad：先装免费的 [Documents](https://apps.apple.com/app/id364901807)，再用它打开下载好的文件。
 - 电脑：双击下载好的文件。
 
+한 번 받아 두면 인터넷이 없어도 됩니다.
+
+- 안드로이드: 받은 파일을 눌러 브라우저로 엽니다.
+- 아이폰 · 아이패드: 무료 앱 [Documents](https://apps.apple.com/app/id364901807)를 깔고, 받은 파일을 그 앱으로 엽니다.
+- 컴퓨터: 받은 파일을 두 번 누릅니다.
+
+Download it once and you can play without the internet.
+
+- Android: Tap the downloaded file and open it in a browser.
+- iPhone · iPad: Get the free app [Documents](https://apps.apple.com/app/id364901807) and open the downloaded file in it.
+- Computer: Double-click the downloaded file.
+
 遇到问题 · 오류 신고 · Report a problem: aaffffffffff123@gmail.com
 
 | 游戏 | 게임 | Game | 更新 |
