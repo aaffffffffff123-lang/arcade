@@ -225,7 +225,8 @@ for(const b of document.querySelectorAll('.bpSave')){
 
 # 아이폰의 파일 미리보기나 안드로이드의 'HTML 뷰어'는 스크립트를 돌리지 않아서, 눌러도 반응 없는 시작 화면만 뜬다.
 # 그런 데서 열렸을 때만 보이는 안내. 말을 가려 보여 줄 수 없으니 다섯 가지를 한꺼번에 적는다.
-OFF_CSS = '''<noscript><style>
+# noscript 를 안 보여 주는 미리보기도 있을 수 있어서 보통 글로 두고, 스크립트가 도는 곳에서 치운다. 기록을 저장한 새 파일에도 남도록 noscript 로 바꿔 놓는다.
+OFF_CSS = '''<style>
 html,body{height:auto!important;min-height:100%;overflow:auto!important;position:static!important;background:#fdf1dc!important}
 body>*:not(.bpOff):not(noscript){display:none!important}
 .bpOff{box-sizing:border-box;width:min(430px,calc(100% - 28px));margin:22px auto;padding:22px 22px 24px;background:#fffaf1;border:2px solid #f6dcb6;border-radius:22px;box-shadow:0 3px 0 #f0cf9f;color:#4a3326;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif}
@@ -234,7 +235,7 @@ body>*:not(.bpOff):not(noscript){display:none!important}
 .bpOff p:first-of-type{border-top:0;padding-top:4px;font-size:17px}
 .bpOff p[lang=ko]{word-break:keep-all}
 .bpOff a{display:block;margin:2px 0 16px;padding:14px;border-radius:14px;background:#ff7550;color:#fff;font-size:17px;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 4px 0 #c94a2f}
-</style></noscript>'''
+</style>'''
 OFF = [
     ('zh-Hans', '这里只是预览，游戏不会动。<br>安卓：请用浏览器打开这个文件。<br>iPhone：先装免费的 Documents，再用它打开。'),
     ('ko', '지금은 미리보기라 게임이 움직이지 않습니다.<br>안드로이드: 이 파일을 브라우저로 여세요.<br>아이폰: 무료 앱 Documents를 깔고 그 앱으로 여세요.'),
@@ -246,8 +247,8 @@ OFF = [
 
 def off(logo):
     say = [f'<p lang="{l}">{x}</p>' for l, x in OFF]
-    return ('<noscript><div class="bpOff">' + logo + say[0] + '<a href="https://apps.apple.com/app/id364901807">Documents (App Store)</a>'
-            + ''.join(say[1:]) + '</div></noscript>\n')
+    return ('<div class="bpOff" id="bpOff">' + OFF_CSS + logo + say[0] + '<a href="https://apps.apple.com/app/id364901807">Documents (App Store)</a>'
+            + ''.join(say[1:]) + "</div>\n<script>(function(){var d=document.getElementById('bpOff'),n;if(!d)return;n=document.createElement('noscript');n.textContent=d.outerHTML;d.parentNode.replaceChild(n,d)})()</script>\n")
 
 
 # 오류 신고 창(arcade/rental/report.js)과 거기에 쓰는 말. 말은 words.json 것을 다른 게임과 같이 쓴다
@@ -368,7 +369,6 @@ u.t = lower_page(u.t[:i] + '<script>' + SAVE_JS + '</script>\n' + u.t[i:])
 t = Page(rd('index.html'))
 common(t, 'bp')
 a = t.t.index('<svg class="big-logo"'); logo = t.t[a:t.t.index('</svg>', a) + 6]
-t.sub('</head>', OFF_CSS + '\n</head>')
 m = re.search(r'<body[^>]*>', t.t); t.t = t.t[:m.end()] + '\n' + off(logo) + t.t[m.end():]
 t.sub('<button class="primary" id="startBtn" data-i18n="start">시작하기</button>', '<button class="primary" id="startBtn" data-i18n="start" disabled>시작하기</button>\n  <p class="bpWait" id="bpWait" role="status"></p><script>' + WAIT_JS + '</script>')
 t.sub("/* =========================================================\n   블록 퍼즐 — game script", "window.bpRan=true;\n/* =========================================================\n   블록 퍼즐 — game script")

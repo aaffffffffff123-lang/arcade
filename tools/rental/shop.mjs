@@ -28,9 +28,30 @@ swap('data-i18n="rental.send">', 'data-i18n="rental.hub">');
 swap('src="../assets/face.webp"', `src="${uri('../assets/face.webp')}"`);
 swap("'../assets/face-christmas.webp'", `'${uri('../assets/face-christmas.webp')}'`);
 swap('url(packs/shelf.webp)', `url(${uri('packs/shelf.webp')})`);
+// 아이폰에서 파일을 그냥 누르면 스크립트가 안 도는 미리보기로 열린다. 그때는 여는 방법과, 깃허브로 바로 이어진 진열장이 나온다.
+// 여는 방법은 게임 파일의 미리보기에 있는 말을 그대로 쓴다. 스크립트가 도는 곳에서는 그림만 꺼내 쓰고 통째로 치운다
+const GET = (h.match(/const FROM = '([^']+)'/) || [])[1], esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), called = (l, id) => esc(messages[l]['game.' + id]);
+const ways = [...fs.readFileSync(new URL('shell.html', import.meta.url), 'utf8').matchAll(/<p lang="([\w-]+)">[^<]*<br>([\s\S]*?)<\/p>/g)].map(m => `<p lang="${m[1]}">${m[2]}</p>`); if (!GET || ways.length !== 5) throw new Error('미리보기에 쓸 말이나 주소를 못 찾음 ' + ways.length);
+const spare = c => (c - packs.length % c) % c, blank = i => `.blank:nth-last-child(-n+${3 - i}){display:none}`;
+const still = `<div id="still"><style>@@STILL@@</style><div class="front"><div class="ways">${ways[0]}<a class="btn get" href="https://apps.apple.com/app/id364901807">Documents (App Store)</a>${ways.slice(1).join('')}</div></div>
+<div class="counter"></div>
+<div class="shelf">${packs.map(p => `<a class="cell" href="${GET}${p.id}.html" data-id="${p.id}"><span class="niche"><img width="900" height="600" alt="" src="${uri(`packs/${p.id}.webp`)}"></span><span class="plate"><b><span lang="zh-Hans">${called('zh-Hans', p.id)}</span><small><span lang="ko">${called('ko', p.id)}</span> · ${called('en', p.id)}</small></b></span></a>`).join('\n')}${'<div class="cell blank"><div class="niche"></div><div class="plate"></div></div>'.repeat(3)}</div></div>
+<script>(function(){var s=document.getElementById('still'),a=window.RENTAL_ART={};[].forEach.call(s.querySelectorAll('[data-id]'),function(e){a[e.getAttribute('data-id')]=e.querySelector('img').src});s.parentNode.removeChild(s)})()</script>`;
+swap('    <div class="shelf" id="shelf"></div>\n', '    <div class="shelf" id="shelf"></div>\n' + still + '\n');
+swap('@@STILL@@', `
+.language,.shop>.front,.shop>.counter,#shelf,#bug{display:none!important}
+.ways{flex:1;min-width:0;margin:0 6px 16px 14px;padding:4px 16px 8px;border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.ways p{margin:0;padding:11px 0;border-top:1px solid #D5D9D8;font-size:14.5px;font-weight:600;line-height:1.55;overflow-wrap:break-word}
+.ways p:first-child{border-top:0;font-size:16px}
+.ways .btn{margin:0 0 12px}
+a.cell{color:inherit;text-decoration:none}
+@media (max-width:759.98px){${blank(spare(2))}}
+@media (min-width:760px) and (max-width:999.98px){${blank(spare(3))}}
+@media (min-width:1000px){${blank(spare(4))}}
+`);
 h = h.replace(/<script src="\.\.\/game-i18n\.js[^"]*"><\/script>/, () => `<script>${read('../game-i18n.js')}</script>`)
   .replace(/<script src="\.\.\/messages\.js[^"]*"><\/script>/, () => `<script>const arcadeMessages = ${JSON.stringify(need)};</script>`)
-  .replace(/<script src="packs\.js[^"]*"><\/script>/, () => `<script>${read('packs.js')}</script>\n<script>window.RENTAL_ART = {${packs.map(p => `'${p.id}':'${uri(`packs/${p.id}.webp`)}'`).join(',\n')}};</script>`)
+  .replace(/<script src="packs\.js[^"]*"><\/script>/, () => `<script>${read('packs.js')}</script>`)
   .replace(/<script src="updates\.js[^"]*"><\/script>/, () => `<script>${read('updates.js')}</script>`).replace(/<script src="report\.js[^"]*"><\/script>/, () => `<script>${read('report.js')}</script>`);
 
 const words = h.replace(/data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+/g, ''), put = new Map(), fonts = await embed(['pretendard'], words, '', (k, b) => put.set(k, b), { pretendard: [600, 700, 800, 900] });
