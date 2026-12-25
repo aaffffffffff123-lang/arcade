@@ -1,7 +1,10 @@
 // 접속한 나라에 따라 페이지를 다르게 보여 주는 파일입니다. 모든 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다. 맨 아래에는 게임을 방문자 기기에 저장해 두는 코드(STORE)도 있으니, 파일을 통째로 바꿀 때는 같이 옮겨 주세요.
 //
-// 아래 BLOCK 이 false 이면 아무것도 하지 않고 전부 원본 그대로 엽니다.
-// BLOCK 이 true 이면 한국 IP 로 접속했을 때 이렇게 됩니다. 해외 IP 로 접속하면 전부 원본 그대로입니다.
+// 스위치는 둘입니다. 둘 다 false 이면 아무것도 하지 않고 전부 원본 그대로 엽니다. 해외 IP 로 접속하면 스위치와 상관없이 전부 원본 그대로입니다.
+//
+// MILD_ON 이 true 이면 한국 IP 로 접속했을 때 MILD 에 적힌 게임만 한국판으로 엽니다. 다른 게임과 후원 버튼은 원본 그대로이고, 오락실에서는 한국판으로 열리는 게임 카드에만 뱃지가 붙습니다.
+//
+// BLOCK 이 true 이면 MILD_ON 과 상관없이, 한국 IP 로 접속했을 때 이렇게 됩니다.
 //   OPEN 에 적힌 게임 : 원본 그대로 열립니다.
 //   MILD 에 적힌 게임 : 안내를 먼저 띄우고 한국판으로 엽니다. 게임 코드가 window.HG_MILD 를 보고 바꾸고, 화면 위쪽에는 "한국 전용 좁밥 버전" 글상자가 내내 떠 있습니다.
 //   나머지 게임       : 샷다 내린 안내 화면이 뜨고 게임은 실행되지 않습니다.
@@ -10,12 +13,13 @@
 //
 // 기준은 접속한 IP 의 나라 하나입니다. 기기 시간대가 서울이면 막는 게임은 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 //
-// BLOCK 이 false 여도 한국 화면을 미리 볼 수 있습니다.
+// 어디에서 접속하든 한국 화면을 미리 볼 수 있습니다. 지금 켜 둔 스위치대로 보이고, 둘 다 꺼 두었으면 BLOCK 을 켰을 때의 모습으로 보입니다.
 //   ?region=preview : 그 탭에서는 계속 한국 화면으로 보입니다. ?region=off 로 끝냅니다.
+//   ?region=block   : 위와 같은데 언제나 BLOCK 을 켰을 때의 모습으로 보입니다.
 //   ?region=kr      : 그 페이지만 한 번 한국 화면으로 봅니다.
 //
 // 새 게임을 올릴 때는 그 게임의 모든 HTML 에 아래 코드를 그대로 넣어야 합니다. <meta charset> 바로 다음 줄입니다.
-// 한국에서도 열 게임이면 OPEN 이나 MILD 에 저장소 이름을 더합니다. 적지 않으면 한국에서는 막힙니다.
+// 한국에서도 열 게임이면 OPEN 이나 MILD 에 저장소 이름을 더합니다. 적지 않으면 BLOCK 을 켰을 때 한국에서는 막힙니다.
 //
 // <script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. */
 // (function(){var k=/[?&](me|region)=/.test(location.search);
@@ -26,6 +30,7 @@
   'use strict';
 
   var BLOCK = false;
+  var MILD_ON = true;
 
   // 한국에서도 여는 게임 (주소의 저장소 이름)
   var OPEN = [
@@ -76,10 +81,12 @@
   var free = OPEN.indexOf(place) >= 0 || place === 'aaffffffffff123' || place === 'hyeomgyu'; // 홈과 만화는 게임이 아니므로 언제나 그대로 엽니다
 
   // 미리보기는 스위치와 상관없이 봅니다.
-  if (params.region === 'preview' || params.region === 'off') { keepPreview(params.region === 'preview'); clean(); }
-  if (params.region === 'kr' || params.region !== 'off' && previewing()) { preview(); return; }
+  if (/^(preview|block|off)$/.test(params.region)) { keepPreview(params.region); clean(); }
+  var view = params.region === 'off' ? '' : previewing() || (params.region === 'kr' ? 'preview' : '');
+  var shutting = BLOCK || view === 'block' || !!view && !MILD_ON; // 한국판이 없는 게임은 막고 후원 버튼도 숨길 때
+  if (view) { preview(); return; }
 
-  if (!BLOCK) { if (params.me || params.region) clean(); return; }
+  if (!BLOCK && !(MILD_ON && (mild || arcade))) { if (params.me || params.region) clean(); return; }
   if (isMe() || free) return;
 
   var known = String(load('hg-country') || nameTag() || '').split(' ');
@@ -195,13 +202,18 @@
 
   /* ── 미리보기 ─────────────────────────────────────────── */
 
-  function keepPreview(on) { try { if (on) sessionStorage.setItem('hg-preview', '1'); else sessionStorage.removeItem('hg-preview'); } catch (e) {} }
-  function previewing() { try { return sessionStorage.getItem('hg-preview') === '1'; } catch (e) { return params.region === 'preview'; } }
+  function keepPreview(to) { try { if (to === 'off') sessionStorage.removeItem('hg-preview'); else sessionStorage.setItem('hg-preview', to); } catch (e) {} }
+  function previewing() {
+    var to = params.region;
+    try { to = sessionStorage.getItem('hg-preview'); } catch (e) {}
+    return to === 'block' ? 'block' : to === 'preview' || to === '1' ? 'preview' : '';
+  }
 
   function preview() {
     if (free) return;
     if (arcade) mark(true);
-    else if (!inHead) location.replace(location.pathname + '?region=kr' + rest().replace('?', '&') + location.hash); // 게임이 이미 시작된 뒤라서 처음부터 다시 엽니다
+    else if (!mild && !shutting) clean(); // 한국에서도 원본 그대로 열리고 있는 게임
+    else if (!inHead) location.replace(location.pathname + '?region=' + (view === 'block' ? 'block' : 'kr') + rest().replace('?', '&') + location.hash); // 게임이 이미 시작된 뒤라서 처음부터 다시 엽니다
     else if (mild) dress();
     else { hold(); showKorea(); }
   }
@@ -224,8 +236,10 @@
   function mark(on) {
     if (on && !document.getElementById('hg-kr-css')) {
       var css = document.createElement('style'), shut = '.game[href]' + OPEN.concat(MILD).map(function (id) { return ':not([href$="/' + id + '/"])'; }).join('');
+      var mine = MILD.map(function (id) { return '.hg-kr .game[href$="/' + id + '/"]'; }).join(',');
+      var HAND = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='61' height='54' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0b0b' d='M40 0h21v6h-21zm-1 1h1v1h-1zm-2 1h3v1h-3zm-4 1h7v2h-7zm-14 1h11v1h-11zm-11 1h32v1h-32zm-4 1h1v1h-1zm1 0h56v29h-56zm-2 1h2v3h-2zm1 3h1v2h-1zm-2 3h3v1h-3zm-1 1h4v20h-4zm-1 2h1v3h-1zm0 5h1v6h-1zm2 13h3v1h-3zm1 1h1v1h-1zm1 0h10v2h-10zm10 0h2v1h-2zm2 0h11v16h-11zm11 0h1v13h-1zm1 0h3v2h-3zm3 0h1v1h-1zm8 0h1v1h-1zm1 0h1v3h-1zm1 0h20v4h-20zm-13 2h1v3h-1zm1 0h1v1h-1zm19 2h13v1h-13zm8 1h5v1h-5zm-41 1h1v9h-1zm45 0h1v1h-1zm-43 10h8v2h-8zm8 0h1v1h-1zm-7 2h3v1h-3z'/%3E%3Cpath fill='%23ffcf9e' d='M22 6h2v1h-2zm-11 1h9v1h-9zm12 0h1v1h-1zm1 0h2v7h-2zm2 0h8v25h-8zm-20 1h1v3h-1zm1 0h13v4h-13zm13 0h1v3h-1zm1 1h1v1h-1zm1 3h2v1h-2zm1 1h1v1h-1zm-17 1h4v1h-4zm9 0h5v1h-5zm10 0h1v1h-1zm-21 1h17v4h-17zm17 0h1v3h-1zm-18 1h1v2h-1zm19 0h1v1h-1zm3 1h1v2h-1zm-15 2h10v1h-10zm14 0h2v3h-2zm-1 1h1v1h-1zm-18 1h4v1h-4zm-2 1h17v5h-17zm17 0h2v4h-2zm-18 1h1v3h-1zm20 0h1v2h-1zm3 2h1v1h-1zm-1 1h2v4h-2zm-1 1h1v2h-1zm-20 2h1v3h-1zm1 0h11v5h-11zm13 0h3v1h-3zm-2 1h5v3h-5zm5 0h2v1h-2zm5 0h1v2h-1zm-5 1h1v1h-1zm5 1h6v2h-6zm6 0h1v1h-1zm-16 1h2v1h-2zm8 0h2v1h-2zm-17 1h7v1h-7zm15 0h8v1h-8zm-2 1h7v7h-7zm7 0h2v2h-2zm-8 1h1v6h-1zm8 1h1v2h-1zm-9 5h1v1h-1zm4 0h1v2h-1zm1 0h3v4h-3zm-5 1h4v2h-4zm0 2h1v1h-1zm4 0h1v1h-1zm4 0h1v1h-1zm-8 1h2v2h-2zm2 0h5v5h-5zm5 0h1v3h-1zm-6 2h1v2h-1z'/%3E%3Cpath fill='%2325408f' d='M58 0h3v1h-3zm-7 1h10v1h-10zm-9 1h19v7h-19zm-1 1h1v6h-1zm1 6h5v4h-5zm10 0h2v2h-2zm2 0h7v4h-7zm-7 2h2v2h-2zm-5 2h19v13h-19zm0 13h8v4h-8zm8 0h2v2h-2zm7 0h4v2h-4zm-7 2h11v10h-11zm-8 2h3v2h-3zm0 2h8v4h-8zm2 4h6v1h-6zm5 1h1v1h-1zm8 1h4v1h-4z'/%3E%3Cpath fill='%23fff' d='M38 4h1v1h-1zm-1 1h2v2h-2zm-1 2h3v26h-3zm11 2h2v2h-2zm2 0h3v4h-3zm-10 2h1v1h-1zm13 0h2v2h-2zm-13 12h1v10h-1zm13 3h5v2h-5zm-7 4h5v2h-5z'/%3E%3C/svg%3E";
       css.id = 'hg-kr-css';
-      css.textContent =
+      css.textContent = (!shutting ? '' :
         '.hg-kr #coinBtn,.hg-kr #supportOvl{display:none!important}' +
         '.hg-kr ' + shut + '{background:#EEF0EC;color:#7C868D}' +
         '.hg-kr ' + shut + '::before{background:#AEB6AF}' +
@@ -234,13 +248,17 @@
         'background:#E0301E;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 #1B2430}' +
         [['en', 'Not available in Korea'], ['ja', '韓国では利用不可'], ['zh-Hans', '韩国不可用'], ['zh-Hant', '韓國無法使用']].map(function (p) {
           return '.hg-kr:lang(' + p[0] + ') ' + shut + '::after{content:"' + p[1] + '"}';
-        }).join('') +
+        }).join('')) +
         // 한국판으로 열리는 게임에 다는 뱃지. 카드 색은 그대로 둡니다
         [['', '한국 전용 좁밥 버전'], ['en', 'Wimpy Korean edition'], ['ja', '韓国限定ザコ版'], ['zh-Hans', '韩国限定弱鸡版'], ['zh-Hant', '韓國限定弱雞版']].map(function (p) {
           var to = MILD.map(function (id) { return '.hg-kr' + (p[0] && ':lang(' + p[0] + ')') + ' .game[href$="/' + id + '/"]::after'; }).join(',');
           return to + (p[0] ? '{content:"' + p[1] + '"}' : '{content:"' + p[1] + '";position:absolute;top:-13px;right:-9px;z-index:2;padding:6px 8px 7px;border:3px solid #1B2430;' +
             'background:#FFD02E;color:#1B2430;font-size:12.5px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 #1B2430}');
-        }).join('');
+        }).join('') +
+        // 그 뱃지 밑으로 내민 손. 가만히 있다가 엄지를 두 번 쿡쿡 내립니다
+        mine + '{background-image:url("' + HAND + '");background-repeat:no-repeat;background-size:61px 54px;background-position:right 0 top 17px;animation:hg-down 3s step-end infinite}' +
+        '@keyframes hg-down{0%,79%,93%{background-position:right 0 top 17px}72%,86%{background-position:right 0 top 22px}}' +
+        '@media (prefers-reduced-motion:reduce){' + mine + '{animation:none}}';
       document.head.appendChild(css);
     }
     document.documentElement.classList.toggle('hg-kr', on);
