@@ -2,14 +2,14 @@
 //
 // 스위치는 둘입니다. 둘 다 false 이면 아무것도 하지 않고 전부 원본 그대로 엽니다. 해외 IP 로 접속하면 스위치와 상관없이 전부 원본 그대로입니다.
 //
-// MILD_ON 이 true 이면 한국 IP 로 접속했을 때 MILD 에 적힌 게임만 한국판으로 엽니다. 다른 게임과 후원 버튼은 원본 그대로이고, 오락실에서는 한국판으로 열리는 게임 카드에만 뱃지가 붙습니다.
+// MILD_ON 이 true 이면 한국 IP 로 접속했을 때 MILD 에 적힌 게임만 한국판으로 엽니다. 다른 게임은 원본 그대로이고, 오락실에서는 한국판으로 열리는 게임 카드에만 뱃지가 붙습니다. 오락실 후원 버튼은 그대로 보이지만, 누르면 한국에서는 게임에 대한 후원을 받지 않는다는 안내가 뜹니다.
 //
 // BLOCK 이 true 이면 MILD_ON 과 상관없이, 한국 IP 로 접속했을 때 이렇게 됩니다.
 //   OPEN 에 적힌 게임 : 원본 그대로 열립니다.
 //   MILD 에 적힌 게임 : 안내를 먼저 띄우고 한국판으로 엽니다. 게임 코드가 window.HG_MILD 를 보고 바꾸고, 화면 위쪽에는 "한국 전용 좁밥 버전" 글상자가 내내 떠 있습니다.
 //   나머지 게임       : 샷다 내린 안내 화면이 뜨고 게임은 실행되지 않습니다.
 //   홈과 만화         : 언제나 그대로 열립니다.
-//   오락실            : 열립니다. 샷다가 뜨는 게임 카드에는 "한국에서 이용불가", 한국판으로 열리는 게임 카드에는 "한국 전용 좁밥 버전" 뱃지가 붙고, 후원 버튼이 보이지 않습니다.
+//   오락실            : 열립니다. 샷다가 뜨는 게임 카드에는 "한국에서 이용불가", 한국판으로 열리는 게임 카드에는 "한국 전용 좁밥 버전" 뱃지가 붙고, 후원 버튼을 누르면 한국에서는 게임에 대한 후원을 받지 않는다는 안내가 뜹니다.
 //
 // 기준은 접속한 IP 의 나라 하나입니다. 기기 시간대가 서울이면 막는 게임은 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 //
@@ -83,7 +83,7 @@
   // 미리보기는 스위치와 상관없이 봅니다.
   if (/^(preview|block|off)$/.test(params.region)) { keepPreview(params.region); clean(); }
   var view = params.region === 'off' ? '' : previewing() || (params.region === 'kr' ? 'preview' : '');
-  var shutting = BLOCK || view === 'block' || !!view && !MILD_ON; // 한국판이 없는 게임은 막고 후원 버튼도 숨길 때
+  var shutting = BLOCK || view === 'block' || !!view && !MILD_ON; // 한국판이 없는 게임은 막을 때
   if (view) { preview(); return; }
 
   if (!BLOCK && !(MILD_ON && (mild || arcade))) { if (params.me || params.region) clean(); return; }
@@ -246,8 +246,7 @@
       var mine = MILD.map(function (id) { return '.hg-kr .game[href$="/' + id + '/"]'; }).join(',');
       var HAND = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='61' height='54' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0b0b' d='M40 0h21v6h-21zm-1 1h1v1h-1zm-2 1h3v1h-3zm-4 1h7v2h-7zm-14 1h11v1h-11zm-11 1h32v1h-32zm-4 1h1v1h-1zm1 0h56v29h-56zm-2 1h2v3h-2zm1 3h1v2h-1zm-2 3h3v1h-3zm-1 1h4v20h-4zm-1 2h1v3h-1zm0 5h1v6h-1zm2 13h3v1h-3zm1 1h1v1h-1zm1 0h10v2h-10zm10 0h2v1h-2zm2 0h11v16h-11zm11 0h1v13h-1zm1 0h3v2h-3zm3 0h1v1h-1zm8 0h1v1h-1zm1 0h1v3h-1zm1 0h20v4h-20zm-13 2h1v3h-1zm1 0h1v1h-1zm19 2h13v1h-13zm8 1h5v1h-5zm-41 1h1v9h-1zm45 0h1v1h-1zm-43 10h8v2h-8zm8 0h1v1h-1zm-7 2h3v1h-3z'/%3E%3Cpath fill='%23ffcf9e' d='M22 6h2v1h-2zm-11 1h9v1h-9zm12 0h1v1h-1zm1 0h2v7h-2zm2 0h8v25h-8zm-20 1h1v3h-1zm1 0h13v4h-13zm13 0h1v3h-1zm1 1h1v1h-1zm1 3h2v1h-2zm1 1h1v1h-1zm-17 1h4v1h-4zm9 0h5v1h-5zm10 0h1v1h-1zm-21 1h17v4h-17zm17 0h1v3h-1zm-18 1h1v2h-1zm19 0h1v1h-1zm3 1h1v2h-1zm-15 2h10v1h-10zm14 0h2v3h-2zm-1 1h1v1h-1zm-18 1h4v1h-4zm-2 1h17v5h-17zm17 0h2v4h-2zm-18 1h1v3h-1zm20 0h1v2h-1zm3 2h1v1h-1zm-1 1h2v4h-2zm-1 1h1v2h-1zm-20 2h1v3h-1zm1 0h11v5h-11zm13 0h3v1h-3zm-2 1h5v3h-5zm5 0h2v1h-2zm5 0h1v2h-1zm-5 1h1v1h-1zm5 1h6v2h-6zm6 0h1v1h-1zm-16 1h2v1h-2zm8 0h2v1h-2zm-17 1h7v1h-7zm15 0h8v1h-8zm-2 1h7v7h-7zm7 0h2v2h-2zm-8 1h1v6h-1zm8 1h1v2h-1zm-9 5h1v1h-1zm4 0h1v2h-1zm1 0h3v4h-3zm-5 1h4v2h-4zm0 2h1v1h-1zm4 0h1v1h-1zm4 0h1v1h-1zm-8 1h2v2h-2zm2 0h5v5h-5zm5 0h1v3h-1zm-6 2h1v2h-1z'/%3E%3Cpath fill='%2325408f' d='M58 0h3v1h-3zm-7 1h10v1h-10zm-9 1h19v7h-19zm-1 1h1v6h-1zm1 6h5v4h-5zm10 0h2v2h-2zm2 0h7v4h-7zm-7 2h2v2h-2zm-5 2h19v13h-19zm0 13h8v4h-8zm8 0h2v2h-2zm7 0h4v2h-4zm-7 2h11v10h-11zm-8 2h3v2h-3zm0 2h8v4h-8zm2 4h6v1h-6zm5 1h1v1h-1zm8 1h4v1h-4z'/%3E%3Cpath fill='%23fff' d='M38 4h1v1h-1zm-1 1h2v2h-2zm-1 2h3v26h-3zm11 2h2v2h-2zm2 0h3v4h-3zm-10 2h1v1h-1zm13 0h2v2h-2zm-13 12h1v10h-1zm13 3h5v2h-5zm-7 4h5v2h-5z'/%3E%3C/svg%3E";
       css.id = 'hg-kr-css';
-      css.textContent = (!shutting ? '' :
-        '.hg-kr #coinBtn,.hg-kr #supportOvl{display:none!important}' +
+      css.textContent = '.hg-kr #supportOvl{display:none!important}' + (!shutting ? '' :
         '.hg-kr ' + shut + '{background:#EEF0EC;color:#7C868D}' +
         '.hg-kr ' + shut + '::before{background:#AEB6AF}' +
         '.hg-kr ' + shut + ' .ico{filter:grayscale(1);opacity:.5}' +
@@ -267,55 +266,120 @@
         '@keyframes hg-down{0%,79%,93%{background-position:right 0 top 17px}72%,86%{background-position:right 0 top 22px}}' +
         '@media (prefers-reduced-motion:reduce){' + mine + '{animation:none}}';
       document.head.appendChild(css);
+      guard();
     }
     document.documentElement.classList.toggle('hg-kr', on);
+    var ovl = on && document.getElementById('supportOvl');
+    if (ovl && ovl.open) { ovl.close(); refuse(); } // 나라를 확인하기 전에 후원 창부터 연 경우
   }
 
   /* ── 한국판에 덧대는 것 ───────────────────────────────── */
 
-  // 들어가기 전에 샷다에 안내문을 붙여 먼저 보여 주고, 확인을 누르면 샷다를 올립니다. 게임하는 내내 위쪽에는 작은 글상자가 떠 있습니다.
+  // 들어가기 전에 샷다에 안내문을 붙여 먼저 보여 줍니다. 게임하는 내내 위쪽에는 작은 글상자가 떠 있습니다.
   // 글상자 높이는 게임마다 --hg-sign-top 으로 옮길 수 있습니다.
   function dress() {
     window.HG_MILD = true;
     try { if (window.parent !== window && window.parent.HG_MILD) return; } catch (e) {} // 게임 안에 들어 있는 페이지에는 바깥 것이 이미 떠 있습니다
-    // 굴림으로 찍은 글자 그림입니다. 글꼴: 백묵 굴림, Copyright (c) 1986-2002 Kim Jeong-Hwan
-    var SIGN = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAANAQMAAABfKySzAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAL5JREFUeNotzsFJQ0EYReEz/4w4guC8XdzIEFJGkDEFiCXYhTsziyx0aQdpIhAXwhAsQBtQO8hbBFR4cl0kp4CP46d+6z5XL+9POvnY0u02kKkWciLGMbOUi4lDp8cNADsfgRvpjevfqwpdZZIdRyEW9/gw5j7dFLtAqILm88br7Q+GVwvtbu2/nzMspzDJkRT2JrOOYjug56xBAAQUpxpJ2bEwLlPFkANSj/zABrD9Xp9wfwdNX6BBS0kDoPYPqsU8fBD042UAAAAASUVORK5CYII=', NOTE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAyFJREFUeNrtl79vI0UUxz9vds67RpZ3QSAtkkUmJ0okTlQpTs6m47/gEA0luooC5DEFEt39CeZP4C9gYyE4UZyuoLgG3VqiSBcnisBO1n4Um6zjKHZcRELo/G1W8/TZeTPz5sd7cF0y7gDw65IVs9RqfAQQiqyDwlNuk2EDLUPt6X31BEG+ATTL7oRMuIHzdrsDhKLrepq2q+/zdVD5xwazmyX3tU6BB+D7O3r6Cyi/3sDdzNxH7DaQ6BxAfls226WWCltttdVW/y8920u0KB1JJ+km3YRPSejlWpDgHQ5HYsa06GcNShoEDHlEAv0n/ewxwB57JJiUbvWQswOoT+uXHaBFa3H7uuoCR/zj6zdp2qV7BWlesUPfBdICnOb7wJcAaWEChvTdLC0ZoT5APA7yvgPUkw5TnJlxJnry59F3nNMsQH0HLk50DPTh6Oyog4l4fvwgNtXb42ZAFyR+kAAU8IouJgEu8mpk8DtIrxr0IfRyQHpYx/5P4rICmlE6hl9Q2PncfgP0f/wQVDEZI6c5hQKM//FHAAdFyTn08jM59gDPXOLJIIkSB1VYMuchIaMKi701ns7dfO+00EILAB1fWn92WgCVdas3QQLNoC8TwmFcEo/CklCjhyDxqE7RDomb9qDRAINBJDLgoodEuyKM4xLA7sIP0a417JzW0KtLKGhhriVZxjJKMNDWc8KPw0MPtOXvamfaajtenBIe+hJ5ev4u0/en+x7kKcTl1dXwqHSvI+SzmYqpc+3wxXs5TGt3LzWLFR2MDrDFB8fEr3sDpp/YQt+qfojeRppXpyKDOmOLdhHG4fxydqZ5LVUUwIo1FbSwGwK1YIlLjAaTesYKZGDQARY1APOTBtBsE8yDEh3cCIsRC7Za88hU7hBD1dMtUKuxgGLd0RoSDeYEcwyiwaRyh9ysFbZ6I5SRIfOMDL+yAsrEkmCExQ5eUyZptB5Kq0ppNfSFhw7vrIdmfnKZSvBkFSRfEUkvOAYYrKrKZAKi34qsc2dKmOP9/lzLlVBZ1sfbrlkCPQN6/o6aMwL6d0GEmi+yp1XQVDLN/uNt9i+MpfIkwoGicgAAAABJRU5ErkJggg==', OK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAANAQMAAABmYFetAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAEhJREFUeNoFwTEKgCAYhuH3/3RwlJaWIMULeEPpZs1NXiEIGhtriXoeNw096rCKvuXBF0AzoHcMaDs7uteEtwS0HSCDABzxsh/mdA0QUrr3TwAAAABJRU5ErkJggg==';
+    shop({
+      sign: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAANAQMAAABfKySzAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAL5JREFUeNotzsFJQ0EYReEz/4w4guC8XdzIEFJGkDEFiCXYhTsziyx0aQdpIhAXwhAsQBtQO8hbBFR4cl0kp4CP46d+6z5XL+9POvnY0u02kKkWciLGMbOUi4lDp8cNADsfgRvpjevfqwpdZZIdRyEW9/gw5j7dFLtAqILm88br7Q+GVwvtbu2/nzMspzDJkRT2JrOOYjug56xBAAQUpxpJ2bEwLlPFkANSj/zABrD9Xp9wfwdNX6BBS0kDoPYPqsU8fBD042UAAAAASUVORK5CYII=',
+      text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAyFJREFUeNrtl79vI0UUxz9vds67RpZ3QSAtkkUmJ0okTlQpTs6m47/gEA0luooC5DEFEt39CeZP4C9gYyE4UZyuoLgG3VqiSBcnisBO1n4Um6zjKHZcRELo/G1W8/TZeTPz5sd7cF0y7gDw65IVs9RqfAQQiqyDwlNuk2EDLUPt6X31BEG+ATTL7oRMuIHzdrsDhKLrepq2q+/zdVD5xwazmyX3tU6BB+D7O3r6Cyi/3sDdzNxH7DaQ6BxAfls226WWCltttdVW/y8920u0KB1JJ+km3YRPSejlWpDgHQ5HYsa06GcNShoEDHlEAv0n/ewxwB57JJiUbvWQswOoT+uXHaBFa3H7uuoCR/zj6zdp2qV7BWlesUPfBdICnOb7wJcAaWEChvTdLC0ZoT5APA7yvgPUkw5TnJlxJnry59F3nNMsQH0HLk50DPTh6Oyog4l4fvwgNtXb42ZAFyR+kAAU8IouJgEu8mpk8DtIrxr0IfRyQHpYx/5P4rICmlE6hl9Q2PncfgP0f/wQVDEZI6c5hQKM//FHAAdFyTn08jM59gDPXOLJIIkSB1VYMuchIaMKi701ns7dfO+00EILAB1fWn92WgCVdas3QQLNoC8TwmFcEo/CklCjhyDxqE7RDomb9qDRAINBJDLgoodEuyKM4xLA7sIP0a417JzW0KtLKGhhriVZxjJKMNDWc8KPw0MPtOXvamfaajtenBIe+hJ5ev4u0/en+x7kKcTl1dXwqHSvI+SzmYqpc+3wxXs5TGt3LzWLFR2MDrDFB8fEr3sDpp/YQt+qfojeRppXpyKDOmOLdhHG4fxydqZ5LVUUwIo1FbSwGwK1YIlLjAaTesYKZGDQARY1APOTBtBsE8yDEh3cCIsRC7Za88hU7hBD1dMtUKuxgGLd0RoSDeYEcwyiwaRyh9ysFbZ6I5SRIfOMDL+yAsrEkmCExQ5eUyZptB5Kq0ppNfSFhw7vrIdmfnKZSvBkFSRfEUkvOAYYrKrKZAKi34qsc2dKmOP9/lzLlVBZ1sfbrlkCPQN6/o6aMwL6d0GEmi+yp1XQVDLN/uNt9i+MpfIkwoGicgAAAABJRU5ErkJggg==',
+      alt: '안내. 게임물관리위원회에서 공문이 날아와서 이 게임은 한국 전용 좁밥 버전으로 서비스됩니다.',
+      caret: 68.31,
+      open: passed(),
+      done: function () { try { sessionStorage.setItem('hg-kr-' + place, '1'); } catch (e) {} }
+    });
+  }
+
+  // 오락실의 한국 화면에서 후원 버튼을 누르면, 후원 창이 열리는 대신 샷다가 내려오면서 안내가 뜹니다.
+  function refuse() {
+    if (note) return;
+    shop({
+      text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAyJJREFUeNrtl7+KI0cQxn/d2tXOgtC1swELVMYOHDjYcAMxms32MeTsQocOBNMysnG4j2A/gp/gRmKxF0cXOHBy0IIL5OjmjOD2dJLLQWv/6FjpFCwYc/qS6W4+qrur5quqhvswVQuAX9dWsWuz+lcAR8ZsIx39zUOw7IB1UvPtY1mCWrkDaZl/kGSPdti82WwBR0a3WXrbjN+rbaTFHzvcbukey081D8APH7D0Elh8u8N2S/sYsdsBRv8BML+tLx+szdSwxx577PH/wsWp07AQXMtlLnOc4yhKDTi8IAjOVjQY5HUW1Kkx5gQHg94g7wCccorDpmSxkNMG1Ke3lR2gQeMu+0pM4BjfuZ9J04zshqRl5I59BqQBRMsu8BQgDbbGmIEs0wUT1NcwHoFyIIB60nGK2CUzo69fTL9jznEA9S1491orYADT2bSFTbh6dfjExtojSyAD8+TQAQT4kwzrgHdlPBn8DqaIhx5BUQKm4EDo/mIkD3CcpBVcotD++qAPDH7+AlSxORPRkqAA1Rs/BTgLC+ZQlDPzygNciPPk4BInEMOSiwdHTgzLwYPxFHm/3mnQoAFAq9XqM9EAxNU9PgL0RUtwJ45zXB51zzlc9IU2mWt7LENMD/VpFDhUNDiBBUOYUOMsYGPjeew7YSXwlIwUhkYxWkEosWpWIpfO3RE6sU1S45ZIjqWfctM5p+H23wT6KV0/9s8ES/0vrWhwGYxHRo4aY4yHXn2KKdVPPJa5HjpgKupbMbXMUA8/zQGOg1ZYhgBNngMZek3CVdxzCJojxmGBBfHqpsAkrNrfBcDIQ1FiydGSNt1wqRrzWbe6hCE5RquUQQ8LwfTo+tHJFMghZyJTAIIeOqqivEmH3sPz1ZDbYcwusmtbu6Zlre7UHZVe7bX+ceHMkdByFm5/4odeQEVJnRpCseWZ9H1Om1oJo42krAHQ+PKb989xv0qNZwCzl8jWV1kdJnHU2ERaAswproHZRh+4TxIIIEm+2QUVICJOS/WbDHUr+ZHPr8Vtc+bESckyaW8VmkDCZ9V2S/HZucqv5QaSVsCn0/9c1/8C8o4Td86IfSgAAAAASUVORK5CYII=',
+      alt: '안내. 게임물관리위원회에서 공문이 날아와서 한국 지역에서는 게임에 대한 후원을 받지 않습니다.',
+      caret: 69.37,
+      fall: true,
+      quiet: window.__arcadeSoundEnabled === false,
+      done: function () {
+        var coin = document.getElementById('coinBtn');
+        if (coin) { coin.setAttribute('aria-expanded', 'false'); coin.focus({ preventScroll: true }); }
+      }
+    });
+  }
+
+  function guard() {
+    var dialog = window.HTMLDialogElement && HTMLDialogElement.prototype, open = dialog && dialog.showModal;
+    if (!open) return;
+    dialog.showModal = function () { if (this.id === 'supportOvl' && marked()) refuse(); else return open.apply(this, arguments); };
+    setTimeout(function () { // 버튼을 눌렀을 때 바로 나오게 미리 받아 둡니다
+      if (!marked()) return;
+      new Image().src = '/arcade/shutter-' + (innerWidth >= innerHeight ? 'w' : 'm') + '.webp';
+      ['shutter-down', 'shutter'].forEach(function (n) { try { new Audio('/arcade/' + n + '.mp3').preload = 'auto'; } catch (e) {} });
+    }, 4000);
+  }
+
+  // 샷다 내린 가게 앞에 안내문을 붙여 띄우고, 확인을 누르면 샷다를 올립니다.
+  //   sign : 위쪽에 내내 띄워 둘 글상자 그림   text, alt, caret : 안내문 그림, 읽어 줄 글, 깜빡이는 커서의 왼쪽 위치(%)
+  //   open : 안내 없이 바로 엽니다   fall : 샷다가 내려오는 것부터 보여 줍니다   quiet : 소리를 내지 않습니다   done : 다 열린 뒤에 할 일
+  function shop(o) {
+    var OK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAANAQMAAABmYFetAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAEhJREFUeNoFwTEKgCAYhuH3/3RwlJaWIMULeEPpZs1NXiEIGhtriXoeNw096rCKvuXBF0AzoHcMaDs7uteEtwS0HSCDABzxsh/mdA0QUrr3TwAAAABJRU5ErkJggg=='; // 글자 그림은 모두 굴림으로 찍은 것입니다. 글꼴: 백묵 굴림, Copyright (c) 1986-2002 Kim Jeong-Hwan
     var layer = document.createElement('div'), root = layer.attachShadow ? layer.attachShadow({ mode: 'open' }) : layer;
     layer.id = 'hg-layer';
+    // .999 는 가려진 부분을 브라우저가 건너뛰지 않게 하려는 값입니다. 1 이면 샷다가 움직이는 동안 뒤의 3D 화면이 잘려 보일 때가 있습니다.
     root.innerHTML = '<style>:host{all:initial}*{box-sizing:border-box}img{display:block;image-rendering:crisp-edges;image-rendering:pixelated}' +
       '.sign{position:fixed;z-index:2147483646;top:var(--hg-sign-top,calc(6px + env(safe-area-inset-top)));left:calc(50% - 75px);width:150px;padding:5px 0 5px 6px;background:#fff;border:1px solid #000;pointer-events:none}' +
       '.shop{position:fixed;z-index:2147483647;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}' +
-      '.door,.curtain,.wall,.shade,.bar,.paper{position:absolute}.door{overflow:hidden}.curtain{background-color:#cfd4d8;will-change:transform}.wall{background-color:#8f4636}' +
+      '.door,.curtain,.wall,.shade,.bar,.paper{position:absolute}.door{overflow:hidden}.curtain{background-color:#cfd4d8;will-change:transform}.wall{background-color:#8f4636}.curtain,.wall{opacity:.999}.still .curtain,.still .wall{opacity:1}' +
       '.bar{left:0;right:0;height:15px;background:linear-gradient(#f4f6f7,#b9c0c5 22%,#868e94 62%,#3f464b 88%,#14181b)}' +
       '.shade{left:0;right:0;top:0;height:46px;background:linear-gradient(rgba(10,6,4,.62),rgba(10,6,4,0));pointer-events:none}' +
       '.paper{width:min(100%,312px);padding:26px 0 24px;background:#fff;border:1px solid #000}' +
-      '.text{position:relative;width:284px;max-width:calc(100% - 12px);margin:0 auto}.text img{width:100%;height:auto}.text i{position:absolute;left:68.31%;top:84.68%;width:2px;height:15.4%;background:#000;animation:on 1.06s steps(1) infinite}@keyframes on{50%{opacity:0}}' +
+      '.text{position:relative;width:284px;max-width:calc(100% - 12px);margin:0 auto}.text img{width:100%;height:auto}.text i{position:absolute;top:84.68%;width:2px;height:15.4%;background:#000;animation:on 1.06s steps(1) infinite}@keyframes on{50%{opacity:0}}' +
       'button{display:block;margin:28px auto 0;padding:15px 48px;background:#c3c3c3;border:2px solid;border-color:#fff #404040 #404040 #fff;outline:1px solid #000;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       'button:active,.on button{border-color:#404040 #fff #fff #404040}button:active img,.on button img{transform:translate(1px,1px)}</style>' +
-      '<div class="sign"><img alt="한국 전용 좁밥 버전" width="130" height="13" src="' + SIGN + '"></div>' +
-      '<div class="shop" role="dialog" aria-modal="true" aria-label="안내"><div class="door"><div class="curtain"><div class="paper">' +
-      '<div class="text"><img alt="안내. 게임물관리위원회에서 공문이 날아와서 이 게임은 한국 전용 좁밥 버전으로 서비스됩니다." width="284" height="124" src="' + NOTE + '"><i></i></div>' +
+      (o.sign ? '<div class="sign"><img alt="한국 전용 좁밥 버전" width="130" height="13" src="' + o.sign + '"></div>' : '') +
+      '<div class="shop' + (o.fall ? '' : ' still') + '" role="dialog" aria-modal="true" aria-label="안내"><div class="door"><div class="curtain"><div class="paper">' +
+      '<div class="text"><img alt="' + o.alt + '" width="284" height="124" src="' + o.text + '"><i style="left:' + o.caret + '%"></i></div>' +
       '<button type="button"><img alt="확인" width="25" height="13" src="' + OK + '"></button></div><div class="bar"></div></div><div class="shade"></div></div>' +
       '<div class="wall"></div><div class="wall"></div><div class="wall"></div></div>';
     var part = function (s) { return root.querySelector(s); };
     var button = part('button'), door = part('.door'), curtain = part('.curtain'), paper = part('.paper'), wall = root.querySelectorAll('.wall');
     var types = 'pointerdown pointermove pointerup pointercancel mousedown mousemove mouseup click dblclick contextmenu touchstart touchmove touchend touchcancel wheel keydown keyup keypress'.split(' ');
-    var sound = null, rise = 0, went = false;
-    note = part('.shop');
-    if (passed()) shut();
+    var sound = null, slam = null, rise = 0, went = false, down = !o.fall, back = null, early = false;
+    var box = note = part('.shop');
+    if (o.open) shut();
     else {
-      types.forEach(function (t) { window.addEventListener(t, first, true); });
-      try { sound = new Audio('/arcade/shutter.mp3'); sound.preload = 'auto'; sound.volume = .8; } catch (e) {}
+      types.forEach(function (t) { window.addEventListener(t, first, { capture: true, passive: false }); });
+      if (!o.quiet) {
+        sound = noise('shutter');
+        if (o.fall) slam = noise('shutter-down');
+      }
     }
     document.documentElement.appendChild(layer);
-    document.addEventListener('fullscreenchange', function () { (document.fullscreenElement || document.documentElement).appendChild(layer); });
-    if (note) { fit(); window.addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', fit); }
+    if (o.sign) document.addEventListener('fullscreenchange', function () { (document.fullscreenElement || document.documentElement).appendChild(layer); });
+    if (note) {
+      fit();
+      window.addEventListener('resize', fit);
+      document.addEventListener('DOMContentLoaded', fit);
+      document.addEventListener('visibilitychange', hush);
+      if (o.fall) fall();
+    }
+
+    function noise(name) {
+      try { var a = new Audio('/arcade/' + name + '.mp3'); a.preload = 'auto'; a.volume = .8; return a; } catch (e) { return null; }
+    }
+
+    function play(a) {
+      try { var p = a && !document.hidden && a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+
+    function hush() { // 다른 앱으로 가면 소리를 멈춥니다
+      if (document.hidden) [sound, slam].forEach(function (a) { if (a) a.pause(); });
+    }
 
     // 샷다 그림에서 움직이는 부분과 벽돌 벽을 나눠서 화면에 맞춥니다.
     function fit() {
-      if (!note || went) return;
-      var W = note.clientWidth, H = note.clientHeight, wide = W >= H, w = wide ? 1920 : 1080, h = wide ? 1200 : 2600;
-      var u = Math.max(W / w, H / h), x = (W - w * u) / 2, a = Math.max(0, x + (wide ? 184 : 76) * u), b = W - a, t = (wide ? 112 : 92) * u;
+      if (note !== box || went) return;
+      var W = box.clientWidth, H = box.clientHeight, wide = W >= H, w = wide ? 1920 : 1080, h = wide ? 1200 : 2600;
+      var u = Math.max(W / w, H / h), x = (W - w * u) / 2, a = Math.round(Math.max(0, x + (wide ? 184 : 76) * u)), b = W - a, t = Math.round((wide ? 112 : 92) * u);
       var pic = 'url(/arcade/shutter-' + (wide ? 'w' : 'm') + '.webp)';
       function lay(e, l, y, r, z) {
         var s = e.style;
@@ -324,9 +388,9 @@
       }
       lay(door, a, t, b - a, H - t);
       lay(curtain, 0, 0, b - a, H - t + 15)(x - a, -t);
-      lay(wall[0], 0, 0, W, t)(x, 0);
-      lay(wall[1], 0, t, a, H - t)(x, -t);
-      lay(wall[2], b, t, W - b, H - t)(x - b, -t);
+      lay(wall[0], 0, 0, W, t + 1)(x, 0); // 벽을 1픽셀씩 겹쳐서 틈으로 뒤가 비치지 않게 합니다
+      lay(wall[1], 0, t, a && a + 1, H - t)(x, -t);
+      lay(wall[2], a ? b - 1 : b, t, a && a + 1, H - t)(x - b + 1, -t);
       part('.bar').style.top = H - t + 'px';
       rise = H - t + 40;
       var side = wide && H < 520, room = b - x - 1056 * u; // 눕힌 폰에서는 그림 오른쪽 빈자리에 놓습니다
@@ -336,40 +400,75 @@
       paper.style.top = Math.round(Math.max(6, Math.min(y, H - t - ph - 10))) + 'px';
     }
 
-    // 안내가 떠 있는 동안에는 누르는 것이 게임까지 가지 않습니다.
+    // 안내가 떠 있는 동안에는 누르는 것이 뒤에 있는 페이지까지 가지 않습니다.
     function first(e) {
-      if (!note) return;
+      if (note !== box) return;
       e.stopImmediatePropagation();
       if (e.type === 'touchmove' || e.type === 'wheel') { if (e.cancelable) e.preventDefault(); return; }
-      var path = e.composedPath ? e.composedPath() : [e.target];
-      if (e.type === 'click' && path.indexOf(button) >= 0 || e.type === 'keydown' && /^(Enter| )$/.test(e.key)) { e.preventDefault(); lift(); }
+      var path = e.composedPath ? e.composedPath() : [e.target], key = e.type === 'keydown' ? e.key : '';
+      if (/^(Arrow|Page|Home|End)/.test(key)) e.preventDefault();
+      if (e.type === 'click' && path.indexOf(button) >= 0 || /^(Enter| )$/.test(key) || o.fall && key === 'Escape') { e.preventDefault(); if (!e.repeat) lift(); }
+    }
+
+    // 열려 있던 가게의 샷다가 내려와 바닥을 치고 튕깁니다. 시간은 shutter-down.mp3 에 맞춰져 있습니다.
+    function fall() {
+      var began = 0;
+      try { back = new CloseWatcher(); back.onclose = function () { back = null; if (down) lift(); else early = true; }; } catch (e) {} // 안드로이드의 뒤로 가기로도 닫힙니다
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { landed(); return; }
+      play(slam);
+      box.style.opacity = 0;
+      requestAnimationFrame(function step(now) {
+        if (note !== box || went) return;
+        began = began || now;
+        var t = (now - began) / 1000, k = Math.min(1, t / .2), s = Math.min(1, Math.max(0, (t - .12) / .48)), b = t - .6, y = 0;
+        if (s < 1) y = rise * (1 - s * s);
+        else if (b < .2) y = b < .12 ? 24 * Math.sin(b / .12 * Math.PI) : 8 * Math.sin((b - .12) / .08 * Math.PI);
+        curtain.style.transform = 'translate3d(' + (s > 0 && s < 1 ? Math.sin(t * 110) * .8 : 0).toFixed(2) + 'px,' + -y.toFixed(1) + 'px,0)';
+        box.style.opacity = Math.min(1, k / .5);
+        box.style.transform = 'scale(' + (k < 1 ? 1 + .42 * (1 - k) * (1 - k) : b > 0 ? 1 + .016 * Math.exp(-b * 9) * Math.abs(Math.cos(b * 48)) : 1).toFixed(4) + ')';
+        if (b >= 0) down = true;
+        if (b < .45) requestAnimationFrame(step); else landed();
+      });
+      setTimeout(landed, 3000); // 화면이 멈춰 있던 때
+    }
+
+    function landed() {
+      if (note !== box || went) return;
+      down = true;
+      box.className = 'shop still';
+      curtain.style.transform = box.style.transform = box.style.opacity = '';
+      if (early) lift();
     }
 
     // 덜컹하고 들썩인 다음 말려 올라가고, 문 안으로 걸어 들어갑니다. 시간은 shutter.mp3 에 맞춰져 있습니다.
     function lift() {
-      if (went) return;
-      went = true; note.className = 'shop on';
-      try { var p = sound && sound.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      if (went || !down) return;
+      went = true; box.className = 'shop on';
+      play(sound);
       var began = 0;
       requestAnimationFrame(function step(now) {
-        if (!note) return;
+        if (note !== box) return;
         began = began || now;
         var t = (now - began) / 1000, y = 0, s = Math.min(1, Math.max(0, (t - .24) / 1.05)), k = Math.min(1, Math.max(0, (t - 1.2) / .5));
         if (t < .24) y = t < .09 ? 16 * Math.sin(t / .09 * 1.5708) : t < .165 ? 16 - 11 * (t - .09) / .075 : 5;
         else y = 5 + (rise - 5) * Math.pow(s, 1.9);
         curtain.style.transform = 'translate3d(' + (s > 0 && s < 1 ? Math.sin(t * 95) * .8 : 0).toFixed(2) + 'px,' + -y.toFixed(1) + 'px,0)';
-        note.style.transform = k ? 'scale(' + (1 + .42 * k * k).toFixed(4) + ')' : '';
-        note.style.opacity = 1 - Math.max(0, k - .35) / .65;
+        box.style.transform = k ? 'scale(' + (1 + .42 * k * k).toFixed(4) + ')' : '';
+        box.style.opacity = 1 - Math.max(0, k - .35) / .65;
         if (k < 1) requestAnimationFrame(step); else shut();
       });
       setTimeout(shut, 4000); // 화면이 멈춰 있던 때
     }
 
     function shut() {
-      if (!note) return;
-      note.parentNode.removeChild(note); note = null;
+      if (note !== box) return;
+      box.parentNode.removeChild(box); note = null;
       types.forEach(function (t) { window.removeEventListener(t, first, true); });
-      try { sessionStorage.setItem('hg-kr-' + place, '1'); } catch (e) {}
+      window.removeEventListener('resize', fit);
+      document.removeEventListener('visibilitychange', hush);
+      if (back) { back.onclose = null; back.destroy(); back = null; }
+      if (!o.sign) layer.parentNode.removeChild(layer);
+      if (o.done) o.done();
     }
   }
 
