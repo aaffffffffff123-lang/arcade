@@ -11,6 +11,8 @@
 //   홈과 만화         : 언제나 그대로 열립니다.
 //   오락실            : 열립니다. 샷다가 뜨는 게임 카드에는 "한국에서 이용불가" 뱃지와 "좁밥버전 준비중" 팻말, 한국판으로 열리는 게임 카드에는 "한국 전용 좁밥 버전" 뱃지가 붙고, 후원 버튼을 누르면 한국에서는 게임에 대한 후원을 받지 않는다는 안내가 뜹니다.
 //
+// 대여점(/arcade/rental/)은 스위치와 상관없이 언제나 열립니다. 한국 IP 로 접속하면 진열장은 그대로 보이고 다운로드만 안 됩니다.
+//
 // 기준은 접속한 IP 의 나라 하나입니다. 기기 시간대가 서울이면 막는 게임은 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 //
 // 어디에서 접속하든 한국 화면을 미리 볼 수 있습니다. 지금 켜 둔 스위치대로 보이고, 둘 다 꺼 두었으면 BLOCK 을 켰을 때의 모습으로 보입니다.
@@ -81,7 +83,8 @@
 
   // 막지 않고 한국에서 볼 모습만 바꾸는 페이지: 오락실 목록과 한국판이 있는 게임
   var place = location.pathname.split('/')[1] || '';
-  var arcade = /^\/arcade\/(index\.html)?$/.test(location.pathname);
+  var rental = /^\/arcade\/rental\/(index\.html)?$/.test(location.pathname); // 대여점: 진열대는 그대로 보이고, 한국에서는 다운로드만 안 됩니다. BLOCK 과 MILD_ON 에 상관없이 언제나 그렇습니다
+  var arcade = rental || /^\/arcade\/(index\.html)?$/.test(location.pathname);
   var mild = MILD.indexOf(place) >= 0;
   var free = OPEN.indexOf(place) >= 0 || place === 'aaffffffffff123' || place === 'hyeomgyu'; // 홈과 만화는 게임이 아니므로 언제나 그대로 엽니다
 
@@ -92,7 +95,7 @@
   if (view) { preview(); return; }
 
   var gate = 'hg-gate-' + place; // 이 게임은 먼저 확인하고 열라는 표시
-  if (!BLOCK && !(MILD_ON && (mild || arcade))) { drop(gate); if (params.me || params.region) clean(); return; }
+  if (!BLOCK && !rental && !(MILD_ON && (mild || arcade))) { drop(gate); if (params.me || params.region) clean(); return; }
   if (isMe() || free) { drop(gate); return; }
 
   var known = String(load('hg-country') || nameTag() || '').split(' ');
@@ -308,8 +311,16 @@
   }
 
   // 오락실의 한국 화면에서 후원 버튼을 누르면, 후원 창이 열리는 대신 샷다가 내려오면서 안내가 뜹니다.
-  function refuse() {
+  // 대여점의 한국 화면에서 다운로드 자리를 눌렀을 때도 같은 샷다가 내려옵니다. from 은 누른 자리입니다.
+  function refuse(from) {
     if (note) return;
+    if (from) return void shop({
+      text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAC2klEQVR42u2WsY7bRhCGvyVpiQcIpylZCLgtXLpIeYWh46VylVdI3LkMUqWwzVWKwJVxj+A8gp/AlGDERoogRQo3AVaAC3WmDgKiO5MeF9Q5lkzKAnJAEFh/Q+zg58zu7MzODx/DFAMAfl2zEqytOrcAusZsI3XPaULADlgnHV5clycI8x1IVfpZUtDdIfjh4QDoGt3m6eKw/r7cRir/3OF0lVxXnkIHwM+f8fQaKH/cIVwVXMfd7QCj7wDMi3VztLZSwx577LHH/wtnx6K+tMhAhjIU7iBkuXoEZ7FYJCjoMUo7lHQImfAVAqPvRultgGOOEYKEYT3IOQLUJR8mO0CP3j+vr60fcIy7/fFLmgwZXpE0r7kTNwQSD1bzE+AeQOKDkAkjWyUlU9SFGIeFfGQBdSSTBBtULIzO/5r9xCUHHtQN4O1cC2AEs8VsQBDz8s2NflDPHlsBQzD9GwLg4RVDAgHe5vXO4DcwWb3pMWQ5YDIiy8lTY1MPB3FSwHMUju5G94HRLzdBlSBlajXHK0Dxt5sBnPqSS8jyhXnjAM6sOFKQWCzU15JaB0JKfS1R431auznv1KtXD6DFyvrMqgdq6x5fErqTfgkmNETORC3S6CKdd+gvjQtp1+NHBTB/FP1uXLvImkq9Oo/ydlJ37MorsfVYtVlkmW8rNSYvv3mRcF6ZZk/6ZHoK6A/MgpzW0wHGV0Dk++raNF3d7hAX85ZwEf2SoAjflWlRtGU8goD4ABNuZnyzg5cGquhfytparV4tdF/xXyLkqK7+VJBBTIx8WioZp99n/mQJPKSDJWtwlEoqiIWsMHIa2ziVpqJbTZ2x3VaZz84yD+gfW0i9aTqWladpLRw+JS10WVf3kt4lwKIpXBhroUvC2CxeL5vDqYOxTGMe+ACJNVfXlMyvV39IItKSzA/I/B36RVsKVr05lifMpb3Nq2VWbj5Em21emHgUoQXo7L8stfczYu/Qvlp54wAAAABJRU5ErkJggg==',
+      alt: '안내. 게임물관리위원회에서 공문이 날아와서 한국 지역에서는 다운로드 불가입니다.',
+      caret: 77.82,
+      fall: true,
+      done: function () { from.focus({ preventScroll: true }); }
+    });
     shop({
       text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAyJJREFUeNrtl7+KI0cQxn/d2tXOgtC1swELVMYOHDjYcAMxms32MeTsQocOBNMysnG4j2A/gp/gRmKxF0cXOHBy0IIL5OjmjOD2dJLLQWv/6FjpFCwYc/qS6W4+qrur5quqhvswVQuAX9dWsWuz+lcAR8ZsIx39zUOw7IB1UvPtY1mCWrkDaZl/kGSPdti82WwBR0a3WXrbjN+rbaTFHzvcbukey081D8APH7D0Elh8u8N2S/sYsdsBRv8BML+tLx+szdSwxx577PH/wsWp07AQXMtlLnOc4yhKDTi8IAjOVjQY5HUW1Kkx5gQHg94g7wCccorDpmSxkNMG1Ke3lR2gQeMu+0pM4BjfuZ9J04zshqRl5I59BqQBRMsu8BQgDbbGmIEs0wUT1NcwHoFyIIB60nGK2CUzo69fTL9jznEA9S1491orYADT2bSFTbh6dfjExtojSyAD8+TQAQT4kwzrgHdlPBn8DqaIhx5BUQKm4EDo/mIkD3CcpBVcotD++qAPDH7+AlSxORPRkqAA1Rs/BTgLC+ZQlDPzygNciPPk4BInEMOSiwdHTgzLwYPxFHm/3mnQoAFAq9XqM9EAxNU9PgL0RUtwJ45zXB51zzlc9IU2mWt7LENMD/VpFDhUNDiBBUOYUOMsYGPjeew7YSXwlIwUhkYxWkEosWpWIpfO3RE6sU1S45ZIjqWfctM5p+H23wT6KV0/9s8ES/0vrWhwGYxHRo4aY4yHXn2KKdVPPJa5HjpgKupbMbXMUA8/zQGOg1ZYhgBNngMZek3CVdxzCJojxmGBBfHqpsAkrNrfBcDIQ1FiydGSNt1wqRrzWbe6hCE5RquUQQ8LwfTo+tHJFMghZyJTAIIeOqqivEmH3sPz1ZDbYcwusmtbu6Zlre7UHZVe7bX+ceHMkdByFm5/4odeQEVJnRpCseWZ9H1Om1oJo42krAHQ+PKb989xv0qNZwCzl8jWV1kdJnHU2ERaAswproHZRh+4TxIIIEm+2QUVICJOS/WbDHUr+ZHPr8Vtc+bESckyaW8VmkDCZ9V2S/HZucqv5QaSVsCn0/9c1/8C8o4Td86IfSgAAAAASUVORK5CYII=',
       alt: '안내. 게임물관리위원회에서 공문이 날아와서 한국 지역에서는 게임에 대한 후원을 받지 않습니다.',
@@ -324,12 +335,13 @@
   }
 
   function guard() {
+    if (rental) document.addEventListener('click', function (e) { var b = marked() && e.target.closest('[data-hg-no]'); if (b) refuse(b); });
     var dialog = window.HTMLDialogElement && HTMLDialogElement.prototype, open = dialog && dialog.showModal;
     if (!open) return;
     dialog.showModal = function () { if (this.id === 'supportOvl' && marked()) refuse(); else return open.apply(this, arguments); };
     setTimeout(function ready(n) { // 버튼을 눌렀을 때 바로 나오게 미리 받아 둡니다. 대문 얼굴이 먼저 뜬 다음에 받습니다
       if (!marked()) return;
-      if (!window.__arcadeCharacterReady && !(n >= 20)) return void setTimeout(ready, 1000, (n || 0) + 1);
+      if (!rental && !window.__arcadeCharacterReady && !(n >= 20)) return void setTimeout(ready, 1000, (n || 0) + 1);
       new Image().src = '/arcade/shutter-' + (innerWidth >= innerHeight ? 'w' : 'm') + '.webp';
       ['shutter-down', 'shutter'].forEach(function (n) { try { new Audio('/arcade/' + n + '.mp3').preload = 'auto'; } catch (e) {} });
     }, 4000);

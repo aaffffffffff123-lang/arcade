@@ -1,0 +1,33 @@
+// 대여점 진열장. 적힌 차례대로 놓입니다. 크기(MB)는 파일을 새로 묶을 때 같이 고쳐집니다.
+// 게임 이름은 ../messages.js 의 game.<id>, 팩 그림은 packs/<id>.webp, 받을 파일은 릴리스의 <id>.html 입니다.
+window.RENTAL_PACKS = [
+  { id: 'belittle', mb: 1.2 },
+  { id: 'block-puzzle', mb: 6.4 },
+  { id: 'lean-on-me', mb: 1.3 },
+  { id: 'pull-together', mb: 1.2 },
+  { id: 'plucking-negative-energy', mb: 2.0 },
+  { id: 'not-on-my-bridge', mb: 3.2 },
+  { id: 'kcwf', mb: 2.4 },
+  { id: 'deep-down', mb: 1.4 },
+  { id: 'ironfist', mb: 5.0 },
+  { id: 'egotrip', mb: 4.8 },
+  { id: 'sajudosa', mb: 10.0 },
+  { id: 'self-pity-defense', mb: 2.0 },
+  { id: 'spider', mb: 0.8 },
+  { id: 'friendhazard', mb: 9.6 },
+  { id: 'room-of-thought', mb: 1.8 },
+  { id: 'self-esteem-meter', mb: 2.7 },
+  { id: 'meaning-of-life', mb: 1.3 },
+  { id: 'crying-bowl', mb: 0.4 },
+  { id: 'self-cultivation', mb: 3.7 },
+  { id: 'kings-orbit', mb: 1.3 },
+  { id: 'roach', mb: 9.9 },
+  { id: 'jockey-rider', mb: 3.0 },
+  { id: 'pigeon', mb: 1.1 },
+  { id: 'selflove', mb: 2.8 },
+  { id: 'split', mb: 1.4 },
+  { id: 'whale', mb: 0.3 },
+  { id: 'jine', mb: 5.2 },
+  { id: 'forklift', mb: 1.9 },
+  { id: 'floor3', mb: 4.2 }
+];

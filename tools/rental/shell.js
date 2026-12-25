@@ -1,0 +1,140 @@
+/* 파일 하나로 묶은 게임의 겉 화면. 게임에 필요한 파일이 전부 이 문서 안에 들어 있고, 바깥에는 아무것도 요청하지 않는다. */
+(function () {
+  var D = document, C = JSON.parse(D.getElementById('pk-set').textContent), stage = D.getElementById('pk-stage'), pack = {}, cache = {};
+  [].forEach.call(D.querySelectorAll('script[data-f]'), function (s) { pack[s.getAttribute('data-f')] = s; });
+  var has = function (k) { return Object.prototype.hasOwnProperty.call(pack, k); };
+  var MIME = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', txt: 'text/plain', csv: 'text/csv', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', opus: 'audio/ogg', webm: 'video/webm', mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', ico: 'image/x-icon', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', glb: 'model/gltf-binary', bin: 'application/octet-stream', wasm: 'application/wasm' };
+  var mime = function (k) { return MIME[(/\.([a-z0-9]+)$/i.exec(k) || [0, ''])[1].toLowerCase()] || 'application/octet-stream'; };
+  var isText = function (k) { return pack[k].type === 'application/json'; };
+  var text = function (k) {
+    if (isText(k)) return JSON.parse(pack[k].textContent);
+    var b = bytes(k); if (window.TextDecoder) return new TextDecoder().decode(b); var s = ''; for (var i = 0; i < b.length; i++) s += '%' + ('0' + b[i].toString(16)).slice(-2); return decodeURIComponent(s);
+  };
+  var bytes = function (k, W) {
+    var U = (W || window).Uint8Array;
+    if (isText(k)) { var u = unescape(encodeURIComponent(text(k))), a = new U(u.length); for (var j = 0; j < u.length; j++) a[j] = u.charCodeAt(j); return a; }
+    var s = atob(pack[k].textContent), b = new U(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b;
+  };
+  var uri = function (k) { return cache[k] || (cache[k] = isText(k) ? 'data:' + mime(k) + ';charset=utf-8,' + encodeURIComponent(text(k)) : 'data:' + mime(k) + ';base64,' + pack[k].textContent); };
+  var home = new URL(C.base), frames = [], trail = [], fingers = 0, rest = 0, P;
+  // 태그 안에 넣을 글. 코드 속에 닫는 태그가 들어 있으면 거기서 끊긴다
+  var tame = function (s) { return s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'); };
+  var page = function (k) {
+    var h = text(k).replace(/@@S:([^@]+)@@/g, function (m, f) { return tame(text(f)); }).replace(/@@F:([^@]+)@@/g, function (m, f) { return uri(f); });
+    var boot = '<script>' + tame(D.getElementById('pk-inner').textContent) + '<\/script>', m = /<head[^>]*>/i.exec(h);
+    return m ? h.slice(0, m.index + m[0].length) + boot + h.slice(m.index + m[0].length) : '<!doctype html><head>' + boot + '</head>' + h;
+  };
+  var entry = function (W) { for (var i = frames.length; i--;) if (frames[i].el.contentWindow === W) return frames[i]; return null; };
+  var put = function (f) { var k = P.find(new URL(f.url)); f.el.srcdoc = page(k); };
+  var open = function (to) {
+    var old = frames.filter(function (f) { return !f.nested; })[0], el = D.createElement('iframe'), f = { el: el, url: to.url, state: to.state, nested: false, depth: 0 };
+    if (old) { try { stage.style.background = getComputedStyle(old.el.contentDocument.body).backgroundColor; } catch (e) { } old.el.remove(); }
+    frames = [f]; fingers = 0; el.setAttribute('allow', 'autoplay *; fullscreen *; gamepad *; accelerometer *; gyroscope *; clipboard-write *; screen-wake-lock *'); el.allowFullscreen = true; el.title = C.title; put(f); stage.appendChild(el); watch();
+  };
+
+  P = window.__pack = {
+    id: C.id, base: C.base, notes: [], errors: [], boxed: false,
+    find: function (u) {
+      if (u.origin !== home.origin || u.pathname.indexOf(home.pathname) !== 0) return null;
+      var k; try { k = decodeURIComponent(u.pathname.slice(home.pathname.length)); } catch (e) { return null; }
+      if (!k || k.slice(-1) === '/') k += 'index.html';
+      if (has(k)) return k; if (P.notes.length < 200 && !/^arcade\//.test(k)) P.note('missing', k); return null;
+    },
+    boot: function (W) { var f = entry(W); if (f) { f.depth = 0; W.__pkid = C.id; } return f; },
+    main: function () { return frames.filter(function (f) { return !f.nested; })[0].el.contentWindow; },
+    text: text, bytes: bytes, uri: uri, mime: mime, sheets: C.sheets || {}, sheet: function (k) { return text(k).replace(/@@F:([^@]+)@@/g, function (m, f) { return uri(f); }); },
+    blob: function (k, W) { var c = W.__blobs || (W.__blobs = {}); return c[k] || (c[k] = W.URL.createObjectURL(new W.Blob([isText(k) ? text(k) : bytes(k, W)], { type: mime(k) }))); },
+    frame: function (el, url, W) { var f = frames.filter(function (x) { return x.el === el; })[0]; if (f) f.url = url; else frames.push(f = { el: el, url: url, nested: true, depth: 0 }); put(f); },
+    // to 로 옮겨 간다. from 이 있으면 뒤로 가기로 돌아올 자리로 적어 둔다
+    go: function (W, to, from) {
+      var f = entry(W); if (!f) return; if (f.nested) { f.url = to.url; f.state = to.state; put(f); return; }
+      if (from) trail.push(from); setTimeout(function () { open(to); }, 0);
+    },
+    back: function (W) { if (trail.length) { var u = trail.pop(); setTimeout(function () { open(u); }, 0); return true; } return false; },
+    depth: function (W, n) { var f = entry(W); if (f) f.depth = n; watch(); },
+    out: function (u, W) { if (u.indexOf(home.origin + '/') === 0) return card(true); link(u); },
+    note: function (k, v) { P.notes.push(k + ' ' + String(v).slice(0, 200)); },
+    error: function (m, line, url) { P.errors.push(m + ' @' + line + ' ' + url); if (/SyntaxError|Unexpected token|Unexpected identifier/.test(m) && !P.started) say('old'); },
+    // n 은 화면에 닿은 손가락 수의 변화. 만지는 동안에는 구석 얼굴을 치워 두고, 5초 쉬면 도로 보여 준다
+    touched: function (n) { P.started = true; fingers = Math.max(0, fingers + n); if (n <= 0) watch(); clearTimeout(rest); if (face) { face.classList.add('off'); if (!fingers) rest = setTimeout(function () { face.classList.remove('off'); }, 5000); } },
+    ready: function (W, d) {
+      var f = entry(W); if (!f || f.nested) return; say(''); var name = function () { if (d.title) D.title = d.title; }; name();
+      try { new MutationObserver(name).observe(d.head, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+      try { f.el.focus(); W.focus(); } catch (e) { }
+      if (C.gl && !P.gl) { P.gl = 1; var c = D.createElement('canvas'), g = null; try { g = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { } if (!g) say('gl'); else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
+    },
+    store: function (k) { P.boxed = true; return boxes[k] || (boxes[k] = box(k)); }
+  };
+
+  // ── 저장 ───────────────────────────────────────
+  // 안드로이드에서 받은 파일을 바로 열면 브라우저가 저장을 막는다. 그때는 기록을 여기 들고 있다가,
+  // 창이 새로 불릴 때를 위해 창 이름에 적어 두고, 「기록 저장」을 누르면 기록을 담은 새 파일을 만들어 준다.
+  var boxes = {}, kept = {}, parse = function (t) { try { var d = JSON.parse(t); return d && d.pk === C.id && d.d ? d : null; } catch (e) { return null; } };
+  var tag = D.getElementById('pk-record'), filed = parse(tag.textContent), named = parse(window.name); kept = named || filed || { d: {} };
+  var box = function (kind) {
+    var data = kind === 'localStorage' ? kept.d : {}, own = function (k) { return Object.prototype.hasOwnProperty.call(data, k); };
+    var api = {
+      getItem: function (k) { k = String(k); return own(k) ? data[k] : null; }, setItem: function (k, v) { data[String(k)] = String(v); }, removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { for (var k in data) delete data[k]; }, key: function (i) { return Object.keys(data)[i] || null; }
+    };
+    var size = function () { return Object.keys(data).length; };
+    if (!window.Proxy) { Object.defineProperty(api, 'length', { get: size }); return api; }
+    return new Proxy({}, {
+      get: function (t, k) { return k === 'length' ? size() : Object.prototype.hasOwnProperty.call(api, k) ? api[k] : typeof k === 'string' && own(k) ? data[k] : undefined; }, set: function (t, k, v) { data[k] = String(v); return true; }, has: function (t, k) { return k in api || own(k); },
+      deleteProperty: function (t, k) { delete data[k]; return true; }, ownKeys: function () { return Object.keys(data); }, getOwnPropertyDescriptor: function (t, k) { return own(k) ? { value: data[k], enumerable: true, configurable: true, writable: true } : undefined; }
+    });
+  };
+  var pack1 = function () { return JSON.stringify({ pk: C.id, d: kept.d }); };
+  var note = function () { if (P.boxed) try { window.name = pack1(); } catch (e) { } };
+  addEventListener('pagehide', note); addEventListener('beforeunload', note); D.addEventListener('visibilitychange', function () { if (D.hidden) note(); });
+  // 저장이 되는 브라우저에서 기록이 든 파일을 열었을 때: 여기에 아직 기록이 없을 때만 옮겨 담는다
+  if (filed) try { var ks = Object.keys(filed.d), any = ks.some(function (k) { return localStorage.getItem(k) !== null; }); if (!any) ks.forEach(function (k) { localStorage.setItem(k, filed.d[k]); }); } catch (e) { }
+  // 새 파일은 지금 문서의 뼈대에 기록만 바꿔 끼워 만든다
+  var bones = D.documentElement.cloneNode(true); [].forEach.call(bones.querySelectorAll('script'), function (s, i) { s.textContent = ''; s.setAttribute('data-i', i); });
+  var shape = bones.outerHTML.split(/<script([^>]*?) data-i="(\d+)"([^>]*)><\/script>/), live = [].slice.call(D.scripts); bones = null;
+  var saveCopy = function () {
+    var out = ['<!doctype html>\n', shape[0]];
+    for (var i = 1; i < shape.length; i += 4) { var s = live[+shape[i + 1]]; out.push('<script' + shape[i] + shape[i + 2] + '>', s === tag ? pack1().replace(/</g, '\\u003c') : s.textContent, '<\/script>', shape[i + 3]); }
+    var n = new Date(), z = function (x) { return ('0' + x).slice(-2); }, name = C.id + '-' + z(n.getMonth() + 1) + z(n.getDate()) + '-' + z(n.getHours()) + z(n.getMinutes()) + '.html';
+    var a = D.createElement('a'), u = URL.createObjectURL(new Blob(out, { type: 'text/html' })); a.href = u; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 120000); return name;
+  };
+
+  // ── 말 ─────────────────────────────────────────
+  var pick = function (l) { l = String(l || '').toLowerCase(); return /^zh/.test(l) ? (/hant|tw|hk|mo/.test(l) ? 'zh-Hant' : 'zh-Hans') : C.words[l.slice(0, 2)] ? l.slice(0, 2) : ''; };
+  var lang = function () {
+    var d = null; try { d = P.main().document.documentElement.lang; } catch (e) { }
+    var l = pick(d), i, n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]; if (l && C.langs) return l; for (l = '', i = 0; i < n.length && !l; i++) l = pick(n[i]); return l || 'ko';
+  };
+  var bar = D.getElementById('pk-say'), say = function (k) { bar.textContent = k ? C.words[lang()][k] : ''; bar.className = k && k !== 'wait' ? 'bad' : ''; bar.hidden = !k; };
+
+  // ── 얼굴을 누르면 나오는 창 ─────────────────────
+  // 중국 본토에서는 사이트 주소를 눌러도 끝없이 불러오기만 한다
+  var china = function () { try { return /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } };
+  var dlg = D.getElementById('pk-card'), link = function (u) { var a = D.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; D.body.appendChild(a); a.click(); a.remove(); };
+  var card = function (on) {
+    if (on) {
+      var w = C.words[lang()]; [].forEach.call(dlg.querySelectorAll('[data-w]'), function (e) { e.textContent = w[e.getAttribute('data-w')]; });
+      dlg.querySelector('.pk-save').hidden = !(P.boxed && Object.keys(kept.d).length); dlg.querySelector('.pk-saved').hidden = true; dlg.querySelector('.pk-shut-off').hidden = !china();
+    }
+    dlg.hidden = !on; watch(); if (on) dlg.querySelector('.pk-shut').focus(); else try { P.main().focus(); } catch (e) { }
+  };
+  dlg.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (g) return link(C.links[g.getAttribute('data-go')]);
+    if (e.target.closest('.pk-save')) { var n = saveCopy(), p = dlg.querySelector('.pk-saved'); p.textContent = C.words[lang()].saved.replace('{file}', n); p.hidden = false; return; }
+    if (e.target === dlg || e.target.closest('.pk-shut')) card(false);
+  });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) card(false); });
+  P.card = card; P.saveCopy = saveCopy;
+  var face = D.getElementById('pk-face'); if (face) face.addEventListener('click', function () { card(true); });
+
+  // ── 폰의 뒤로 가기 ─────────────────────────────
+  // 방문 기록을 쌓지 않으므로 CloseWatcher 로 받는다. 돌아갈 데가 있을 때만 듣는다
+  var cw = null, watch = function () {
+    if (cw || !window.CloseWatcher || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+    var f = frames.filter(function (x) { return !x.nested; })[0]; if (dlg.hidden && !trail.length && !(f && f.depth > 0)) return;
+    try { cw = new CloseWatcher(); cw.onclose = function () { cw = null; if (!dlg.hidden) return card(false); var g = frames.filter(function (x) { return !x.nested; })[0]; if (!(g && g.back && g.back())) P.back(); }; } catch (e) { cw = null; }
+  };
+
+  window.__packReady = true;
+  open({ url: C.base + (C.start || '') });
+})();

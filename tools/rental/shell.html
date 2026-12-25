@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="{{VIEWPORT}}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'unsafe-inline' 'unsafe-eval' data: blob:; frame-src * data: blob:; base-uri 'none'">
+{{THEME}}
+<title>{{TITLE}}</title>
+<link rel="icon" href="{{ICON}}">
+<style>{{CSS}}</style>
+<noscript><style>
+html,body{height:auto!important;min-height:100%;overflow:auto!important;background:#eceeed!important}
+#pk-say,#pk-face,#pk-card,#pk-stage{display:none!important}
+.pk-off{box-sizing:border-box;width:calc(100% - 28px);max-width:430px;margin:22px auto;padding:22px 22px 24px;background:#fff;border:4px solid #1b2430;box-shadow:7px 7px 0 #1b2430;color:#1b2430;font-family:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif}
+.pk-off svg{display:block;width:88px;height:88px;margin:0 auto 10px}
+.pk-off p{margin:0;padding:12px 0;font-size:16px;line-height:1.6;font-weight:600;overflow-wrap:break-word;border-top:1px solid #d5d9d8}
+.pk-off p:first-of-type{border-top:0;padding-top:4px;font-size:17px}
+.pk-off p[lang=ko]{word-break:keep-all}
+.pk-off a{display:block;margin:2px 0 16px;padding:14px;border:3px solid #1b2430;background:#ffc600;color:#1b2430;font-size:17px;font-weight:800;text-align:center;text-decoration:none}
+</style></noscript>
+</head>
+<body>
+<noscript><div class="pk-off">{{FACE}}
+<p lang="zh-Hans">这里只是预览，游戏不会动。<br>安卓：请用浏览器打开这个文件。<br>iPhone：先装免费的 Documents，再用它打开。</p>
+<a href="https://apps.apple.com/app/id364901807">Documents (App Store)</a>
+<p lang="ko">지금은 미리보기라 게임이 움직이지 않습니다.<br>안드로이드: 이 파일을 브라우저로 여세요.<br>아이폰: 무료 앱 Documents를 깔고 그 앱으로 여세요.</p>
+<p lang="en">This is only a preview, so the game won't run.<br>Android: open this file in a browser.<br>iPhone: get the free app Documents and open it there.</p>
+<p lang="ja">これはプレビューなので、ゲームは動きません。<br>Android：このファイルをブラウザで開いてください。<br>iPhone：無料アプリの Documents を入れて、それで開いてください。</p>
+<p lang="zh-Hant">這裡只是預覽，遊戲不會動。<br>Android：請用瀏覽器打開這個檔案。<br>iPhone：先安裝免費的 Documents，再用它打開。</p>
+</div></noscript>
+<div id="pk-stage"></div>
+<div id="pk-say" role="status"></div>
+{{CORNER}}
+<div id="pk-card" role="dialog" aria-modal="true" hidden><div>{{FACE}}<h2 data-w="title"></h2>
+<button type="button" class="pk-more" data-go="shop" data-w="more"></button>
+<button type="button" class="pk-save" data-w="save" hidden></button><p class="pk-saved" role="status" hidden></p>
+<button type="button" class="pk-shut" data-w="back"></button>
+<button type="button" class="pk-line" data-go="mail">aaffffffffff123@gmail.com</button>
+<button type="button" class="pk-line" data-go="site">aaffffffffff123-lang.github.io/arcade</button><small class="pk-shut-off" data-w="far" hidden></small></div></div>
+<script>/* 불러오는 중이라는 말과, 파일이 끝까지 안 왔을 때의 말 */
+(function(){var W={{WORDS}},l='',n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language],i,x,s=document.getElementById('pk-say');
+for(i=0;i<n.length&&!l;i++){x=String(n[i]||'').toLowerCase();l=/^zh/.test(x)?(/hant|tw|hk|mo/.test(x)?'zh-Hant':'zh-Hans'):W[x.slice(0,2)]?x.slice(0,2):''}
+l=l||'ko';s.textContent=W[l].wait;document.addEventListener('DOMContentLoaded',function(){if(!window.__packReady){s.textContent=W[l].cut;s.className='bad'}})})();</script>
+<script type="application/json" id="pk-record"></script>
+{{FILES}}
+<script type="application/json" id="pk-set">{{SET}}</script>
+<script type="text/plain" id="pk-inner">{{INNER}}</script>
+<script>{{SHELL}}</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. 대여점은 한국에서도 열리고 다운로드만 안 됩니다. */
+(function(){var k=/[?&](me|region)=/.test(location.search);
+try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
+document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E7EAE6">
+<link rel="icon" href="../assets/face.webp" type="image/webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aaffffffffff123-lang.github.io/arcade/rental/">
+<meta property="og:title" data-i18n-content="rental.title" content="혐규대여점">
+<meta property="og:image" content="https://aaffffffffff123-lang.github.io/arcade/rental/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title data-i18n="rental.title">혐규대여점</title>
+<script>
+// 글꼴이 늦으면 화면이 통째로 멈춘다. 3초만 기다리고 먼저 연다. 글꼴은 오는 대로 입힌다.
+setTimeout(function () { document.querySelectorAll('link.webfont').forEach(function (l) { if (!l.dataset.done) l.media = 'print'; }); }, 3000);
+</script>
+<link class="webfont" rel="stylesheet" href="../fonts/pretendard.css" onload="this.dataset.done=1;if(this.media==='print')this.media='all'" onerror="this.dataset.done=1">
+<style>
+  :root{--floor:#E7EAE6;--floor-line:#D3D8D2;--ink:#1B2430;--paper:#FFFFFF;--blue:#1A3E8C;--red:#E0301E;--sun:#FFC400;--wood:#F3B862;--wood-dark:#D9953F;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;min-height:100dvh;display:flex;justify-content:center;
+    padding:20px 16px calc(34px + env(safe-area-inset-bottom));
+    background-color:var(--floor);
+    background-image:linear-gradient(var(--floor-line) 1px, transparent 1px),linear-gradient(90deg, var(--floor-line) 1px, transparent 1px);
+    background-size:72px 72px;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  }
+  :lang(ja),:lang(zh-Hans),:lang(zh-Hant){word-break:normal;}
+  .shell{width:100%;max-width:560px;}
+  button,a{font:inherit;color:inherit;}
+  :focus-visible{outline:4px solid var(--blue);outline-offset:3px;}
+
+  /* 위쪽 줄: 오락실로 돌아가는 간판과 언어 */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .brand{display:inline-flex;align-items:center;gap:4px;padding:8px 12px;border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);
+    font-weight:800;font-size:20px;letter-spacing:-.04em;line-height:1;text-decoration:none;transition:transform .06s ease,box-shadow .06s ease;}
+  .brand:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+  .tag{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:900;line-height:1;letter-spacing:0;color:var(--red);}
+  .language{display:flex;align-items:center;position:relative;}
+  .language svg{position:absolute;left:5px;width:16px;height:16px;pointer-events:none;}
+  .language select{min-height:36px;padding:0 0 0 25px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;}
+
+  /* 가게 앞: 간판, 차양, 주인, 진열장 */
+  .shop{margin:26px 5px 0 0;border:3px solid var(--ink);background:var(--wood);box-shadow:5px 5px 0 var(--ink);}
+  .sign{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;min-height:74px;margin:0;padding:8px 10px;background:#FFD02E;border-bottom:3px solid var(--ink);
+    font-size:42px;font-weight:900;letter-spacing:-.05em;line-height:1;text-align:center;}
+  .sign .tag{font-size:18px;}
+  .awning{position:relative;z-index:2;height:31px;margin:0 -11px -31px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='31'%3E%3Cg stroke='%231B2430' stroke-width='3'%3E%3Cpath d='M0-4h28v20a14 13.4 0 0 1-28 0z' fill='%23E0301E'/%3E%3Cpath d='M28-4h28v20a14 13.4 0 0 1-28 0z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 31px;background-repeat:round no-repeat;filter:drop-shadow(0 5px 3px rgba(60,28,4,.34));}
+  .awning::after,.awning::before{content:"";position:absolute;top:0;width:2px;height:16px;background:var(--ink);} .awning::after{right:0;} .awning::before{left:0;}
+  .front{position:relative;display:flex;align-items:flex-end;gap:14px;padding:46px 14px 0 8px;background:linear-gradient(rgba(8,18,48,.42),rgba(8,18,48,0) 60px),var(--blue);}
+  .front>img{flex:none;width:136px;height:136px;margin:0 -10px -17px -8px;}
+  .talk{position:relative;flex:1;min-width:0;align-self:center;margin:0 0 16px;}
+  .talk p{position:relative;margin:0 0 11px;padding:11px 13px;border:3px solid var(--ink);background:var(--paper);font-size:14.5px;font-weight:700;letter-spacing:-.03em;line-height:1.45;}
+  .talk p::before{content:"";position:absolute;left:-17px;bottom:11px;width:20px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='22'%3E%3Cpath d='M20 2L3 17.5 20 16' fill='%23fff'/%3E%3Cpath d='M17.5 3.2L3 17.5l14.500-1.300' fill='none' stroke='%231B2430' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E");}
+  .counter{position:relative;z-index:1;height:22px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 5px),var(--wood);}
+
+  /* 진열장. 팩이 몇 개든 칸이 늘어난다. 줄이 안 차면 빈 칸으로 채운다 */
+  .shelf{display:grid;grid-template-columns:repeat(var(--cols),1fr);--cols:2;}
+  .cell{position:relative;display:flex;flex-direction:column;min-width:0;margin:0 -3px -3px 0;padding:0;border:0;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);background:var(--wood);text-align:left;}
+  button.cell{cursor:pointer;}
+  .shelf{overflow:hidden;}
+  .niche{position:relative;display:block;overflow:hidden;background:url(packs/shelf.webp) 0 0/100% 100%;}
+  .niche::before{content:"";display:block;padding-top:66.667%;}
+  .niche img{position:absolute;left:0;top:0;width:100%;height:100%;transition:transform .16s cubic-bezier(.3,1.7,.5,1);}
+  button.cell:hover .niche img{transform:translateY(-2%) scale(1.02);} button.cell:active .niche img,.cell.out .niche img{transform:translateY(-5%) scale(1.05);}
+  .plate{flex:1;display:flex;align-items:center;padding:7px 9px 8px;border-top:3px solid var(--ink);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 6px),linear-gradient(0deg,rgba(120,62,8,.26),rgba(120,62,8,0) 8px),var(--wood);}
+  .plate b{flex:1;display:flex;align-items:center;min-height:42px;padding:4px 8px;background:var(--paper);border:2px solid var(--ink);font-size:14.5px;font-weight:800;letter-spacing:-.04em;line-height:1.22;}
+
+  .btn{display:grid;place-items:center;width:calc(100% - 3px);min-height:46px;margin:0;padding:6px 8px;border:3px solid var(--ink);border-radius:0;background:var(--paper);box-shadow:3px 3px 0 var(--ink);
+    font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;transition:transform .06s ease,box-shadow .06s ease;}
+  .btn:active{transform:translate(3px,3px);box-shadow:none;}
+  .get{background:var(--sun);font-size:17px;}
+  .copy.done{background:#CDEFD6;}
+  .no{display:none;min-height:52px;background:var(--red);color:#fff;font-size:15px;}
+  .buttons{display:grid;grid-template-columns:3fr 2fr;gap:12px;} .buttons .no{grid-column:1/-1;}
+  .talk .buttons{gap:9px;} .talk .btn{min-height:40px;font-size:13.5px;} .talk .get{font-size:14px;}
+  /* 한국 화면: 진열대는 그대로 두고 다운로드만 안 된다. hg-kr 은 region.js 가 붙인다 */
+  .hg-kr .get,.hg-kr .copy{display:none;}
+  .hg-kr .no{display:grid;}
+  :lang(ja) .talk .buttons{grid-template-columns:1fr 1fr;} :lang(ja) .talk .btn{font-size:12.5px;word-break:keep-all;}
+
+  /* 파일로 받은 대여점에서만 보이거나 안 보이는 것 */
+  .mine{display:none;margin:22px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.75;overflow-wrap:anywhere;}
+  .mine a{color:inherit;text-underline-offset:3px;}
+  .filed .mine{display:block;} .filed #whole{display:none;} .filed .talk p{margin-bottom:0;}
+
+  /* 고른 팩 */
+  .deal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px 19px 14px 14px;background:rgba(27,36,48,.62);}
+  .deal[hidden]{display:none;}
+  .panel{position:relative;width:100%;max-width:430px;max-height:100%;overflow:auto;overscroll-behavior:contain;border:3px solid var(--ink);background:var(--wood);box-shadow:5px 5px 0 var(--ink);}
+  .panel .niche img{animation:pull .28s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes pull{from{transform:translateY(9%) scale(.9);}to{transform:none;}}
+  .shut{position:absolute;z-index:2;right:10px;top:10px;width:44px;height:44px;padding:0;border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);cursor:pointer;}
+  .shut:active{transform:translate(3px,3px);box-shadow:none;}
+  .shut svg{display:block;width:100%;height:100%;}
+  .drawer{display:flex;flex-direction:column;gap:12px;padding:13px 14px 17px;border-top:3px solid var(--ink);
+    background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 7px),linear-gradient(0deg,rgba(120,62,8,.26),rgba(120,62,8,0) 9px),var(--wood);}
+  .label{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:58px;padding:8px 13px;background:var(--paper);border:2px solid var(--ink);}
+  .label b{font-size:20px;font-weight:800;letter-spacing:-.04em;line-height:1.2;}
+  .label small{font-size:12.5px;font-weight:600;letter-spacing:-.02em;color:#5E6875;}
+  .drawer .btn{min-height:52px;}
+  .how{padding:15px 17px 17px;border-top:3px solid var(--ink);background:var(--paper);}
+  .how h2{margin:0 0 9px;font-size:17px;font-weight:800;letter-spacing:-.04em;line-height:1.2;}
+  .how p{margin:0 0 11px;font-size:14.5px;font-weight:600;letter-spacing:-.02em;line-height:1.5;}
+  .how dl{margin:0;display:grid;gap:9px;}
+  .how dt{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--blue);}
+  .how dd{margin:1px 0 0;font-size:14.5px;font-weight:600;letter-spacing:-.02em;line-height:1.45;}
+  .how a{color:var(--blue);font-weight:800;}
+  .open{overflow:hidden;}
+
+  @media (min-width:640px){
+    .shell{max-width:860px;} .shelf{--cols:3;} .sign{min-height:92px;font-size:54px;} .sign .tag{font-size:23px;}
+    .front{padding:52px 26px 0 26px;gap:24px;} .front>img{width:168px;height:168px;margin-bottom:-20px;} .talk{max-width:470px;margin-bottom:24px;} .talk p{font-size:17px;padding:14px 17px;} .talk .btn{min-height:48px;font-size:15.5px;} .talk .get{font-size:16.5px;}
+    .plate{padding:9px 11px 11px;} .plate b{font-size:16.5px;min-height:48px;padding:5px 11px;} .panel{max-width:480px;}
+  }
+  @media (min-width:1000px){.shell{max-width:1120px;} .shelf{--cols:4;}}
+  @media (min-width:760px) and (max-height:800px){.panel{display:grid;grid-template-columns:1fr 1fr;max-width:860px;} .panel .drawer{border-top:0;border-left:3px solid var(--ink);justify-content:center;padding:14px 74px 17px 16px;} .how{grid-column:1/-1;} .how dl{grid-template-columns:repeat(3,1fr);gap:18px;}}
+  @media (max-width:350px){.sign{font-size:36px;}.plate b{font-size:13.5px;}.front>img{width:92px;height:92px;margin-bottom:-11px;}.talk p{font-size:13.5px;padding:9px 11px;}.buttons{gap:9px;}}
+  @media (prefers-reduced-motion:reduce){.btn,.brand,.niche img,.shut{transition:none;}.panel .niche img{animation:none;}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <a class="brand" href="../" data-i18n-aria-label="site.title" aria-label="혐규오락실"><span class="tag" aria-hidden="true" lang="ko"><span>혐</span><span>규</span></span><span data-i18n="site.arcade">오락실</span></a>
+    <label class="language">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <select data-language-select aria-label="언어 선택" data-i18n-aria-label="language.label">
+        <option value="auto" data-i18n="language.auto">자동</option>
+        <option value="ko" lang="ko">한국어</option>
+        <option value="en" lang="en">English</option>
+        <option value="ja" lang="ja">日本語</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+      </select>
+    </label>
+  </div>
+
+  <main class="shop">
+    <h1 class="sign"><span class="tag" aria-hidden="true" lang="ko"><span>혐</span><span>규</span></span><span data-i18n="rental.name">대여점</span></h1>
+    <div class="awning" aria-hidden="true"></div>
+    <div class="front">
+      <img id="face" src="../assets/face.webp" width="118" height="118" alt="">
+      <div class="talk"><p data-i18n="rental.send">이 사이트가 안 열리는 사람에게는 대여점 파일을 보내 주세요.</p><div class="buttons" id="whole"></div></div>
+    </div>
+    <div class="counter" aria-hidden="true"></div>
+    <div class="shelf" id="shelf"></div>
+  </main>
+  <p class="mine"><a href="mailto:aaffffffffff123@gmail.com">aaffffffffff123@gmail.com</a><br><a href="https://aaffffffffff123-lang.github.io/arcade/" target="_blank" rel="noopener">aaffffffffff123-lang.github.io/arcade</a></p>
+</div>
+
+<div class="deal" id="deal" role="dialog" aria-modal="true" aria-labelledby="dealName" hidden>
+  <div class="panel">
+    <button class="shut" type="button" data-i18n-aria-label="rental.shut" aria-label="닫기"><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 12l14 14M26 12L12 26"/></svg></button>
+    <div class="niche"><img id="dealArt" width="900" height="600" alt=""></div>
+    <div class="drawer">
+      <div class="label"><b id="dealName"></b><small id="dealSize"></small></div>
+      <div class="buttons" id="dealButtons"></div>
+    </div>
+    <div class="how">
+      <h2 data-i18n="rental.how">여는 방법</h2>
+      <p data-i18n="rental.once">한 번 받아 두면 인터넷이 없어도 됩니다.</p>
+      <dl>
+        <div><dt data-i18n="rental.android">안드로이드</dt><dd data-i18n="rental.androidHow">받은 파일을 눌러 브라우저로 엽니다.</dd></div>
+        <div><dt data-i18n="rental.iphone">아이폰 · 아이패드</dt><dd><span data-i18n="rental.iphoneHow">무료 앱 Documents를 깔고, 받은 파일을 그 앱으로 엽니다.</span> <a href="https://apps.apple.com/app/id364901807" target="_blank" rel="noopener">App Store</a></dd></div>
+        <div><dt data-i18n="rental.pc">컴퓨터</dt><dd data-i18n="rental.pcHow">받은 파일을 두 번 누릅니다.</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<script src="../game-i18n.js"></script>
+<script src="../messages.js?v=aaa2314bf6"></script>
+<script src="packs.js?v=1"></script>
+<script>
+// 대여점에서 쓰는 말. 게임 이름과 '오락실' 은 오락실의 messages.js 것을 같이 씁니다.
+const WORDS = {
+  ko: { title: '혐규대여점', name: '대여점', download: '다운로드', copy: '링크 복사', copied: '복사됨', no: '한국 지역에서는 다운로드 불가',
+    once: '한 번 받아 두면 인터넷이 없어도 됩니다.', how: '여는 방법', android: '안드로이드', androidHow: '받은 파일을 눌러 브라우저로 엽니다.',
+    iphone: '아이폰 · 아이패드', iphoneHow: '무료 앱 Documents를 깔고, 받은 파일을 그 앱으로 엽니다.', pc: '컴퓨터', pcHow: '받은 파일을 두 번 누릅니다.',
+    send: '이 사이트가 안 열리는 사람에게는 대여점 파일을 보내 주세요.', whole: '대여점 파일', shut: '닫기', hub: '게임은 깃허브에서 받아집니다. 안 되면 조금 뒤에 다시 눌러 주세요.' },
+  en: { title: 'Hyeomgyu Rental Shop', name: 'Rental Shop', download: 'Download', copy: 'Copy link', copied: 'Copied', no: 'Downloads not available in Korea',
+    once: 'Download it once and you can play without the internet.', how: 'How to open', android: 'Android', androidHow: 'Tap the downloaded file and open it in a browser.',
+    iphone: 'iPhone · iPad', iphoneHow: 'Get the free app Documents and open the downloaded file in it.', pc: 'Computer', pcHow: 'Double-click the downloaded file.',
+    send: 'If someone cannot open this site, send them the shop file.', whole: 'Shop file', shut: 'Close', hub: 'Games download from GitHub. If one fails, try again a little later.' },
+  ja: { title: 'ヒョムギュのレンタル店', name: 'レンタル店', download: 'ダウンロード', copy: 'リンクを\u200bコピー', copied: 'コピー\u200bしました', no: '韓国からはダウンロード不可',
+    once: '一度ダウンロードすれば、ネットがなくても遊べます。', how: '開き方', android: 'Android', androidHow: 'ダウンロードしたファイルをタップして、ブラウザで開きます。',
+    iphone: 'iPhone・iPad', iphoneHow: '無料アプリの Documents を入れて、ダウンロードしたファイルをそのアプリで開きます。', pc: 'パソコン', pcHow: 'ダウンロードしたファイルをダブルクリックします。',
+    send: 'このサイトを開けない人には、レンタル店のファイルを送ってください。', whole: 'レンタル店の\u200bファイル', shut: '閉じる', hub: 'ゲームは GitHub からダウンロードされます。できないときは、少し待ってからもう一度押してください。' },
+  'zh-Hans': { title: 'Hyeomgyu 租碟店', name: '租碟店', download: '下载', copy: '复制链接', copied: '已复制', no: '韩国地区不可下载',
+    once: '下载一次，以后没有网也能玩。', how: '打开方法', android: '安卓', androidHow: '点下载好的文件，用浏览器打开。',
+    iphone: 'iPhone · iPad', iphoneHow: '先装免费的 Documents，再用它打开下载好的文件。', pc: '电脑', pcHow: '双击下载好的文件。',
+    send: '有人打不开这个网站的话，把租碟店文件发给他。', whole: '租碟店文件', shut: '关闭', hub: '游戏从 GitHub 下载。下载不了的话，过一会儿再点一次。' },
+  'zh-Hant': { title: 'Hyeomgyu 出租店', name: '出租店', download: '下載', copy: '複製連結', copied: '已複製', no: '韓國地區無法下載',
+    once: '下載一次，以後沒有網路也能玩。', how: '開啟方法', android: 'Android', androidHow: '點下載好的檔案，用瀏覽器打開。',
+    iphone: 'iPhone · iPad', iphoneHow: '先安裝免費的 Documents，再用它打開下載好的檔案。', pc: '電腦', pcHow: '雙擊下載好的檔案。',
+    send: '有人打不開這個網站的話，把出租店檔案傳給他。', whole: '出租店檔案', shut: '關閉', hub: '遊戲從 GitHub 下載。下載不了的話，過一會兒再點一次。' }
+};
+
+// 파일은 깃허브 arcade 저장소의 릴리스(rental)에 있습니다. 진열할 팩의 차례와 크기는 packs.js 에 적습니다.
+const FROM = 'https://github.com/aaffffffffff123-lang/arcade/releases/download/rental/';
+
+for (const [tag, words] of Object.entries(WORDS)) for (const [key, text] of Object.entries(words)) arcadeMessages[tag]['rental.' + key] = text;
+const text = createGameI18n({
+  messages: arcadeMessages, fallback: 'ko', storageKey: 'arcade.language',
+  aliases: { zh: 'zh-Hans', 'zh-TW': 'zh-Hant', 'zh-HK': 'zh-Hant', 'zh-MO': 'zh-Hant' }
+});
+
+(function () {
+  const $ = id => document.getElementById(id), filed = document.documentElement.classList.contains('filed');
+  const make = (tag, name, inside) => { const e = document.createElement(tag); if (name) e.className = name; if (inside) inside.append(e); return e; };
+  const picture = (img, id) => { img.src = window.RENTAL_ART ? RENTAL_ART[id] : 'packs/' + id + '.webp'; };
+
+  // 다운로드 · 링크 복사 · 한국에서 대신 나오는 빨간 판
+  function counter(box, file, id, name) {
+    box.textContent = '';
+    const get = make('a', 'btn get', box), copy = make('button', 'btn copy', box), no = make('button', 'btn no', box); let back = 0;
+    text.bind(get, name); get.href = FROM + file; get.rel = 'noopener'; if (filed) get.target = '_blank';
+    copy.type = no.type = 'button'; text.bind(copy, 'rental.copy'); copy.setAttribute('aria-live', 'polite');
+    text.bind(no, 'rental.no'); no.dataset.hgNo = id;
+    copy.addEventListener('click', async () => {
+      if (!await put(FROM + file)) return;
+      copy.classList.add('done'); text.bind(copy, 'rental.copied'); clearTimeout(back);
+      back = setTimeout(() => { copy.classList.remove('done'); text.bind(copy, 'rental.copy'); }, 1800);
+    });
+  }
+
+  // 진열장
+  const shelf = $('shelf');
+  RENTAL_PACKS.forEach((pack, i) => {
+    const cell = make('button', 'cell', shelf), niche = make('span', 'niche', cell), art = make('img', '', niche), plate = make('span', 'plate', cell), name = make('b', '', plate);
+    cell.type = 'button'; cell.setAttribute('aria-haspopup', 'dialog'); art.width = 900; art.height = 600; art.alt = ''; art.draggable = false; if (i > 7) art.loading = 'lazy'; picture(art, pack.id);
+    text.bind(name, 'game.' + pack.id); cell.addEventListener('click', () => open(pack, cell));
+  });
+  const spare = [0, 1, 2, 3].map(() => { const cell = make('div', 'cell', shelf); make('div', 'niche', cell); make('div', 'plate', cell); cell.setAttribute('aria-hidden', 'true'); return cell; });
+  const fill = () => { const cols = +getComputedStyle(shelf).getPropertyValue('--cols') || 2, n = (cols - RENTAL_PACKS.length % cols) % cols; spare.forEach((cell, i) => { cell.hidden = i >= n; cell.style.display = i < n ? '' : 'none'; }); };
+  addEventListener('resize', fill); fill();
+
+  // 팩을 고르면 계산대에 올려 놓는다. 폰의 뒤로 가기로도 닫힌다
+  const deal = $('deal'); let from = null, watcher = null;
+  function open(pack, cell) {
+    from = cell; cell.classList.add('out'); picture($('dealArt'), pack.id); text.bind($('dealName'), 'game.' + pack.id); $('dealSize').textContent = pack.mb.toFixed(1) + ' MB';
+    counter($('dealButtons'), pack.id + '.html', pack.id, 'rental.download');
+    deal.hidden = false; document.documentElement.classList.add('open'); deal.querySelector('.panel').scrollTop = 0; deal.querySelector('.shut').focus({ preventScroll: true });
+    if (!filed) history.pushState({ pack: pack.id }, ''); else if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; shut(); }; } catch (e) {}
+  }
+  function shut() { if (deal.hidden) return; deal.hidden = true; document.documentElement.classList.remove('open'); if (from) { from.classList.remove('out'); from.focus({ preventScroll: true }); } if (watcher) { watcher.destroy(); watcher = null; } }
+  const leave = () => { if (!filed && history.state && history.state.pack) history.back(); else shut(); };
+  deal.addEventListener('click', e => { if (e.target === deal || e.target.closest('.shut')) leave(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !deal.hidden) leave(); });
+  addEventListener('popstate', shut);
+  if (!filed && history.state && history.state.pack) history.replaceState(null, '');
+
+  counter($('whole'), 'rental-shop.html', 'rental-shop', 'rental.whole');
+
+  async function put(link) {
+    try { await navigator.clipboard.writeText(link); return true; } catch (e) {}
+    const box = document.createElement('textarea'); box.value = link; box.readOnly = true; box.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.append(box); box.select(); box.setSelectionRange(0, link.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} box.remove();
+    if (!ok) window.prompt('', link); // 복사가 막힌 브라우저에서는 주소를 보여 준다
+    return ok;
+  }
+
+  const day = new Date(); if (day.getMonth() === 11 && day.getDate() <= 26) document.getElementById('face').src = '../assets/face-christmas.webp'; // 오락실 얼굴과 같은 날 같은 차림
+})();
+</script>
+</body>
+</html>

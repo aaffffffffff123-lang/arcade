@@ -3,6 +3,7 @@ const arcadeMessages = {
   "ko": {
     "site.title": "혐규오락실",
     "site.arcade": "오락실",
+    "site.rental": "대여점",
     "site.preview": "혐규오락실 간판과 파란 구멍 위로 올라온 네 가닥 머리카락 얼굴",
     "site.comics": "혐규만화",
     "language.label": "언어 선택",
@@ -54,6 +55,7 @@ const arcadeMessages = {
   "en": {
     "site.title": "Hyeomgyu Arcade",
     "site.arcade": "Arcade",
+    "site.rental": "Rental Shop",
     "site.preview": "The Hyeomgyu Arcade sign and a face with four strands of hair peeking out of a blue hole.",
     "site.comics": "Hyeomgyu Comics",
     "language.label": "Select language",
@@ -105,6 +107,7 @@ const arcadeMessages = {
   "ja": {
     "site.title": "ヒョムギュのゲーセン",
     "site.arcade": "ゲーセン",
+    "site.rental": "レンタル店",
     "site.preview": "ヒョムギュのゲーセンの看板と、青い穴からのぞく髪の毛が4本の顔。",
     "site.comics": "ヒョムギュの漫画",
     "language.label": "言語を選択",
@@ -156,6 +159,7 @@ const arcadeMessages = {
   "zh-Hans": {
     "site.title": "Hyeomgyu 游戏厅",
     "site.arcade": "游戏厅",
+    "site.rental": "租碟店",
     "site.preview": "Hyeomgyu 游戏厅的招牌旁，一张头上只有四根头发的脸从蓝色洞口探出来。",
     "site.comics": "Hyeomgyu 漫画",
     "language.label": "选择语言",
@@ -207,6 +211,7 @@ const arcadeMessages = {
   "zh-Hant": {
     "site.title": "Hyeomgyu 電玩遊樂場",
     "site.arcade": "電玩遊樂場",
+    "site.rental": "出租店",
     "site.preview": "Hyeomgyu 電玩遊樂場的招牌旁，一張頭上只有四根頭髮的臉從藍色洞口探出來。",
     "site.comics": "Hyeomgyu 漫畫",
     "language.label": "選擇語言",

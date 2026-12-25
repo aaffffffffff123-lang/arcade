@@ -1,0 +1,77 @@
+{
+ "friendhazard": {
+  "lazy": [
+   {
+    "page": "esteem.html",
+    "file": "esteem.js"
+   }
+  ]
+ },
+ "ironfist": {
+  "lazy": [
+   "game.js"
+  ],
+  "han": true
+ },
+ "jine": {
+  "lazy": [
+   "three.module.min.js"
+  ]
+ },
+ "kings-orbit": {
+  "lazy": [
+   "globe.js"
+  ],
+  "also": [
+   "globe.js"
+  ]
+ },
+ "roach": {
+  "lazy": [
+   "locales/en.js",
+   "locales/ja.js",
+   "locales/zh-Hans.js",
+   "locales/zh-Hant.js"
+  ]
+ },
+ "sajudosa": {
+  "han": true
+ },
+ "room-of-thought": {
+  "han": true
+ },
+ "self-esteem-meter": {
+  "pages": [
+   "index.html"
+  ],
+  "skip": "^r/|(^|/)(tests?|tools|node_modules|docs)/|\\.(md|cjs|map|py|sh)$|(^|/)og[-.\\w]*\\.(png|jpe?g|webp)$"
+ },
+ "split": {
+  "pretendard": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ]
+ },
+ "egotrip": {
+  "edits": [
+   [
+    "index.html",
+    "location.protocol===\"file:\"||!window.crypto||!window.crypto.subtle",
+    "true"
+   ]
+  ]
+ },
+ "plucking-negative-energy": {
+  "edits": [
+   [
+    "index.html",
+    "location.protocol===\"file:\"||!window.crypto||!window.crypto.subtle",
+    "true"
+   ]
+  ]
+ }
+}

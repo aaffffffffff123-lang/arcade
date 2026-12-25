@@ -1,0 +1,62 @@
+{
+ "ko": {
+  "title": "혐규오락실",
+  "more": "다른 게임 받기",
+  "save": "기록 저장",
+  "saved": "새로 받은 {file} 파일을 열면 여기서 이어집니다.",
+  "back": "돌아가기",
+  "wait": "불러오는 중…",
+  "gl": "여기서는 3D 화면이 나오지 않습니다. 이 파일을 다른 브라우저로 열어 주세요.",
+  "old": "이 브라우저에서는 게임이 돌아가지 않습니다. 이 파일을 다른 브라우저로 열어 주세요.",
+  "cut": "파일이 끝까지 받아지지 않았습니다. 다시 받아 주세요.",
+  "far": "중국 본토에서는 안 열립니다"
+ },
+ "ja": {
+  "title": "ヒョムギュのゲーセン",
+  "more": "ほかのゲームをダウンロード",
+  "save": "記録を保存",
+  "saved": "新しく保存した {file} を開くと、ここから続けられます。",
+  "back": "戻る",
+  "wait": "読み込み中…",
+  "gl": "ここでは3D画面を表示できません。このファイルを別のブラウザで開いてください。",
+  "old": "このブラウザではゲームが動きません。このファイルを別のブラウザで開いてください。",
+  "cut": "ファイルが最後までダウンロードされていません。もう一度ダウンロードしてください。",
+  "far": "中国本土からは開けません"
+ },
+ "en": {
+  "title": "Hyeomgyu Arcade",
+  "more": "Download more games",
+  "save": "Save progress",
+  "saved": "Open the new file {file} to continue from here.",
+  "back": "Back",
+  "wait": "Loading…",
+  "gl": "3D graphics do not work here. Please open this file in another browser.",
+  "old": "The game cannot run in this browser. Please open this file in another browser.",
+  "cut": "The file was not downloaded completely. Please download it again.",
+  "far": "Not reachable from mainland China"
+ },
+ "zh-Hans": {
+  "title": "Hyeomgyu 游戏厅",
+  "more": "下载其他游戏",
+  "save": "保存进度",
+  "saved": "下次打开新保存的 {file}，就能从这里继续。",
+  "back": "返回",
+  "wait": "加载中…",
+  "gl": "这里显示不了 3D 画面。请用别的浏览器打开这个文件。",
+  "old": "这个浏览器运行不了游戏。请用别的浏览器打开这个文件。",
+  "cut": "文件没有下载完整，请重新下载。",
+  "far": "中国大陆打不开"
+ },
+ "zh-Hant": {
+  "title": "Hyeomgyu 電玩遊樂場",
+  "more": "下載其他遊戲",
+  "save": "儲存進度",
+  "saved": "下次打開新儲存的 {file}，就能從這裡繼續。",
+  "back": "返回",
+  "wait": "載入中…",
+  "gl": "這裡顯示不了 3D 畫面。請用別的瀏覽器打開這個檔案。",
+  "old": "這個瀏覽器無法執行遊戲。請用別的瀏覽器打開這個檔案。",
+  "cut": "檔案沒有下載完整，請重新下載。",
+  "far": "中國大陸打不開"
+ }
+}
