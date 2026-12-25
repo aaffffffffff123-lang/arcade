@@ -298,9 +298,10 @@
     try { if (window.parent !== window && window.parent.HG_MILD) return; } catch (e) {} // 게임 안에 들어 있는 페이지에는 바깥 것이 이미 떠 있습니다
     shop({
       sign: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAAANAQMAAABfKySzAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAL5JREFUeNotzsFJQ0EYReEz/4w4guC8XdzIEFJGkDEFiCXYhTsziyx0aQdpIhAXwhAsQBtQO8hbBFR4cl0kp4CP46d+6z5XL+9POvnY0u02kKkWciLGMbOUi4lDp8cNADsfgRvpjevfqwpdZZIdRyEW9/gw5j7dFLtAqILm88br7Q+GVwvtbu2/nzMspzDJkRT2JrOOYjug56xBAAQUpxpJ2bEwLlPFkANSj/zABrD9Xp9wfwdNX6BBS0kDoPYPqsU8fBD042UAAAAASUVORK5CYII=',
-      text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAAB8AQMAAACBuZ1NAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAA1FJREFUeNrtmDFrI0cUx39vNGeNg/GOuy0EGkOKFCGkdGGkNbi46r5CnC51qhACGh0hXBXuI1w+Qj7BrZWQMymuSpEmsAIX7m5lDJHuVn4pVrItY/kEMYFw+jfLzP55b/a9eW/+s3ATUrYA+G1hFrMw2vgUoClyH6l5zl0wrIBF0vbkoSxBI1+BNM3eSzLNFZxvb7eApuh9libb9fPkPlL1xwpfN/UPFadGBOCH91g6BapvVnA3NQ+RuxUgegkgrxan7cJIhTXWWGON/xee73ktqoBv+Y7veB7j6eVa4ImBQMCbki362QYVGzQY8Dke+kf9bB9gjz08JqVTH+S0AY3p1ckOsMXWdfcNdQNH4v7NTpp26MxJmtfcQewAaQFB8y7wFUBamAYD+mGaVgzR2EAiAfJ+ADSSDlKCmXIhOvrr7Clv2SxAYwvejbQE+nB2cdbCOE7ePEpMffaEKdABSR55gAL+pIPxwLu8Xhn8DtKrF30MvRyQHjbQ/VlCVsCmS0v4FYX2l/Y7oP/Tx6CKyRgGzSkUoPw7ngEcFBVvoZdfyJsI8Dz4SAbe+QB1WrIQwZNRp8Xemc8Qbp93WmihBYCWs9mXQQugnl3jQ0JzkFQgDcFGsUuk0SQbbZCMJTZYrsfbJTB6Zl9LXC6yhr4endt8Oal5HKu52PpR9W6RJV9MVSSvnrxKOZ/K3Zb0xfAA0K85MzlLvw6QYgrYItG4TNPV5Q6uHC1xZ0kqTNm4rLKyXBZxCwa3iTRuR/x2BY8FpvZfytparc4Hut7xHxDarlty6Xu56MBFJBnON5qF9ikWBzgc3seAMy66XRHKpMJafyh46233GaZ3VT2fze9vrdHGDVfDCDg8vuzlcvzLuHC7kliDwVp/aGJy6m1w0N4GPvE7zNyZvjXJJR/t+0ObifU2OIx826toXfWD1yaHiYGTJNpiriLaTuDpjpYNHZbR7brdxpaDHesPve9e1O5wAsxvrW4XoWxeEr73h8FB7Q5mdSEcUNe/nxhCDsXYWS00x3i6JaHszvuDUSAjn0VmFIYZhvFxCvQLNCr64rryMmiOF4ozz5EodfuZ2YgwcQuk7Pptou2XAPRm3fGIZIyjXXYjGhVk/hvAYqE5xuKO/uM99w/PgRHnplbCTgAAAABJRU5ErkJggg==',
-      alt: '안내. 게임물관리위원회에서 공문이 날아와서 한국 지역에서는 한국 전용 좁밥 버전으로 서비스됩니다.',
-      caret: 100.7,
+      text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARwAAADgAQMAAADrHUt1AAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAABMpJREFUeNrtmU2LHFUUhp9z62b6Roapm10vGrpGXbgQyXLA0FMjs8jKfyBG3LgMWakk9u0okpXkF0gC/gGXLiQ1oyRBJARx4UZSLVnMLjVhwO6kqo6L6p5Mh/loMAgx/W6q7+2Xc+5Hnc+Cg5CiA8DtmVnMzGjpbYCWyHGk1mMOg2EOzJJWxi9KEkTZHKQqPZFkWnMoX1npAC3R4ySNV5rn3eNI5e9z7K7yL+qcogDA1ydIegiUn86hrjIv4u7mgGgNIHdmp+3MSIUFFlhggZcL19e85mWC7/ie73nO4+lnmuMJCQkJ3hQsM0iXKFkiYpuzeBhcGKTnANZYw2Pa9JpAThfQ0N6P7ADLLD/zvknjwJFw7qAnbffoTUmaNdzt0APaOSSarQOfALRzE7HNIKnaJUM0REgggWyQABpob7dJTMWe6O6fO1d5wukcNHTg6a4WwAB29nY6GMfdR6di08SepAJ6IPEpD5DDH/QwHniaNSuDX0D6zaK3oJ8B0scmrH8vSZrDadcu4GcUuh/Zy8Dg5pugikkZJpqRK0Dxd9gB2MhLnkA/25NHAeB64gMpeOcTaK4lTQJ4UpprsYfeZ5I8H+8011xzAC0ms7cSzYFmdoFXCa3tuASJBBvEHpEajdPdJeKRhIij8/FuAexes/ckHJ1kDX0zemyzo0mtrVBOk61vVA9PsuTDSkWy8v07bR5XcrgkvTHcAPQSOybjyN0BkleAzWMNR+V0jbmDK3aPUGeJS0wR1WVaFEeduAWDO41Ez5/48xY8Eqjsv0xrm2x1OtDFG/8KoevWC2rfz0S3XUDi4fRFs9B9iMUBDof3IcEZF9yqCEVcYq3fFLz1dv0apr9vPe9M67fO7tIBVcMAODy+6Gey9dMod6sSW4PBWr9pQvzQ28RBdwV4y59hos4MrIlrXjvnN20q1tvEYeTzfkln3x/cMxmMDdyNg82nWUTXCVw9o0WkwyK4VbcaLTs4Y/2m9+t7jTqcANOq1a0iFK2a5Cu/mTho1MHELoQNGvv3Y0OSQT5yVnPNMJ71gqRYn/oHo0BKNjmZ3WSYYhhttYFBjgZFbzyzvBRaoxnjzDIkSON+JjICjN0MKX32b6zdWwD0J97xAvEIR7dYD2hQkGkbwGKhNcLiLizMYIEFFljgpcHKya3KuAZoaXl8dt9I6ryAzmgxB0n9HCQ3j7qVeUidefZR1CcfQeu+P0zeLMmlc6xpd67D7P8FwLF3J/k5gM7asZ8Ibvw2R4lH6+TdzVcshhiIj68iJgs/Af1iYeYLLPC/Qzzk9PT3F0BKGo1SL0UghWBSwDxO4iwuSd6o/WoUuEZKdZ62+qgmGhFQMJO+U6GnHP19+d+2yup11INIwOxHihoG09L0y3c/O9g2MXIJ4hISSq0CEj4OfHAlDgfjiDEZS2PDCGqugoYqyEUg5ywg3wEYm/NkUilGmoFcREatR1tnLzQFmWrAjB40bZeNJ1pJKr/KiHr0g2yMbqwBN3METFRrNjaUahFF7pkSwnMhxlTROCUF0L4E0y1LIFKQy4ApeA9MVB/4Nkl5C6B/RfpOarQoi6ZYbVpWGiCbNugGAb1f16g7EBEmNeZMtyyZHuyPtzGqMBSqmuLBtFmmBxZeSfpfv3P/APSuooo2D0dpAAAAAElFTkSuQmCC',
+      alt: '안내. 게임물관리위원회에서 공문이 날아와서 한국 지역에서는 한국 전용 좁밥 버전으로 서비스됩니다. 경고. 절대로 VPN을 써서 접속하지 마세요.',
+      tall: 224,
+      caret: 99.30,
       open: passed(),
       done: function () { try { sessionStorage.setItem('hg-kr-' + place, '1'); } catch (e) {} }
     });
@@ -351,10 +352,11 @@
       '.paper{width:min(100%,312px);padding:26px 0 24px;background:#fff;border:1px solid #000}' +
       '.text{position:relative;width:284px;max-width:calc(100% - 12px);margin:0 auto}.text img{width:100%;height:auto}.text i{position:absolute;top:84.68%;width:2px;height:15.4%;background:#000;animation:on 1.06s steps(1) infinite}@keyframes on{50%{opacity:0}}' +
       'button{display:block;margin:28px auto 0;padding:15px 48px;background:#c3c3c3;border:2px solid;border-color:#fff #404040 #404040 #fff;outline:1px solid #000;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.tight{padding:12px 0}.tight button{margin-top:12px;padding:10px 40px}' +
       'button:active,.on button{border-color:#404040 #fff #fff #404040}button:active img,.on button img{transform:translate(1px,1px)}</style>' +
       (o.sign ? '<div class="sign"><img alt="한국 전용 좁밥 버전" width="130" height="13" src="' + o.sign + '"></div>' : '') +
       '<div class="shop' + (o.fall ? '' : ' still') + '" role="dialog" aria-modal="true" aria-label="안내"><div class="door"><div class="curtain"><div class="paper">' +
-      '<div class="text"><img alt="' + o.alt + '" width="284" height="124" src="' + o.text + '"><i style="left:' + o.caret + '%"></i></div>' +
+      '<div class="text"><img alt="' + o.alt + '" width="284" height="' + (o.tall || 124) + '" src="' + o.text + '"><i style="left:' + o.caret + '%' + (o.tall ? ';top:' + (100 - 1900 / o.tall) + '%;height:' + 1900 / o.tall + '%' : '') + '"></i></div>' +
       '<button type="button"><img alt="확인" width="25" height="13" src="' + OK + '"></button></div><div class="bar"></div></div><div class="shade"></div></div>' +
       '<div class="wall"></div><div class="wall"></div><div class="wall"></div></div>';
     var part = function (s) { return root.querySelector(s); };
@@ -412,6 +414,8 @@
       rise = H - t + 40;
       var side = wide && H < 520, room = b - x - 1056 * u; // 눕힌 폰에서는 그림 오른쪽 빈자리에 놓습니다
       paper.style.width = side ? Math.min(312, Math.max(250, room)) + 'px' : '';
+    paper.classList.remove('tight');
+    if (paper.offsetHeight > H - t - 16) paper.classList.add('tight');
       var pw = paper.offsetWidth, ph = paper.offsetHeight, y = side ? (H - t - ph) / 2 : 452 * u - t + 6;
       paper.style.left = Math.round(side ? b - a - pw - Math.max(0, room - pw) / 2 : (b - a - pw) / 2) + 'px';
       paper.style.top = Math.round(Math.max(6, Math.min(y, H - t - ph - 10))) + 'px';
@@ -544,7 +548,7 @@
   function showKorea() {
     card.parentNode.className = 'shut';
     draw('한국에서는 이 게임을 제공하지 않습니다', '게임물관리위원회에서<br>공문이 날아와서<br>한국 접속을 막았습니다.',
-      '한국에서는 이 게임을 제공하지 않습니다.</p><p>지금 접속 위치: 대한민국', 'This game is not available in South Korea.', '/arcade/', '오락실로 가기');
+      '한국에서는 이 게임을 제공하지 않습니다.</p><p>지금 접속 위치: 대한민국</p><p class="why">경고: 절대로<br>VPN을 써서 접속하지 마세요.', 'This game is not available in South Korea.', '/arcade/', '오락실로 가기');
   }
 
   function draw(title, head, line, english, href, label) {
