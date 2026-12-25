@@ -1,21 +1,22 @@
 // 접속한 나라에 따라 페이지를 다르게 보여 주는 파일입니다. 모든 페이지가 <head> 맨 앞(charset 바로 다음)의 짧은 코드로 이 파일 하나를 부릅니다. 맨 아래에는 게임을 방문자 기기에 저장해 두는 코드(STORE)도 있으니, 파일을 통째로 바꿀 때는 같이 옮겨 주세요.
 //
-// 스위치는 둘입니다. 둘 다 false 이면 아무것도 하지 않고 전부 원본 그대로 엽니다. 해외 IP 로 접속하면 스위치와 상관없이 전부 원본 그대로입니다.
+// 스위치는 셋입니다. 셋 다 false 이면 아무것도 하지 않고 전부 원본 그대로 엽니다. 해외 IP 로 접속하면 스위치와 상관없이 전부 원본 그대로입니다.
 //
 // MILD_ON 이 true 이면 한국 IP 로 접속했을 때 MILD 에 적힌 게임만 한국판으로 엽니다. 다른 게임은 원본 그대로이고, 오락실에서는 한국판으로 열리는 게임 카드에만 뱃지가 붙습니다. 오락실 후원 버튼은 그대로 보이지만, 누르면 한국에서는 게임에 대한 후원을 받지 않는다는 안내가 뜹니다.
 //
-// BLOCK 이 true 이면 MILD_ON 과 상관없이, 한국 IP 로 접속했을 때 이렇게 됩니다.
+// BLOCK 이 true 이면 MILD_ON 과 상관없이, 한국 IP 로 접속했을 때 이렇게 됩니다. "막아" 하면 켜는 스위치입니다.
 //   OPEN 에 적힌 게임 : 원본 그대로 열립니다.
 //   MILD 에 적힌 게임 : 안내를 먼저 띄우고 한국판으로 엽니다. 게임 코드가 window.HG_MILD 를 보고 바꾸고, 화면 위쪽에는 "한국 전용 좁밥 버전" 글상자가 내내 떠 있습니다.
 //   나머지 게임       : 샷다 내린 안내 화면이 뜨고 게임은 실행되지 않습니다.
 //   홈과 만화         : 언제나 그대로 열립니다.
 //   오락실            : 열립니다. 샷다가 뜨는 게임 카드에는 "한국에서 이용불가" 뱃지와 "좁밥버전 준비중" 팻말, 한국판으로 열리는 게임 카드에는 "한국 전용 좁밥 버전" 뱃지가 붙고, 후원 버튼을 누르면 한국에서는 게임에 대한 후원을 받지 않는다는 안내가 뜹니다.
+//   대여점            : 열립니다. OPEN 에 적힌 게임만 파일을 받을 수 있고, 나머지는 진열장에 그대로 보이면서 다운로드만 안 됩니다.
 //
-// 대여점(/arcade/rental/)은 스위치와 상관없이 언제나 열립니다. 한국 IP 로 접속하면 진열장은 그대로 보이고 다운로드만 안 됩니다.
+// SHUT_FILES 가 true 이면 게임은 건드리지 않고, 한국 IP 로 접속했을 때 대여점에서 OPEN 에 없는 게임의 다운로드만 막습니다. "다운로드만 막아" 하면 켜는 스위치입니다.
 //
 // 기준은 접속한 IP 의 나라 하나입니다. 기기 시간대가 서울이면 막는 게임은 세워 둔 채로 IP 부터 확인합니다. 시간대만 보고 막지는 않습니다.
 //
-// 어디에서 접속하든 한국 화면을 미리 볼 수 있습니다. 지금 켜 둔 스위치대로 보이고, 둘 다 꺼 두었으면 BLOCK 을 켰을 때의 모습으로 보입니다.
+// 어디에서 접속하든 한국 화면을 미리 볼 수 있습니다. 지금 켜 둔 스위치대로 보이고, BLOCK 과 MILD_ON 을 둘 다 꺼 두었으면 BLOCK 을 켰을 때의 모습으로 보입니다.
 //   ?region=preview : 그 탭에서는 계속 한국 화면으로 보입니다. ?region=off 로 끝냅니다.
 //   ?region=block   : 위와 같은데 언제나 BLOCK 을 켰을 때의 모습으로 보입니다.
 //   ?region=kr      : 그 페이지만 한 번 한국 화면으로 봅니다.
@@ -38,8 +39,9 @@
 
   var BLOCK = false;
   var MILD_ON = true;
+  var SHUT_FILES = false;
 
-  // 한국에서도 여는 게임 (주소의 저장소 이름)
+  // 막을 때도 한국에서 원본 그대로 여는 게임 (주소의 저장소 이름). 여기 없는 게임이 막힙니다
   var OPEN = [
     'belittle',          // 나 깎아내리기
     'crying-bowl',       // CRYING BOWL
@@ -52,11 +54,14 @@
     'lean-on-me',        // 기대기
     'pigeon',            // 비둘기 게임
     'pull-together',     // 아슬아슬 인간 탑 쌓기
+    'roach',             // 바퀴벌레
     'room-of-thought',   // 사유의 방
     'self-esteem-meter', // 에스팀랩
+    'self-pity-defense', // 자기연민 디펜스
     'selflove',          // 스스로를 사랑하기
     'spider',            // 거미살이
-    'split'              // 나에게서 도망치기
+    'split',             // 나에게서 도망치기
+    'whale'              // 고래 칭찬하기
   ];
 
   // 한국에서는 한국판으로 여는 게임
@@ -83,7 +88,7 @@
 
   // 막지 않고 한국에서 볼 모습만 바꾸는 페이지: 오락실 목록과 한국판이 있는 게임
   var place = location.pathname.split('/')[1] || '';
-  var rental = /^\/arcade\/rental\/(index\.html)?$/.test(location.pathname); // 대여점: 진열대는 그대로 보이고, 한국에서는 다운로드만 안 됩니다. BLOCK 과 MILD_ON 에 상관없이 언제나 그렇습니다
+  var rental = /^\/arcade\/rental\/(index\.html)?$/.test(location.pathname); // 대여점: 언제나 열리고, 막을 때는 다운로드만 막습니다 (closedPacks)
   var arcade = rental || /^\/arcade\/(index\.html)?$/.test(location.pathname);
   var mild = MILD.indexOf(place) >= 0;
   var free = OPEN.indexOf(place) >= 0 || place === 'aaffffffffff123' || place === 'hyeomgyu'; // 홈과 만화는 게임이 아니므로 언제나 그대로 엽니다
@@ -95,7 +100,7 @@
   if (view) { preview(); return; }
 
   var gate = 'hg-gate-' + place; // 이 게임은 먼저 확인하고 열라는 표시
-  if (!BLOCK && !rental && !(MILD_ON && (mild || arcade))) { drop(gate); if (params.me || params.region) clean(); return; }
+  if (!BLOCK && !(rental ? SHUT_FILES : MILD_ON && (mild || arcade))) { drop(gate); if (params.me || params.region) clean(); return; }
   if (isMe() || free) { drop(gate); return; }
 
   var known = String(load('hg-country') || nameTag() || '').split(' ');
@@ -260,7 +265,7 @@
       var HAND = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='61' height='54' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0b0b' d='M40 0h21v6h-21zm-1 1h1v1h-1zm-2 1h3v1h-3zm-4 1h7v2h-7zm-14 1h11v1h-11zm-11 1h32v1h-32zm-4 1h1v1h-1zm1 0h56v29h-56zm-2 1h2v3h-2zm1 3h1v2h-1zm-2 3h3v1h-3zm-1 1h4v20h-4zm-1 2h1v3h-1zm0 5h1v6h-1zm2 13h3v1h-3zm1 1h1v1h-1zm1 0h10v2h-10zm10 0h2v1h-2zm2 0h11v16h-11zm11 0h1v13h-1zm1 0h3v2h-3zm3 0h1v1h-1zm8 0h1v1h-1zm1 0h1v3h-1zm1 0h20v4h-20zm-13 2h1v3h-1zm1 0h1v1h-1zm19 2h13v1h-13zm8 1h5v1h-5zm-41 1h1v9h-1zm45 0h1v1h-1zm-43 10h8v2h-8zm8 0h1v1h-1zm-7 2h3v1h-3z'/%3E%3Cpath fill='%23ffcf9e' d='M22 6h2v1h-2zm-11 1h9v1h-9zm12 0h1v1h-1zm1 0h2v7h-2zm2 0h8v25h-8zm-20 1h1v3h-1zm1 0h13v4h-13zm13 0h1v3h-1zm1 1h1v1h-1zm1 3h2v1h-2zm1 1h1v1h-1zm-17 1h4v1h-4zm9 0h5v1h-5zm10 0h1v1h-1zm-21 1h17v4h-17zm17 0h1v3h-1zm-18 1h1v2h-1zm19 0h1v1h-1zm3 1h1v2h-1zm-15 2h10v1h-10zm14 0h2v3h-2zm-1 1h1v1h-1zm-18 1h4v1h-4zm-2 1h17v5h-17zm17 0h2v4h-2zm-18 1h1v3h-1zm20 0h1v2h-1zm3 2h1v1h-1zm-1 1h2v4h-2zm-1 1h1v2h-1zm-20 2h1v3h-1zm1 0h11v5h-11zm13 0h3v1h-3zm-2 1h5v3h-5zm5 0h2v1h-2zm5 0h1v2h-1zm-5 1h1v1h-1zm5 1h6v2h-6zm6 0h1v1h-1zm-16 1h2v1h-2zm8 0h2v1h-2zm-17 1h7v1h-7zm15 0h8v1h-8zm-2 1h7v7h-7zm7 0h2v2h-2zm-8 1h1v6h-1zm8 1h1v2h-1zm-9 5h1v1h-1zm4 0h1v2h-1zm1 0h3v4h-3zm-5 1h4v2h-4zm0 2h1v1h-1zm4 0h1v1h-1zm4 0h1v1h-1zm-8 1h2v2h-2zm2 0h5v5h-5zm5 0h1v3h-1zm-6 2h1v2h-1z'/%3E%3Cpath fill='%2325408f' d='M58 0h3v1h-3zm-7 1h10v1h-10zm-9 1h19v7h-19zm-1 1h1v6h-1zm1 6h5v4h-5zm10 0h2v2h-2zm2 0h7v4h-7zm-7 2h2v2h-2zm-5 2h19v13h-19zm0 13h8v4h-8zm8 0h2v2h-2zm7 0h4v2h-4zm-7 2h11v10h-11zm-8 2h3v2h-3zm0 2h8v4h-8zm2 4h6v1h-6zm5 1h1v1h-1zm8 1h4v1h-4z'/%3E%3Cpath fill='%23fff' d='M38 4h1v1h-1zm-1 1h2v2h-2zm-1 2h3v26h-3zm11 2h2v2h-2zm2 0h3v4h-3zm-10 2h1v1h-1zm13 0h2v2h-2zm-13 12h1v10h-1zm13 3h5v2h-5zm-7 4h5v2h-5z'/%3E%3C/svg%3E";
       var SOON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='40' viewBox='0 0 94 40' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0b0b' d='M3 1h67v8h-67zm-2 1h2v7h-2zm85 4h8v3h-8zm-4 1h4v2h-4zm-81 2h93v27h-93zm0 27h69v2h-69zm69 0h8v1h-8zm11 0h6v1h-6zm6 0h7v2h-7zm4 2h2v1h-2z'/%3E%3Cpath fill='%23ffcf9e' d='M70 11h6v1h-6zm0 1h8v7h-8zm8 1h1v8h-1zm-8 6h4v2h-4zm4 0h1v1h-1zm3 0h1v2h-1zm2 1h1v1h-1zm-9 1h2v1h-2zm6 0h4v5h-4zm-6 1h1v1h-1zm5 0h1v1h-1zm-1 1h2v3h-2zm-1 1h1v1h-1zm-14 1h4v5h-4zm5 0h3v1h-3zm6 0h4v1h-4zm-12 1h1v3h-1zm6 0h1v1h-1zm1 0h15v7h-15zm-2 2h1v1h-1zm1 1h1v4h-1zm-4 1h3v1h-3zm2 1h2v1h-2zm6 2h12v1h-12z'/%3E%3Cpath fill='%23ffe8ce' d='M59 26h1v2h-1zm1 0h3v4h-3zm3 2h1v1h-1z'/%3E%3Cpath fill='%2325408f' d='M88 8h6v1h-6zm-3 1h9v3h-9zm0 3h2v2h-2zm6 0h3v2h-3zm-6 2h5v2h-5zm0 2h9v12h-9zm0 12h2v2h-2zm6 0h3v2h-3zm-6 2h9v5h-9zm3 5h6v1h-6z'/%3E%3Cpath fill='%23fff' d='M4 3h51v33h-51zm51 0h12v1h-12zm-52 1h1v32h-1zm52 0h13v19h-13zm26 7h2v20h-2zm6 1h4v2h-4zm3 2h4v2h-4zm-35 9h2v2h-2zm0 2h1v2h-1zm32 3h4v2h-4zm-32 1h1v1h-1zm0 1h2v2h-2zm26 1h1v3h-1zm-26 1h4v4h-4zm4 1h1v1h-1zm23 0h1v2h-1zm-23 1h3v1h-3zm0 1h7v1h-7z'/%3E%3Cpath fill='%230b0b0b' d='M10 5h10v1h-10zm13 0h1v2h-1zm6 0h1v2h-1zm4 0h1v13h-1zm14 0h1v13h-1zm4 0h7v1h-7zm10 0h1v9h-1zm-46 1h1v1h-1zm22 0h1v8h-1zm5 0h1v9h-1zm12 0h1v3h-1zm-40 1h1v1h-1zm2 0h1v1h-1zm7 0h7v1h-7zm-11 1h2v1h-2zm5 0h1v1h-1zm6 0h1v2h-1zm6 0h1v2h-1zm5 0h2v1h-2zm21 0h1v2h-1zm4 0h2v1h-2zm-49 1h2v1h-2zm5 0h1v2h-1zm3 0h2v1h-2zm20 0h4v1h-4zm15 0h1v2h-1zm-29 1h6v1h-6zm21 0h2v1h-2zm11 0h1v1h-1zm-47 1h12v1h-12zm43 0h1v1h-1zm5 0h1v1h-1zm-6 1h1v1h-1zm-27 1h1v2h-1zm-14 1h1v1h-1zm9 0h1v1h-1zm19 0h4v1h-4zm14 0h1v3h-1zm-42 1h10v1h-10zm14 0h9v1h-9zm-14 1h1v1h-1zm9 0h1v1h-1zm5 0h1v1h-1zm-13 1h9v1h-9zm14 0h8v1h-8zm28 0h9v1h-9zm-42 4h10v1h-10zm23 0h1v13h-1zm5 0h10v1h-10zm-23 1h1v1h-1zm8 0h1v8h-1zm5 0h1v9h-1zm15 0h1v1h-1zm-29 1h1v1h-1zm2 0h1v1h-1zm26 0h1v1h-1zm2 0h1v1h-1zm-32 1h2v1h-2zm5 0h1v1h-1zm23 0h2v1h-2zm5 0h1v1h-1zm-35 1h2v1h-2zm8 0h2v1h-2zm6 0h4v1h-4zm14 0h2v1h-2zm8 0h2v1h-2zm-37 2h12v1h-12zm28 0h12v1h-12zm-22 1h1v3h-1zm28 0h1v2h-1zm-33 2h1v3h-1zm14 0h4v1h-4zm15 0h8v1h-8zm-1 1h1v2h-1zm9 0h1v2h-1zm-36 2h9v1h-9zm28 0h8v1h-8z'/%3E%3C/svg%3E";
       css.id = 'hg-kr-css';
-      css.textContent = '.hg-kr #supportOvl{display:none!important}' + (!shutting ? '' :
+      css.textContent = '.hg-kr #supportOvl{display:none!important}' + closedPacks(shutting || SHUT_FILES) + (!shutting ? '' :
         '.hg-kr ' + shut + '{background:#EEF0EC;color:#7C868D}' +
         '.hg-kr ' + shut + '::before{background:#AEB6AF}' +
         '.hg-kr ' + shut + ' .ico{filter:grayscale(1);opacity:.5}' +
@@ -290,6 +295,13 @@
     document.documentElement.classList.toggle('hg-kr', on);
     var ovl = on && document.getElementById('supportOvl');
     if (ovl && ovl.open) { ovl.close(); refuse(); } // 나라를 확인하기 전에 후원 창부터 연 경우
+  }
+
+  // 대여점에서 다운로드를 막을 때의 모양. OPEN 에 없는 게임은 다운로드 자리에 빨간 판이 대신 나옵니다. 다운로드 자리마다 data-pack="저장소 이름" 이 적혀 있습니다.
+  // 대여점을 파일로 묶는 tools/rental/shop.mjs 도 이 함수와 맨 위의 스위치, OPEN 목록을 그대로 읽어 갑니다.
+  function closedPacks(on) {
+    var pack = '.hg-kr [data-pack]' + OPEN.concat('rental-shop').map(function (id) { return ':not([data-pack="' + id + '"])'; }).join('');
+    return on ? pack + ' .get,' + pack + ' .copy{display:none}' + pack + ' .no{display:grid}' : '';
   }
 
   /* ── 한국판에 덧대는 것 ───────────────────────────────── */

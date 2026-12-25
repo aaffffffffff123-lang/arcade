@@ -80,8 +80,8 @@ const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.fin
 if (fresh !== text) { fs.writeFileSync(path.join(ARCADE, 'rental/packs.js'), fresh); write(shelf); }
 
 // 대여점 파일
-const shop = sum(['shop.mjs', 'fonts.mjs'].map(f => path.join(HERE, f)).concat(['rental/index.html', 'rental/packs.js', 'rental/updates.js', 'rental/report.js', 'messages.js', 'game-i18n.js', 'assets/face.webp', 'assets/face-christmas.webp'].map(f => path.join(ARCADE, f)), fs.readdirSync(path.join(ARCADE, 'rental/packs')).sort().map(f => path.join(ARCADE, 'rental/packs', f))));
-if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== shop) { const out = path.join(OUT, 'rental-shop.html'); console.log((await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, out], { cwd: HERE })).trim()); await send(out); now['rental-shop'] = { tool: shop, bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push('rental-shop'); }
+const shop = sum(['shop.mjs', 'fonts.mjs'].map(f => path.join(HERE, f)).concat(['region.js', 'rental/index.html', 'rental/packs.js', 'rental/updates.js', 'rental/report.js', 'messages.js', 'game-i18n.js', 'assets/face.webp', 'assets/face-christmas.webp'].map(f => path.join(ARCADE, f)), fs.readdirSync(path.join(ARCADE, 'rental/packs')).sort().map(f => path.join(ARCADE, 'rental/packs', f))));
+if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== shop) try { const out = path.join(OUT, 'rental-shop.html'); console.log((await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, out], { cwd: HERE })).trim()); await send(out); now['rental-shop'] = { tool: shop, bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push('rental-shop'); } catch (e) { failed.push('rental-shop'); console.log(`✗ 대여점 파일을 못 묶었습니다. 전에 올린 파일을 그대로 둡니다\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }
 
 if (up.length || same.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
 if (fresh !== text && !dry) try {

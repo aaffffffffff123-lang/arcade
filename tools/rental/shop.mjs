@@ -14,8 +14,12 @@ const packs = (0, eval)(`(()=>{const window={};${read('packs.js')};return window
 const messages = (0, eval)(`(()=>{${read('../messages.js')};return arcadeMessages})()`);
 const need = Object.fromEntries(Object.entries(messages).map(([l, m]) => [l, Object.fromEntries(Object.entries(m).filter(([k]) => /^(site\.(title|arcade)|language\.)/.test(k) || packs.some(p => k === 'game.' + p.id)))]));
 
-// 나라를 IP 로 확인하는 코드는 인터넷이 있어야 돈다. 파일에서는 시간대만 본다
-h = h.replace(/<script>\/\* 한국에서 열 게임과[\s\S]*?<\/script>/, "<script>try{if(/^(Asia\\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))document.documentElement.classList.add('hg-kr')}catch(e){}</script>\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'unsafe-inline' data:; base-uri 'none'\">");
+// 한국에서 다운로드를 막을지, 어느 게임을 막을지는 region.js 의 스위치와 목록을 그대로 따른다
+const region = read('../region.js'), take = (what, how) => { const m = region.match(how); if (!m) throw new Error('region.js 에서 못 찾음: ' + what); return m[0]; };
+const korea = (0, eval)(`(()=>{${['BLOCK', 'SHUT_FILES', 'OPEN'].map(k => take(k, new RegExp(`^ *var ${k} = [^;]*;`, 'm'))).join('\n')}\n${take('closedPacks', /function closedPacks\([\s\S]*?\n {2}\}/)}\nreturn closedPacks(BLOCK || SHUT_FILES)})()`);
+
+// 나라를 IP 로 확인하는 코드는 인터넷이 있어야 돈다. 파일에서는 시간대만 보고, 막은 게임이 없으면 그것도 안 본다
+h = h.replace(/<script>\/\* 한국에서 열 게임과[\s\S]*?<\/script>/, () => (korea && "<script>try{if(/^(Asia\\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))document.documentElement.classList.add('hg-kr')}catch(e){}</script>\n<style>" + korea + "</style>\n") + "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'unsafe-inline' data:; base-uri 'none'\">");
 h = h.replace(/<meta (?:property|name)="(?:og|twitter):[^>]*>\n/g, '').replace(/<script>\n\/\/ 글꼴이 늦으면[\s\S]*?<\/script>\n/, '').replace(/<link class="webfont"[^>]*>\n/, '<style>@@FONTS@@</style>\n');
 swap('<html lang="ko">', '<html lang="ko" class="filed">');
 h = h.replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${uri('../assets/face.webp')}">`);

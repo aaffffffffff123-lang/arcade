@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. 대여점은 한국에서도 열리고 다운로드만 안 됩니다. */
+<script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. 대여점은 언제나 열립니다. 한국에서 다운로드를 막을 게임도 그 파일에서 정합니다. */
 (function(){var k=/[?&](me|region)=/.test(location.search);
 try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
 document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
@@ -85,9 +85,7 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .no{display:none;min-height:52px;background:var(--red);color:#fff;font-size:15px;}
   .buttons{display:grid;grid-template-columns:3fr 2fr;gap:12px;} .buttons .no{grid-column:1/-1;}
   .talk .buttons{gap:9px;} .talk .btn{min-height:40px;padding:6px 4px;font-size:13.5px;} .talk .get{font-size:14px;}
-  /* 한국 화면: 진열대는 그대로 두고 다운로드만 안 된다. hg-kr 은 region.js 가 붙인다 */
-  .hg-kr .get,.hg-kr .copy{display:none;}
-  .hg-kr .no{display:grid;}
+  /* 한국에서 다운로드를 막은 게임은 두 버튼 대신 빨간 판(.no)이 나온다. 막을 때와 막을 게임은 region.js 가 정한다 */
   :lang(ja) .talk .buttons{grid-template-columns:1fr 1fr;} :lang(ja) .btn{word-break:keep-all;} :lang(ja) .talk .btn{font-size:12.5px;}
 
   /* 파일로 받은 대여점에서만 보이거나 안 보이는 것 */
@@ -256,9 +254,9 @@ const text = createGameI18n({
   const lately = pack => { const n = (RENTAL_UPDATES[pack.id] || [[]])[0][0] || ''; return n > (pack.at || '') ? n : pack.at || ''; }; // 마지막 업데이트. 게임이 바뀐 시각과 updates.js 에 적은 시각 가운데 나중 것
   const picture = (img, id) => { img.src = window.RENTAL_ART ? RENTAL_ART[id] : 'packs/' + id + '.webp'; };
 
-  // 다운로드 · 링크 복사 · 한국에서 대신 나오는 빨간 판
+  // 다운로드 · 링크 복사 · 막았을 때 한국에서 대신 나오는 빨간 판
   function counter(box, file, id, name) {
-    box.textContent = '';
+    box.textContent = ''; box.dataset.pack = id;
     const get = make('a', 'btn get', box), copy = make('button', 'btn copy', box), no = make('button', 'btn no', box); let back = 0;
     text.bind(get, name); get.href = FROM + file; get.rel = 'noopener'; if (filed) get.target = '_blank';
     copy.type = no.type = 'button'; text.bind(copy, 'rental.copy'); copy.setAttribute('aria-live', 'polite');
