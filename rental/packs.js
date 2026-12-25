@@ -2,7 +2,7 @@
 // 게임 이름은 ../messages.js 의 game.<id>, 팩 그림은 packs/<id>.webp, 받을 파일은 릴리스의 <id>.html 입니다. 무엇을 고쳤는지는 updates.js 에 적습니다.
 window.RENTAL_PACKS = [
   { id: 'belittle', mb: 1.2, at: '2026-12-26 05:46' },
-  { id: 'block-puzzle', mb: 6.4, at: '2026-12-25 13:58' },
+  { id: 'block-puzzle', mb: 6.5, at: '2026-12-26 04:55' },
   { id: 'lean-on-me', mb: 1.3, at: '2026-12-25 13:59' },
   { id: 'pull-together', mb: 1.2, at: '2026-12-25 13:59' },
   { id: 'plucking-negative-energy', mb: 2.0, at: '2026-12-25 13:59' },
