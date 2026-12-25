@@ -114,11 +114,18 @@
   var card = function (on) {
     if (on) {
       var w = C.words[lang()]; [].forEach.call(dlg.querySelectorAll('[data-w]'), function (e) { e.textContent = w[e.getAttribute('data-w')]; });
+      dlg.querySelector('.pk-at').textContent = C.at ? (D.title || C.title) + ' · ' + w.at.replace('{at}', hgReportDate(C.at, 'day')) : ''; form(false);
       dlg.querySelector('.pk-save').hidden = !(P.boxed && Object.keys(kept.d).length); dlg.querySelector('.pk-saved').hidden = true; dlg.querySelector('.pk-shut-off').hidden = !china();
     }
     dlg.hidden = !on; watch(); if (on) dlg.querySelector('.pk-shut').focus(); else try { P.main().focus(); } catch (e) { }
   };
+  // 오류 신고. 그때까지 난 오류와 못 찾은 파일을 같이 적는다
+  var form = function (on) {
+    var a = dlg.querySelector('.pk-main'), b = dlg.querySelector('.pk-form'), w = C.words[lang()]; a.hidden = !!on; b.hidden = !on; if (!on) { b.textContent = ''; return; }
+    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, more: (P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
+  };
   dlg.addEventListener('click', function (e) {
+    if (e.target.closest('.pk-bug')) return form(true);
     var g = e.target.closest('[data-go]'); if (g) return link(C.links[g.getAttribute('data-go')]);
     if (e.target.closest('.pk-save')) { var n = saveCopy(), p = dlg.querySelector('.pk-saved'); p.textContent = C.words[lang()].saved.replace('{file}', n); p.hidden = false; return; }
     if (e.target === dlg || e.target.closest('.pk-shut')) card(false);

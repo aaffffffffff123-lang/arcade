@@ -9,7 +9,14 @@
   "gl": "여기서는 3D 화면이 나오지 않습니다. 이 파일을 다른 브라우저로 열어 주세요.",
   "old": "이 브라우저에서는 게임이 돌아가지 않습니다. 이 파일을 다른 브라우저로 열어 주세요.",
   "cut": "파일이 끝까지 받아지지 않았습니다. 다시 받아 주세요.",
-  "far": "중국 본토에서는 안 열립니다"
+  "far": "중국 본토에서는 안 열립니다",
+  "report": "오류 신고",
+  "ask": "어디서 어떻게 안 되는지 적어 주세요.",
+  "info": "같이 보내는 정보",
+  "mail": "메일 보내기",
+  "copy": "내용 복사",
+  "copied": "복사됨",
+  "at": "업데이트 {at}"
  },
  "ja": {
   "title": "ヒョムギュのゲーセン",
@@ -21,7 +28,14 @@
   "gl": "ここでは3D画面を表示できません。このファイルを別のブラウザで開いてください。",
   "old": "このブラウザではゲームが動きません。このファイルを別のブラウザで開いてください。",
   "cut": "ファイルが最後までダウンロードされていません。もう一度ダウンロードしてください。",
-  "far": "中国本土からは開けません"
+  "far": "中国本土からは開けません",
+  "report": "不具合を報告",
+  "ask": "どこで何がうまくいかないか書いてください。",
+  "info": "一緒に送る情報",
+  "mail": "メールを送る",
+  "copy": "内容をコピー",
+  "copied": "コピーしました",
+  "at": "{at} 更新"
  },
  "en": {
   "title": "Hyeomgyu Arcade",
@@ -33,7 +47,14 @@
   "gl": "3D graphics do not work here. Please open this file in another browser.",
   "old": "The game cannot run in this browser. Please open this file in another browser.",
   "cut": "The file was not downloaded completely. Please download it again.",
-  "far": "Not reachable from mainland China"
+  "far": "Not reachable from mainland China",
+  "report": "Report a problem",
+  "ask": "What went wrong, and where?",
+  "info": "Sent with your message",
+  "mail": "Send email",
+  "copy": "Copy text",
+  "copied": "Copied",
+  "at": "Updated {at}"
  },
  "zh-Hans": {
   "title": "Hyeomgyu 游戏厅",
@@ -45,7 +66,14 @@
   "gl": "这里显示不了 3D 画面。请用别的浏览器打开这个文件。",
   "old": "这个浏览器运行不了游戏。请用别的浏览器打开这个文件。",
   "cut": "文件没有下载完整，请重新下载。",
-  "far": "中国大陆打不开"
+  "far": "中国大陆打不开",
+  "report": "反馈问题",
+  "ask": "请写下在哪里、出了什么问题。",
+  "info": "一起发送的信息",
+  "mail": "发送邮件",
+  "copy": "复制内容",
+  "copied": "已复制",
+  "at": "{at} 更新"
  },
  "zh-Hant": {
   "title": "Hyeomgyu 電玩遊樂場",
@@ -57,6 +85,13 @@
   "gl": "這裡顯示不了 3D 畫面。請用別的瀏覽器打開這個檔案。",
   "old": "這個瀏覽器無法執行遊戲。請用別的瀏覽器打開這個檔案。",
   "cut": "檔案沒有下載完整，請重新下載。",
-  "far": "中國大陸打不開"
+  "far": "中國大陸打不開",
+  "report": "回報問題",
+  "ask": "請寫下在哪裡、出了什麼問題。",
+  "info": "一起傳送的資訊",
+  "mail": "寄送郵件",
+  "copy": "複製內容",
+  "copied": "已複製",
+  "at": "{at} 更新"
  }
 }

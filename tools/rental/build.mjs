@@ -9,6 +9,7 @@
 // 릴리스를 처음 만드는 것은 사람이 한다: Actions → 대여점 파일 → Run workflow. 그 전에는 예약으로 돌아도 아무것도 하지 않는다.
 // 오락실 목록(arcade/index.html 의 GAMES)에 새 게임이 들어오면 파일을 묶어 올리고, 팩 그림을 그려(art.mjs) 진열장(rental/packs.js)에 놓고 커밋한다. 목록에서 빠진 게임은 진열장에서도 뺀다.
 // 묶는 방법이 유별난 게임은 games.json 에 적는다.
+// 업데이트 날짜: 게임 파일이 바뀐 커밋의 시각을 packs.js 의 at 에 적는다. 무엇을 고쳤는지는 사람이 rental/updates.js 에 적고, 거기 적은 시각이 더 나중이면 그것이 날짜가 된다.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,10 @@ const exec = promisify(execFile), run = async (c, a, o = {}) => (await exec(c, a
 const OUT = path.join(os.tmpdir(), 'rental-out'), SRC = path.join(os.tmpdir(), 'rental-src'); for (const d of [OUT, SRC]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
 const sum = list => { const h = crypto.createHash('sha256'); for (const f of list) h.update(path.basename(f) + '\0').update(fs.readFileSync(f)); return h.digest('hex').slice(0, 16); };
 const read = f => fs.readFileSync(path.join(ARCADE, f), 'utf8'), packs = (0, eval)(`(()=>{const window={};${read('rental/packs.js')};return window.RENTAL_PACKS})()`), onShelf = new Set(packs.map(p => p.id));
+const updates = (0, eval)(`(()=>{const window={};${read('rental/updates.js')};return window.RENTAL_UPDATES})()`), late = (...l) => l.filter(Boolean).sort().pop() || '', noted = id => ((updates[id] || [])[0] || [])[0], when = Object.fromEntries(packs.map(p => [p.id, late(p.at, noted(p.id))]));
+// 게임이 정말 바뀌었는지는 저장소에 든 것으로 본다. 소개 글과 그림, 나라를 가리는 코드만 바뀐 것은 빼고
+const plain = html => { let out = '', i = 0; for (;;) { const a = html.indexOf('<script', i), z = a < 0 ? -1 : html.indexOf('</script>', a); if (z < 0) return (out + html.slice(i)).replace(/<meta[^>]*(?:og|twitter):[^>]*>\s*/g, ''); const block = html.slice(a, z + 9), drop = block.length < 4000 && /region\.js|hg-gate/.test(block); out += html.slice(i, a) + (drop ? '' : block); i = z + 9; if (drop) while (/\s/.test(html[i])) i++; } };
+const content = async src => { const h = crypto.createHash('sha256'); for (const f of (await run('git', ['-C', src, 'ls-files', '-z'])).split('\0').filter(Boolean).sort()) if (!/(^|\/)\.|\.(md|py|sh|map)$|(^|\/)(LICENSE|CLAUDE)|(^|\/)(tests?|tools|docs)\/|(^|\/)(og|preview|main-preview)[-.\w]*\.(png|jpe?g|webp)$/i.test(f)) { const b = fs.readFileSync(path.join(src, f)); h.update(f + '\0').update(/\.html$/i.test(f) ? plain(b.toString()) : b); } return h.digest('hex').slice(0, 16); };
 let games = [...read('index.html').matchAll(/\{\s*id:\s*'([\w-]+)',\s*url:\s*'https:\/\/([\w-]+)\.github\.io\/([\w.-]+)\/',\s*chip:\s*'(#[0-9a-fA-F]{6})'/g)].filter(m => m[2] === OWNER).map(m => ({ id: m[1], repo: m[3], chip: m[4] }));
 if (games.length < packs.length / 2) { console.log(`오락실 목록을 못 읽었습니다(${games.length}개). 지금 진열장에 있는 게임만 봅니다.`); games = packs.map(({ id }) => ({ id, repo: id, chip: '#8892A0' })); }
 
@@ -32,8 +37,8 @@ if (process.env.GITHUB_EVENT_NAME === 'schedule' && !await there()) { console.lo
 
 // 전에 올린 것이 어느 커밋으로 묶은 것인지
 let had = {}; try { await run('gh', ['release', 'download', TAG, '-R', REPO, '-p', 'packs.json', '-O', path.join(OUT, 'packs.json')]); had = JSON.parse(fs.readFileSync(path.join(OUT, 'packs.json'), 'utf8')); } catch { console.log('올린 적 없음'); }
-const tool = sum(['pack.mjs', 'fonts.mjs', 'inner.js', 'shell.js', 'shell.css', 'shell.html', 'words.json', 'face.svg', 'package-lock.json'].map(f => path.join(HERE, f))), toolBlock = sum(['block-puzzle.py', 'lower.cjs', 'package-lock.json'].map(f => path.join(HERE, f)));
-const conf = JSON.parse(fs.readFileSync(path.join(HERE, 'games.json'), 'utf8')), now = { ...had }, up = [], failed = [];
+const tool = sum(['pack.mjs', 'fonts.mjs', 'inner.js', 'shell.js', 'shell.css', 'shell.html', 'words.json', 'face.svg', '../../rental/report.js', 'package-lock.json'].map(f => path.join(HERE, f))), toolBlock = sum(['block-puzzle.py', 'lower.cjs', 'words.json', '../../rental/report.js', 'package-lock.json'].map(f => path.join(HERE, f)));
+const conf = JSON.parse(fs.readFileSync(path.join(HERE, 'games.json'), 'utf8')), now = { ...had }, up = [], same = [], failed = [];
 // 릴리스 화면에 보이는 글. 파일의 「다른 게임 받기」가 이 화면을 연다
 const names = (0, eval)(`(()=>{${read('messages.js')};return arcadeMessages})()`), name = (l, id) => (names[l] || {})['game.' + id] || names.ko['game.' + id] || id, link = f => `https://github.com/${REPO}/releases/download/${TAG}/${f}.html`, notes = path.join(OUT, 'release.md');
 const write = ids => fs.writeFileSync(notes, `### [租碟店文件 · 대여점 파일 · Shop file](${link('rental-shop')})
@@ -44,39 +49,43 @@ const write = ids => fs.writeFileSync(notes, `### [租碟店文件 · 대여점 
 - iPhone · iPad：先装免费的 [Documents](https://apps.apple.com/app/id364901807)，再用它打开下载好的文件。
 - 电脑：双击下载好的文件。
 
-| 游戏 | 게임 | Game |
-|---|---|---|
-${ids.map(id => `| [${name('zh-Hans', id)}](${link(id)}) | [${name('ko', id)}](${link(id)}) | [${name('en', id)}](${link(id)}) |`).join('\n')}
+遇到问题 · 오류 신고 · Report a problem: aaffffffffff123@gmail.com
+
+| 游戏 | 게임 | Game | 更新 |
+|---|---|---|---|
+${ids.map(id => `| [${name('zh-Hans', id)}](${link(id)}) | [${name('ko', id)}](${link(id)}) | [${name('en', id)}](${link(id)}) | ${(when[id] || '').slice(0, 10).replace(/-/g, '.')} |`).join('\n')}
 `); write(packs.map(p => p.id));
 let made; const ensure = () => made ||= there().then(ok => ok || run('gh', ['release', 'create', TAG, '-R', REPO, '--title', '혐규대여점 / Hyeomgyu 租碟店', '--notes-file', notes, '--latest=false']));
 const send = async file => { if (dry) return; await ensure(); await run('gh', ['release', 'upload', TAG, '-R', REPO, '--clobber', file]); };
 
 async function one({ id, repo, chip }) {
-  const block = id === 'block-puzzle'; let commit = '';
+  const block = id === 'block-puzzle', before = when[id]; let commit = '';
   try {
-    commit = (await run('git', ['ls-remote', `https://github.com/${OWNER}/${repo}.git`, 'HEAD'])).slice(0, 12); const key = block ? toolBlock : tool + crypto.createHash('sha256').update(JSON.stringify(conf[id] || {})).digest('hex').slice(0, 6);
-    if (!all && !only.length && onShelf.has(id) && had[id] && had[id].commit === commit && had[id].tool === key) return;
+    commit = (await run('git', ['ls-remote', `https://github.com/${OWNER}/${repo}.git`, 'HEAD'])).slice(0, 12); const old = had[id] || {}, key = block ? toolBlock : tool + crypto.createHash('sha256').update(JSON.stringify(conf[id] || {})).digest('hex').slice(0, 6);
+    if (!all && !only.length && onShelf.has(id) && old.commit === commit && old.tool === key && old.at === when[id]) return;
     const src = path.join(SRC, id), out = path.join(OUT, `${id}.html`); await run('git', ['clone', '-q', '--depth', '1', `https://github.com/${OWNER}/${repo}.git`, src]);
-    const said = await run(block ? 'python3' : 'node', block ? [path.join(HERE, 'block-puzzle.py'), src, out] : [path.join(HERE, 'pack.mjs'), id, src, out], { cwd: HERE });
+    const inside = await content(src); if (!when[id] || (old.content ? old.content !== inside : old.commit && old.commit !== commit)) when[id] = late(when[id], (await run('git', ['-C', src, 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M'], { env: { ...process.env, TZ: 'Asia/Seoul' } })).trim());
+    if (!all && !only.length && onShelf.has(id) && old.content === inside && old.tool === key && old.at === when[id]) { now[id] = { ...old, commit }; same.push(id); return; } // 나라 가리는 코드나 소개 그림만 바뀌었다
+    const said = await run(block ? 'python3' : 'node', block ? [path.join(HERE, 'block-puzzle.py'), src, out, when[id]] : [path.join(HERE, 'pack.mjs'), id, src, out, when[id]], { cwd: HERE });
     let bad = await check(out, { block }); if (bad.length) bad = await check(out, { block }); // 느린 컴퓨터에서 덜 떴을 수도 있으니 한 번 더 본다
     if (bad.length) throw new Error(bad.join('\n     '));
     if (!onShelf.has(id)) { const n = games.findIndex(g => g.id === id); fs.writeFileSync(path.join(ARCADE, 'rental/packs', `${id}.webp`), await art({ src, file: out, color: chip, yaw: [-12, 9, -7, 12, -10, 7, -13, 8][n % 8] })); }
-    await send(out); onShelf.add(id); now[id] = { commit, tool: key, bytes: fs.statSync(out).size, at: new Date().toISOString() }; up.push(id); fs.rmSync(src, { recursive: true, force: true }); console.log(`${said.trim()}\n  ✓ ${id} ${dry ? '묶음' : '올림'}`);
-  } catch (e) { failed.push(id); const why = String(e.stderr || e.message); console.log(`✗ ${id} ${commit} — 전에 올린 파일을 그대로 둡니다\n     ${why.slice(0, 1500)}`); now[id] = { ...(had[id] || {}), failed: { commit, why: why.slice(0, 300) } }; }
+    await send(out); onShelf.add(id); now[id] = { commit, tool: key, content: inside, at: when[id], bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push(id); fs.rmSync(src, { recursive: true, force: true }); console.log(`${said.trim()}\n  ✓ ${id} ${dry ? '묶음' : '올림'}`);
+  } catch (e) { failed.push(id); when[id] = before; const why = String(e.stderr || e.message); console.log(`✗ ${id} ${commit} — 전에 올린 파일을 그대로 둡니다\n     ${why.slice(0, 1500)}`); now[id] = { ...(had[id] || {}), failed: { commit, why: why.slice(0, 300) } }; }
 }
 const line = games.filter(g => !only.length || only.includes(g.id)); await Promise.all([0, 1].map(async () => { while (line.length) await one(line.shift()); }));
 
 // 진열장: 오락실 목록 차례대로, 파일이 올라간 게임만. 크기도 새로 묶은 것에 맞춘다
-const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.find(p => p.id === id) || {}).mb * 1048576) / 104857.6) / 10).toFixed(1), shelf = games.filter(g => onShelf.has(g.id)).map(g => g.id), text = read('rental/packs.js'), fresh = text.replace(/\[[\s\S]*\]/, () => `[\n${shelf.map(id => `  { id: '${id}', mb: ${mb(id)} }`).join(',\n')}\n]`), came = shelf.filter(id => !packs.some(p => p.id === id)), gone = packs.map(p => p.id).filter(id => !shelf.includes(id));
+const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.find(p => p.id === id) || {}).mb * 1048576) / 104857.6) / 10).toFixed(1), shelf = games.filter(g => onShelf.has(g.id)).map(g => g.id), text = read('rental/packs.js'), fresh = text.replace(/\[[\s\S]*\]/, () => `[\n${shelf.map(id => `  { id: '${id}', mb: ${mb(id)}, at: '${when[id]}' }`).join(',\n')}\n]`), came = shelf.filter(id => !packs.some(p => p.id === id)), gone = packs.map(p => p.id).filter(id => !shelf.includes(id));
 if (fresh !== text) { fs.writeFileSync(path.join(ARCADE, 'rental/packs.js'), fresh); write(shelf); }
 
 // 대여점 파일
-const shop = sum(['shop.mjs', 'fonts.mjs'].map(f => path.join(HERE, f)).concat(['rental/index.html', 'rental/packs.js', 'messages.js', 'game-i18n.js', 'assets/face.webp', 'assets/face-christmas.webp'].map(f => path.join(ARCADE, f)), fs.readdirSync(path.join(ARCADE, 'rental/packs')).sort().map(f => path.join(ARCADE, 'rental/packs', f))));
-if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== shop) { const out = path.join(OUT, 'rental-shop.html'); console.log((await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, out], { cwd: HERE })).trim()); await send(out); now['rental-shop'] = { tool: shop, bytes: fs.statSync(out).size, at: new Date().toISOString() }; up.push('rental-shop'); }
+const shop = sum(['shop.mjs', 'fonts.mjs'].map(f => path.join(HERE, f)).concat(['rental/index.html', 'rental/packs.js', 'rental/updates.js', 'rental/report.js', 'messages.js', 'game-i18n.js', 'assets/face.webp', 'assets/face-christmas.webp'].map(f => path.join(ARCADE, f)), fs.readdirSync(path.join(ARCADE, 'rental/packs')).sort().map(f => path.join(ARCADE, 'rental/packs', f))));
+if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== shop) { const out = path.join(OUT, 'rental-shop.html'); console.log((await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, out], { cwd: HERE })).trim()); await send(out); now['rental-shop'] = { tool: shop, bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push('rental-shop'); }
 
-if (up.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
+if (up.length || same.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
 if (fresh !== text && !dry) try {
-  const git = (...a) => run('git', ['-C', ARCADE, '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', ...a]), say = [came.length && `${came.map(id => name('ko', id)).join(', ')} 놓음`, gone.length && `${gone.map(id => name('ko', id)).join(', ')} 뺌`].filter(Boolean).join(', ') || '파일 크기 고침';
+  const git = (...a) => run('git', ['-C', ARCADE, '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', ...a]), say = [came.length && `${came.map(id => name('ko', id)).join(', ')} 놓음`, gone.length && `${gone.map(id => name('ko', id)).join(', ')} 뺌`].filter(Boolean).join(', ') || '업데이트 날짜와 파일 크기 고침';
   await git('add', 'rental/packs.js', 'rental/packs'); await git('commit', '-m', `대여점 진열장: ${say}`);
   for (let i = 0; ; i++) { try { await git('pull', '-q', '--rebase', 'origin', 'main'); await git('push', '-q', 'origin', 'HEAD:main'); break; } catch (e) { if (i > 3) throw e; } }
   await run('gh', ['api', '--method', 'POST', `repos/${REPO}/pages/builds`]); console.log(`진열장 고침: ${say}`); // 액션이 올린 커밋은 사이트를 저절로 다시 만들지 않아서 직접 시킨다

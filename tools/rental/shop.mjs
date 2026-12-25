@@ -26,7 +26,8 @@ swap("'../assets/face-christmas.webp'", `'${uri('../assets/face-christmas.webp')
 swap('url(packs/shelf.webp)', `url(${uri('packs/shelf.webp')})`);
 h = h.replace(/<script src="\.\.\/game-i18n\.js[^"]*"><\/script>/, () => `<script>${read('../game-i18n.js')}</script>`)
   .replace(/<script src="\.\.\/messages\.js[^"]*"><\/script>/, () => `<script>const arcadeMessages = ${JSON.stringify(need)};</script>`)
-  .replace(/<script src="packs\.js[^"]*"><\/script>/, () => `<script>${read('packs.js')}</script>\n<script>window.RENTAL_ART = {${packs.map(p => `'${p.id}':'${uri(`packs/${p.id}.webp`)}'`).join(',\n')}};</script>`);
+  .replace(/<script src="packs\.js[^"]*"><\/script>/, () => `<script>${read('packs.js')}</script>\n<script>window.RENTAL_ART = {${packs.map(p => `'${p.id}':'${uri(`packs/${p.id}.webp`)}'`).join(',\n')}};</script>`)
+  .replace(/<script src="updates\.js[^"]*"><\/script>/, () => `<script>${read('updates.js')}</script>`).replace(/<script src="report\.js[^"]*"><\/script>/, () => `<script>${read('report.js')}</script>`);
 
 const words = h.replace(/data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+/g, ''), put = new Map(), fonts = await embed(['pretendard'], words, '', (k, b) => put.set(k, b), { pretendard: [600, 700, 800, 900] });
 h = h.replace('@@FONTS@@', () => fonts.css.replace(/@@F:([^@]+)@@/g, (m, k) => 'data:font/woff2;base64,' + put.get(k).toString('base64')));

@@ -1,5 +1,5 @@
 r"""블록 퍼즐(본편·쓰레기통·유토피아·음악)을 파일 하나로 묶는다. 다른 게임은 pack.mjs 가 묶는데, 블록 퍼즐만 따로 하는 것이 있어서 나눠 두었다.
-   python3 block-puzzle.py <block-puzzle 폴더> <만들 파일>
+   python3 block-puzzle.py <block-puzzle 폴더> <만들 파일> ['2026-12-25 13:59']   마지막은 게임이 마지막으로 바뀐 한국 시각
 
    - 사이트에서 하던 기록은 파일로 넘어오지 않으므로 1~100판을 골라서 시작할 수 있다
    - 주소를 전혀 바꾸지 않고 방문 기록도 쌓지 않는다. 받은 파일을 연 창은 주소가 조금만 달라져도 다시 열지 못하는 브라우저가 있다
@@ -94,7 +94,7 @@ WORDS = {
 }
 # 안 해 본 판도 고를 수 있으니 '지난 판 다시 하기' 가 맞지 않아 이름을 바꾼다
 ADD_WORDS = 'for(const [l,w] of Object.entries(' + json.dumps(
-    {k: {'replay': a, 'saveCopy': b, 'savedCopy': c, 'moreGames': d, 'farAway': e} for k, (a, b, c, d, e) in WORDS.items()}, ensure_ascii=False) + '))Object.assign(blockPuzzleMessages[l],w);\n'
+    {k: {'replay': a, 'saveCopy': b, 'savedCopy': c, 'moreGames': d, 'farAway': e, 'reportBug': json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'words.json'), encoding='utf-8'))[k]['report']} for k, (a, b, c, d, e) in WORDS.items()}, ensure_ascii=False) + '))Object.assign(blockPuzzleMessages[l],w);\n'
 
 # ── 구석 얼굴: 게임을 떠나지 않고 메일과 사이트 주소를 보여 준다 ─────────
 CSS = '''
@@ -111,6 +111,16 @@ CSS = '''
 #contactDlg a:active{transform:translateY(2px);box-shadow:0 1px 0 #ead2b0}
 #contactDlg button{margin-top:16px}
 #contactDlg .card{max-height:94vh;overflow:auto;overscroll-behavior:contain}
+#contactDlg .card[hidden]{display:none}
+#contactDlg .bug{margin-top:16px}#contactDlg .bug+button{margin-top:10px}
+#contactDlg .bpAt{margin:12px 0 0;font-size:12px;font-weight:700;color:#a98d72}
+#contactDlg .rp-title{margin-bottom:12px}
+#contactDlg textarea{display:block;box-sizing:border-box;width:100%;min-height:96px;margin:0;padding:11px 13px;border:1.5px solid #ead2b0;border-radius:14px;background:#fff;color:#4a3326;font:inherit;font-size:16px;font-weight:600;line-height:1.45;resize:vertical;-webkit-user-select:text;user-select:text;touch-action:auto}
+#contactDlg textarea::placeholder{color:#b9a48e}
+#contactDlg .rp-with{margin:12px 0 5px;font-size:12.5px;font-weight:800;text-align:left;color:#d9562f}
+#contactDlg .rp-info{margin:0;max-height:84px;overflow:auto;padding:8px 11px;border-radius:12px;background:#f7ead6;font:inherit;font-size:11.5px;font-weight:600;line-height:1.45;text-align:left;color:#7a5a40;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y}
+#contactDlg .rp-send{margin-top:14px}#contactDlg .rp-copy,#contactDlg .rp-back{margin-top:10px}
+#contactDlg .rp-to{margin:12px 0 0;font-size:13.5px;font-weight:700;color:#8a4a2a;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 @media(max-height:520px){#contactDlg svg{display:none}#contactDlg .card{padding-block:16px}#contactDlg h2{margin-bottom:8px}#contactDlg button{margin-top:12px}}
 .bpSaved{margin:9px 2px 0;font-size:13px;font-weight:700;line-height:1.45;color:#7a5a40;overflow-wrap:anywhere}
 .bpSaved[hidden]{display:none}
@@ -122,13 +132,20 @@ JS = '''
   var dlg=document.getElementById('contactDlg'), face=document.getElementById('arcadeFace');
   dlg.querySelector('svg').innerHTML=face.querySelector('svg').innerHTML;
   try{ dlg.querySelector('.far').hidden=!/^Asia[/](Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); }catch(e){}
-  function shut(){ if(!dlg.classList.contains('open'))return false; dlg.classList.remove('open'); return true; }
+  var main=dlg.querySelector('.card'), form=dlg.querySelector('.bpForm'), RW=REPORTWORDS, AT='WHEN';
+  function word(){ var l=document.documentElement.lang; return RW[l]||RW[String(l).slice(0,2)]||RW.ko; }
+  function view(on){ main.hidden=!!on; form.hidden=!on; if(!on){ form.textContent=''; return; }
+    hgReport(form,{words:word(),to:dlg.querySelector('[data-go=mail]').textContent,name:document.title,id:'block-puzzle',at:AT,more:(window.BP_NOSAVE?['storage blocked']:[]).concat((window.bpErr||[]).slice(-3)),back:function(){view(false)}});
+    form.querySelector('.rp-send').classList.add('primary'); form.querySelector('.rp-copy').classList.add('secondary'); form.querySelector('.rp-back').classList.add('secondary'); }
+  function shut(){ if(!dlg.classList.contains('open'))return false; dlg.classList.remove('open'); view(false); return true; }
   window.shutContact=shut;
-  face.addEventListener('click',function(e){ e.preventDefault(); e.stopImmediatePropagation(); dlg.classList.add('open'); },true);
+  face.addEventListener('click',function(e){ e.preventDefault(); e.stopImmediatePropagation(); dlg.querySelector('.bpAt').textContent=AT?document.title+' \u00b7 '+word().at.replace('{at}',hgReportDate(AT,'day')):''; dlg.classList.add('open'); },true);
   dlg.addEventListener('click',function(e){
     var go=e.target.closest('[data-go]');
     if(go){ var l=document.createElement('a'); var k=go.getAttribute('data-go'); l.href=k==='shop'?'SHOP':(k==='mail'?'mailto:':'https://')+go.textContent; l.target='_blank'; l.rel='noopener'; document.body.appendChild(l); l.click(); l.remove(); return; }
-    if(e.target===dlg||e.target.closest('button'))shut();
+    if(!e.target.isConnected)return;
+    if(e.target.closest('.bug'))return view(true);
+    if(e.target===dlg||(e.target.closest('button')&&!form.contains(e.target)))shut();
   });
   document.addEventListener('keydown',function(e){ var t=e.target; if(e.key==='Enter'&&t&&t.closest&&t.closest('#arcadeFace,[data-go]')){ e.preventDefault(); t.closest('#arcadeFace,[data-go]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); } });
   window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&shut())e.stopImmediatePropagation(); },true);
@@ -233,6 +250,12 @@ def off(logo):
             + ''.join(say[1:]) + '</div></noscript>\n')
 
 
+# 오류 신고 창(arcade/rental/report.js)과 거기에 쓰는 말. 말은 words.json 것을 다른 게임과 같이 쓴다
+HERE = os.path.dirname(os.path.abspath(__file__))
+SAID = json.load(open(os.path.join(HERE, 'words.json'), encoding='utf-8'))
+REPORT = open(os.path.join(HERE, '../../rental/report.js'), encoding='utf-8').read().strip()
+AT = sys.argv[3] if len(sys.argv) > 3 else subprocess.run(['git', '-C', sys.argv[1], 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M'], capture_output=True, text=True, env={**os.environ, 'TZ': 'Asia/Seoul'}).stdout.strip()
+JS = JS.replace('REPORTWORDS', json.dumps({l: dict(report=w['report'], ask=w['ask'], info=w['info'], send=w['mail'], copy=w['copy'], copied=w['copied'], back=w['back'], at=w['at']) for l, w in SAID.items()}, ensure_ascii=False)).replace('WHEN', AT)
 JS = JS.replace('SHOP', 'https://github.com/aaffffffffff123-lang/arcade/releases/tag/rental')
 
 
@@ -244,7 +267,8 @@ def card():
             f'<a role="link" tabindex="0" data-go="mail">{MAIL}</a>'
             f'<a role="link" tabindex="0" data-go="site">{SITE.split("//")[1].rstrip("/")}</a>'
             '<small class="far" data-i18n="farAway" hidden>중국 본토에서는 안 열립니다</small>'
-            '<button class="secondary" type="button" data-i18n="back">돌아가기</button></div></div>\n')
+            '<button class="secondary bug" type="button" data-i18n="reportBug">오류 신고</button>'
+            '<button class="secondary" type="button" data-i18n="back">돌아가기</button><p class="bpAt"></p></div><div class="card bpForm" hidden></div></div>\n')
 
 
 def common(p, key):
@@ -252,7 +276,7 @@ def common(p, key):
     a = t.index('<script>/* 한국에는 게임을 제공하지 않습니다.')           # 나라를 가려 한국판을 켜던 코드. 파일에는 넣지 않는다
     z = t.index("})();</script>", a) + len("})();</script>")
     assert z - a < 700, z - a
-    t = t[:a] + ('<script type="application/json" id="bp-record"></script>\n' if key == 'bp' else '') + '<script>' + OLD_JS + KEEP + '</script>' + t[z:]
+    t = t[:a] + ('<script type="application/json" id="bp-record"></script>\n' if key == 'bp' else '') + '<script>window.bpErr=[];addEventListener("error",function(e){if(e.message&&bpErr.length<6)bpErr.push(e.message+" @"+e.lineno)});\n' + OLD_JS + KEEP + '</script>' + t[z:]
     a = t.find('<script>/* 시작에 필요한 파일을 하나라도 못 받으면')       # 따로 받는 파일이 없어 필요 없다
     if a >= 0:
         z = t.index("})();</script>", a) + len("})();</script>")
@@ -269,7 +293,7 @@ def common(p, key):
     a = p.t.index('<a id="arcadeFace"'); z = p.t.index('</a>', a) + 4
     face = re.sub(r' (?:href|target)="[^"]*"', '', p.t[a:z]).replace('<a id="arcadeFace"', '<a id="arcadeFace" role="button" tabindex="0"')
     assert 'http' not in re.sub(r'xmlns="[^"]*"', '', face), face[:200]
-    p.t = p.t[:a] + face + '\n' + card() + '<script>' + JS + BACK_JS + '</script>' + p.t[z:]
+    p.t = p.t[:a] + face + '\n' + card() + '<script>' + REPORT + '\n' + JS + BACK_JS + '</script>' + p.t[z:]
 
     t, k = re.subn(r"(clearDb = await new Promise\(\(resolve, reject\) => \{\n)(\s*)(const req = indexedDB\.open\()", r"\1\2if (window.BP_NOSAVE) return reject(); setTimeout(reject, 1500);\n\2\3", p.t); assert k == 1, k
     t, k = re.subn(r"(const record = await new Promise\(\(resolve, reject\) => \{\n)(\s*)", r"\1\2setTimeout(reject, 1500);\n\2", t); assert k == 1, k

@@ -1,8 +1,9 @@
 // 게임 저장소 하나를 받아서 인터넷 없이 도는 HTML 파일 하나로 묶는다.
-//   node pack.mjs <게임 id> <저장소 폴더> <만들 파일>
+//   node pack.mjs <게임 id> <저장소 폴더> <만들 파일> ['2026-12-25 13:59']   마지막은 게임이 마지막으로 바뀐 한국 시각. 안 적으면 마지막 커밋 시각
 // 게임 코드는 고치지 않는다. 주소·이동·파일 읽기를 inner.js 가 파일 안에서 처리하도록 부르는 이름만 바꿔 끼운다.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import * as acorn from 'acorn';
@@ -10,7 +11,8 @@ import * as walk from 'acorn-walk';
 import MagicString from 'magic-string';
 import { embed, wanted } from './fonts.mjs';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), [id, root, outFile] = process.argv.slice(2);
+const HERE = path.dirname(fileURLToPath(import.meta.url)), [id, root, outFile, when] = process.argv.slice(2);
+const at = when || (() => { try { return execFileSync('git', ['-C', root, 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M'], { encoding: 'utf8', env: { ...process.env, TZ: 'Asia/Seoul' } }).trim(); } catch { return ''; } })();
 const SITE = 'https://aaffffffffff123-lang.github.io', BASE = `${SITE}/${id}/`;
 const conf = (JSON.parse(fs.readFileSync(`${HERE}/games.json`, 'utf8'))[id]) || {};
 const TARGET = ['chrome74', 'safari14.1', 'firefox90'];
@@ -199,13 +201,13 @@ setsLang = /documentElement\.lang\s*=|documentElement\.setAttribute\(\s*["']lang
 for (const [f, c] of files) if (typeof c === 'string') for (const u of new Set((c.replace(DATA, '').match(/https?:\/\/[^\s"'`)<>\\]+/g) || []).filter(u => !/w3\.org|github\.io|threejs\.org|github\.com|mozilla\.org|opensource\.org|creativecommons|wikipedia|jcgt\.org|khronos|blog\.|doi\.org|\.pdf|arxiv|shadertoy|stackoverflow|goo\.gl|mrdoob|clicktorelease|learnopengl|casual-effects|iquilezles|unrealengine|seblagarde|graphics|adobe|google\.com\/patents|codepen|jsfiddle|discourse|en\./i.test(u)))) log('바깥 주소', f, u.slice(0, 110));
 
 const W = JSON.parse(fs.readFileSync(`${HERE}/words.json`, 'utf8')), ART = { face: fs.readFileSync(`${HERE}/face.svg`, 'utf8').trim() };
-const set = { id, title, base: BASE, start: conf.start || '', sheets, langs: setsLang, gl, words: W, links: { site: `${SITE}/arcade/`, mail: 'mailto:aaffffffffff123@gmail.com', shop: 'https://github.com/aaffffffffff123-lang/arcade/releases/tag/rental' } };
+const set = { id, title, at, base: BASE, start: conf.start || '', sheets, langs: setsLang, gl, words: W, links: { site: `${SITE}/arcade/`, mail: 'mailto:aaffffffffff123@gmail.com', shop: 'https://github.com/aaffffffffff123-lang/arcade/releases/tag/rental' } };
 const hasFace = /github\.io\/arcade\//.test(files.get('index.html')) && !conf.face;
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c'), tame = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 let iconUri = icon.startsWith('data:') ? icon : icon ? `data:${/svg$/.test(icon) ? 'image/svg+xml' : /ico$/.test(icon) ? 'image/x-icon' : /webp$/.test(icon) ? 'image/webp' : 'image/png'};base64,${fs.readFileSync(src.get(icon)).toString('base64')}` : 'data:image/svg+xml;base64,' + Buffer.from(ART.face).toString('base64');
 let shell = fs.readFileSync(`${HERE}/shell.html`, 'utf8');
 const fill = { TITLE: title.replace(/&(?!\w+;)/g, '&amp;'), VIEWPORT: viewport || 'width=device-width,initial-scale=1', THEME: theme ? `<meta name="theme-color" content="${theme}">` : '', ICON: iconUri, FACE: ART.face, CORNER: hasFace ? '' : `<button id="pk-face" type="button" aria-label="혐규오락실"${conf.face ? ` class="${conf.face}"` : ''}>${ART.face}</button>`, SET: json(set),
-  CSS: fs.readFileSync(`${HERE}/shell.css`, 'utf8').trim(), INNER: tame(fs.readFileSync(`${HERE}/inner.js`, 'utf8').trim()), SHELL: tame(fs.readFileSync(`${HERE}/shell.js`, 'utf8').trim()), WORDS: json(Object.fromEntries(Object.entries(W).map(([k, v]) => [k, { wait: v.wait, cut: v.cut }]))),
+  CSS: fs.readFileSync(`${HERE}/shell.css`, 'utf8').trim(), INNER: tame(fs.readFileSync(`${HERE}/inner.js`, 'utf8').trim()), SHELL: tame(fs.readFileSync(`${HERE}/shell.js`, 'utf8').trim()), REPORT: tame(fs.readFileSync(path.join(HERE, '../../rental/report.js'), 'utf8').trim()), WORDS: json(Object.fromEntries(Object.entries(W).map(([k, v]) => [k, { wait: v.wait, cut: v.cut }]))),
   FILES: [...files].map(([k, v]) => typeof v === 'string' ? `<script type="application/json" data-f="${k}">${json(v)}</script>` : `<script type="text/plain" data-f="${k}">${v.toString('base64')}</script>`).join('\n') };
 shell = shell.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw new Error(k); return fill[k]; });
 fs.writeFileSync(outFile, shell);

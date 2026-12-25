@@ -31,12 +31,13 @@ html,body{height:auto!important;min-height:100%;overflow:auto!important;backgrou
 <div id="pk-stage"></div>
 <div id="pk-say" role="status"></div>
 {{CORNER}}
-<div id="pk-card" role="dialog" aria-modal="true" hidden><div>{{FACE}}<h2 data-w="title"></h2>
+<div id="pk-card" role="dialog" aria-modal="true" hidden><div class="pk-main">{{FACE}}<h2 data-w="title"></h2>
 <button type="button" class="pk-more" data-go="shop" data-w="more"></button>
 <button type="button" class="pk-save" data-w="save" hidden></button><p class="pk-saved" role="status" hidden></p>
+<button type="button" class="pk-bug" data-w="report"></button>
 <button type="button" class="pk-shut" data-w="back"></button>
 <button type="button" class="pk-line" data-go="mail">aaffffffffff123@gmail.com</button>
-<button type="button" class="pk-line" data-go="site">aaffffffffff123-lang.github.io/arcade</button><small class="pk-shut-off" data-w="far" hidden></small></div></div>
+<button type="button" class="pk-line" data-go="site">aaffffffffff123-lang.github.io/arcade</button><small class="pk-shut-off" data-w="far" hidden></small><p class="pk-at"></p></div><div class="pk-form" hidden></div></div>
 <script>/* 불러오는 중이라는 말과, 파일이 끝까지 안 왔을 때의 말 */
 (function(){var W={{WORDS}},l='',n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language],i,x,s=document.getElementById('pk-say');
 for(i=0;i<n.length&&!l;i++){x=String(n[i]||'').toLowerCase();l=/^zh/.test(x)?(/hant|tw|hk|mo/.test(x)?'zh-Hant':'zh-Hans'):W[x.slice(0,2)]?x.slice(0,2):''}
@@ -45,6 +46,7 @@ l=l||'ko';s.textContent=W[l].wait;document.addEventListener('DOMContentLoaded',f
 {{FILES}}
 <script type="application/json" id="pk-set">{{SET}}</script>
 <script type="text/plain" id="pk-inner">{{INNER}}</script>
+<script>{{REPORT}}</script>
 <script>{{SHELL}}</script>
 </body>
 </html>

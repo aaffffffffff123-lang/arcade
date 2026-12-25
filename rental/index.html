@@ -74,7 +74,8 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .niche img{position:absolute;left:0;top:0;width:100%;height:100%;transition:transform .16s cubic-bezier(.3,1.7,.5,1);}
   button.cell:hover .niche img{transform:translateY(-2%) scale(1.02);} button.cell:active .niche img,.cell.out .niche img{transform:translateY(-5%) scale(1.05);}
   .plate{flex:1;display:flex;align-items:center;padding:7px 9px 8px;border-top:3px solid var(--ink);background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 6px),linear-gradient(0deg,rgba(120,62,8,.26),rgba(120,62,8,0) 8px),var(--wood);}
-  .plate b{flex:1;display:flex;align-items:center;min-height:42px;padding:4px 8px;background:var(--paper);border:2px solid var(--ink);font-size:14.5px;font-weight:800;letter-spacing:-.04em;line-height:1.22;}
+  .plate b{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;min-height:48px;padding:5px 8px 6px;background:var(--paper);border:2px solid var(--ink);font-size:14.5px;font-weight:800;letter-spacing:-.04em;line-height:1.22;}
+  .plate small{font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:#5E6875;}
 
   .btn{display:grid;place-items:center;width:calc(100% - 3px);min-height:46px;margin:0;padding:6px 8px;border:3px solid var(--ink);border-radius:0;background:var(--paper);box-shadow:3px 3px 0 var(--ink);
     font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;transition:transform .06s ease,box-shadow .06s ease;}
@@ -83,16 +84,19 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .copy.done{background:#CDEFD6;}
   .no{display:none;min-height:52px;background:var(--red);color:#fff;font-size:15px;}
   .buttons{display:grid;grid-template-columns:3fr 2fr;gap:12px;} .buttons .no{grid-column:1/-1;}
-  .talk .buttons{gap:9px;} .talk .btn{min-height:40px;font-size:13.5px;} .talk .get{font-size:14px;}
+  .talk .buttons{gap:9px;} .talk .btn{min-height:40px;padding:6px 4px;font-size:13.5px;} .talk .get{font-size:14px;}
   /* 한국 화면: 진열대는 그대로 두고 다운로드만 안 된다. hg-kr 은 region.js 가 붙인다 */
   .hg-kr .get,.hg-kr .copy{display:none;}
   .hg-kr .no{display:grid;}
-  :lang(ja) .talk .buttons{grid-template-columns:1fr 1fr;} :lang(ja) .talk .btn{font-size:12.5px;word-break:keep-all;}
+  :lang(ja) .talk .buttons{grid-template-columns:1fr 1fr;} :lang(ja) .btn{word-break:keep-all;} :lang(ja) .talk .btn{font-size:12.5px;}
 
   /* 파일로 받은 대여점에서만 보이거나 안 보이는 것 */
-  .mine{display:none;margin:22px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.75;overflow-wrap:anywhere;}
+  .filed #whole{display:none;} .filed .talk p{margin-bottom:0;} .mine .site{display:none;} .filed .mine .site{display:inline;}
+
+  /* 맨 아래: 오류 신고와 메일 */
+  .mine{margin:24px 5px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.75;overflow-wrap:anywhere;}
   .mine a{color:inherit;text-underline-offset:3px;}
-  .filed .mine{display:block;} .filed #whole{display:none;} .filed .talk p{margin-bottom:0;}
+  .mine .btn{width:auto;min-width:172px;min-height:44px;margin:0 auto 12px;padding:6px 20px;}
 
   /* 고른 팩 */
   .deal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px 19px 14px 14px;background:rgba(27,36,48,.62);}
@@ -116,16 +120,32 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .how dt{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--blue);}
   .how dd{margin:1px 0 0;font-size:14.5px;font-weight:600;letter-spacing:-.02em;line-height:1.45;}
   .how a{color:var(--blue);font-weight:800;}
+  .how ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;}
+  .how li{display:flex;gap:10px;font-size:14.5px;font-weight:600;letter-spacing:-.02em;line-height:1.42;}
+  .how li time{flex:none;width:39px;font-weight:800;color:var(--blue);}
+  .how[hidden]{display:none;}
+
+  /* 오류 신고 창. 안에 든 것은 report.js 가 만든다 */
+  .report{padding:18px 17px 20px;background:var(--paper);}
+  .rp-title{margin:0 0 12px;font-size:21px;font-weight:800;letter-spacing:-.04em;line-height:1.2;}
+  .rp-text{display:block;width:100%;min-height:104px;padding:10px 12px;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:600;line-height:1.45;resize:vertical;}
+  .rp-text::placeholder{color:#8A93A0;}
+  .rp-with{margin:12px 0 5px;font-size:12.5px;font-weight:800;color:var(--blue);}
+  .rp-info{margin:0 0 14px;max-height:92px;overflow:auto;padding:8px 10px;background:#EEF0F2;font:inherit;font-size:11.5px;font-weight:600;line-height:1.45;color:#5E6875;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .rp-send,.rp-copy,.rp-back{display:block;width:calc(100% - 3px);min-height:48px;margin:0 0 11px;padding:6px 8px;border:3px solid var(--ink);border-radius:0;background:var(--paper);box-shadow:3px 3px 0 var(--ink);font-size:16px;font-weight:800;letter-spacing:-.03em;cursor:pointer;}
+  .rp-send{background:var(--sun);}
+  .rp-send:active,.rp-copy:active,.rp-back:active{transform:translate(3px,3px);box-shadow:none;}
+  .rp-to{margin:2px 0 0;text-align:center;font-size:13.5px;font-weight:700;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;}
   .open{overflow:hidden;}
 
   @media (min-width:640px){
     .shell{max-width:860px;} .shelf{--cols:3;} .sign{min-height:92px;font-size:54px;} .sign .tag{font-size:23px;}
     .front{padding:52px 26px 0 26px;gap:24px;} .front>img{width:168px;height:168px;margin-bottom:-20px;} .talk{max-width:470px;margin-bottom:24px;} .talk p{font-size:17px;padding:14px 17px;} .talk .btn{min-height:48px;font-size:15.5px;} .talk .get{font-size:16.5px;}
-    .plate{padding:9px 11px 11px;} .plate b{font-size:16.5px;min-height:48px;padding:5px 11px;} .panel{max-width:480px;}
+    .plate{padding:9px 11px 11px;} .plate b{font-size:16.5px;min-height:56px;padding:6px 11px 7px;} .plate small{font-size:12.5px;} .panel{max-width:480px;}
   }
   @media (min-width:1000px){.shell{max-width:1120px;} .shelf{--cols:4;}}
-  @media (min-width:760px) and (max-height:800px){.panel{display:grid;grid-template-columns:1fr 1fr;max-width:860px;} .panel .drawer{border-top:0;border-left:3px solid var(--ink);justify-content:center;padding:14px 74px 17px 16px;} .how{grid-column:1/-1;} .how dl{grid-template-columns:repeat(3,1fr);gap:18px;}}
-  @media (max-width:350px){.sign{font-size:36px;}.plate b{font-size:13.5px;}.front>img{width:92px;height:92px;margin-bottom:-11px;}.talk p{font-size:13.5px;padding:9px 11px;}.buttons{gap:9px;}}
+  @media (min-width:760px) and (max-height:800px){.panel{display:grid;grid-template-columns:1fr 1fr;max-width:860px;} .panel .drawer{border-top:0;border-left:3px solid var(--ink);justify-content:center;padding:14px 74px 17px 16px;} .how{grid-column:1/-1;} .how dl{grid-template-columns:repeat(3,1fr);gap:18px;} .panel.report{display:block;max-width:480px;}}
+  @media (max-width:350px){.sign{font-size:36px;}.plate b{font-size:13.5px;}.plate small{font-size:10.5px;}.front>img{width:92px;height:92px;margin-bottom:-11px;}.talk p{font-size:13.5px;padding:9px 11px;}.buttons{gap:9px;}}
   @media (prefers-reduced-motion:reduce){.btn,.brand,.niche img,.shut{transition:none;}.panel .niche img{animation:none;}}
 </style>
 </head>
@@ -156,7 +176,7 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
     <div class="counter" aria-hidden="true"></div>
     <div class="shelf" id="shelf"></div>
   </main>
-  <p class="mine"><a href="mailto:aaffffffffff123@gmail.com">aaffffffffff123@gmail.com</a><br><a href="https://aaffffffffff123-lang.github.io/arcade/" target="_blank" rel="noopener">aaffffffffff123-lang.github.io/arcade</a></p>
+  <p class="mine"><button class="btn" type="button" id="bug" aria-haspopup="dialog" data-i18n="rental.report">오류 신고</button><a id="mail" href="mailto:aaffffffffff123@gmail.com">aaffffffffff123@gmail.com</a><span class="site"><br><a href="https://aaffffffffff123-lang.github.io/arcade/" target="_blank" rel="noopener">aaffffffffff123-lang.github.io/arcade</a></span></p>
 </div>
 
 <div class="deal" id="deal" role="dialog" aria-modal="true" aria-labelledby="dealName" hidden>
@@ -164,8 +184,12 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
     <button class="shut" type="button" data-i18n-aria-label="rental.shut" aria-label="닫기"><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 12l14 14M26 12L12 26"/></svg></button>
     <div class="niche"><img id="dealArt" width="900" height="600" alt=""></div>
     <div class="drawer">
-      <div class="label"><b id="dealName"></b><small id="dealSize"></small></div>
+      <div class="label"><b id="dealName"></b><small><span id="dealAt"></span> · <span id="dealSize"></span></small></div>
       <div class="buttons" id="dealButtons"></div>
+    </div>
+    <div class="how" id="news">
+      <h2 data-i18n="rental.news">업데이트 내용</h2>
+      <ul id="dealNews"></ul>
     </div>
     <div class="how">
       <h2 data-i18n="rental.how">여는 방법</h2>
@@ -179,37 +203,47 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   </div>
 </div>
 
+<div class="deal" id="bugDeal" role="dialog" aria-modal="true" data-i18n-aria-label="rental.report" aria-label="오류 신고" hidden><div class="panel report" id="bugBox"></div></div>
+
 <script src="../game-i18n.js"></script>
 <script src="../messages.js?v=aaa2314bf6"></script>
-<script src="packs.js?v=1"></script>
+<script src="packs.js?v=2"></script>
+<script src="updates.js?v=2"></script>
+<script src="report.js?v=2"></script>
 <script>
 // 대여점에서 쓰는 말. 게임 이름과 '오락실' 은 오락실의 messages.js 것을 같이 씁니다.
 const WORDS = {
   ko: { title: '혐규대여점', name: '대여점', download: '다운로드', copy: '링크 복사', copied: '복사됨', no: '한국 지역에서는 다운로드 불가',
     once: '한 번 받아 두면 인터넷이 없어도 됩니다.', how: '여는 방법', android: '안드로이드', androidHow: '받은 파일을 눌러 브라우저로 엽니다.',
     iphone: '아이폰 · 아이패드', iphoneHow: '무료 앱 Documents를 깔고, 받은 파일을 그 앱으로 엽니다.', pc: '컴퓨터', pcHow: '받은 파일을 두 번 누릅니다.',
-    send: '이 사이트가 안 열리는 사람에게는 대여점 파일을 보내 주세요.', whole: '대여점 파일', shut: '닫기', hub: '게임은 깃허브에서 받아집니다. 안 되면 조금 뒤에 다시 눌러 주세요.' },
+    send: '이 사이트가 안 열리는 사람에게는 대여점 파일을 보내 주세요.', whole: '대여점 파일', shut: '닫기', hub: '게임은 깃허브에서 받아집니다. 안 되면 조금 뒤에 다시 눌러 주세요.',
+    updated: '업데이트 {at}', news: '업데이트 내용', report: '오류 신고', ask: '어디서 어떻게 안 되는지 적어 주세요.', info: '같이 보내는 정보', mail: '메일 보내기', copyAll: '내용 복사', back: '돌아가기' },
   en: { title: 'Hyeomgyu Rental Shop', name: 'Rental Shop', download: 'Download', copy: 'Copy link', copied: 'Copied', no: 'Downloads not available in Korea',
     once: 'Download it once and you can play without the internet.', how: 'How to open', android: 'Android', androidHow: 'Tap the downloaded file and open it in a browser.',
     iphone: 'iPhone · iPad', iphoneHow: 'Get the free app Documents and open the downloaded file in it.', pc: 'Computer', pcHow: 'Double-click the downloaded file.',
-    send: 'If someone cannot open this site, send them the shop file.', whole: 'Shop file', shut: 'Close', hub: 'Games download from GitHub. If one fails, try again a little later.' },
+    send: 'If someone cannot open this site, send them the shop file.', whole: 'Shop file', shut: 'Close', hub: 'Games download from GitHub. If one fails, try again a little later.',
+    updated: 'Updated {at}', news: 'What’s new', report: 'Report a problem', ask: 'What went wrong, and where?', info: 'Sent with your message', mail: 'Send email', copyAll: 'Copy text', back: 'Back' },
   ja: { title: 'ヒョムギュのレンタル店', name: 'レンタル店', download: 'ダウンロード', copy: 'リンクを\u200bコピー', copied: 'コピー\u200bしました', no: '韓国からはダウンロード不可',
     once: '一度ダウンロードすれば、ネットがなくても遊べます。', how: '開き方', android: 'Android', androidHow: 'ダウンロードしたファイルをタップして、ブラウザで開きます。',
     iphone: 'iPhone・iPad', iphoneHow: '無料アプリの Documents を入れて、ダウンロードしたファイルをそのアプリで開きます。', pc: 'パソコン', pcHow: 'ダウンロードしたファイルをダブルクリックします。',
-    send: 'このサイトを開けない人には、レンタル店のファイルを送ってください。', whole: 'レンタル店の\u200bファイル', shut: '閉じる', hub: 'ゲームは GitHub からダウンロードされます。できないときは、少し待ってからもう一度押してください。' },
+    send: 'このサイトを開けない人には、レンタル店のファイルを送ってください。', whole: 'レンタル店の\u200bファイル', shut: '閉じる', hub: 'ゲームは GitHub からダウンロードされます。できないときは、少し待ってからもう一度押してください。',
+    updated: '{at} 更新', news: '更新内容', report: '不具合を報告', ask: 'どこで何がうまくいかないか書いてください。', info: '一緒に送る情報', mail: 'メールを送る', copyAll: '内容をコピー', back: '戻る' },
   'zh-Hans': { title: 'Hyeomgyu 租碟店', name: '租碟店', download: '下载', copy: '复制链接', copied: '已复制', no: '韩国地区不可下载',
     once: '下载一次，以后没有网也能玩。', how: '打开方法', android: '安卓', androidHow: '点下载好的文件，用浏览器打开。',
     iphone: 'iPhone · iPad', iphoneHow: '先装免费的 Documents，再用它打开下载好的文件。', pc: '电脑', pcHow: '双击下载好的文件。',
-    send: '有人打不开这个网站的话，把租碟店文件发给他。', whole: '租碟店文件', shut: '关闭', hub: '游戏从 GitHub 下载。下载不了的话，过一会儿再点一次。' },
+    send: '有人打不开这个网站的话，把租碟店文件发给他。', whole: '租碟店文件', shut: '关闭', hub: '游戏从 GitHub 下载。下载不了的话，过一会儿再点一次。',
+    updated: '{at} 更新', news: '更新内容', report: '反馈问题', ask: '请写下在哪里、出了什么问题。', info: '一起发送的信息', mail: '发送邮件', copyAll: '复制内容', back: '返回' },
   'zh-Hant': { title: 'Hyeomgyu 出租店', name: '出租店', download: '下載', copy: '複製連結', copied: '已複製', no: '韓國地區無法下載',
     once: '下載一次，以後沒有網路也能玩。', how: '開啟方法', android: 'Android', androidHow: '點下載好的檔案，用瀏覽器打開。',
     iphone: 'iPhone · iPad', iphoneHow: '先安裝免費的 Documents，再用它打開下載好的檔案。', pc: '電腦', pcHow: '雙擊下載好的檔案。',
-    send: '有人打不開這個網站的話，把出租店檔案傳給他。', whole: '出租店檔案', shut: '關閉', hub: '遊戲從 GitHub 下載。下載不了的話，過一會兒再點一次。' }
+    send: '有人打不開這個網站的話，把出租店檔案傳給他。', whole: '出租店檔案', shut: '關閉', hub: '遊戲從 GitHub 下載。下載不了的話，過一會兒再點一次。',
+    updated: '{at} 更新', news: '更新內容', report: '回報問題', ask: '請寫下在哪裡、出了什麼問題。', info: '一起傳送的資訊', mail: '寄送郵件', copyAll: '複製內容', back: '返回' }
 };
 
 // 파일은 깃허브 arcade 저장소의 릴리스(rental)에 있습니다. 진열할 팩의 차례와 크기는 packs.js 에 적습니다.
 const FROM = 'https://github.com/aaffffffffff123-lang/arcade/releases/download/rental/';
 
+for (const [id, list] of Object.entries(RENTAL_UPDATES)) list.forEach(([, say], i) => { for (const [tag, t] of Object.entries(say)) arcadeMessages[tag]['news.' + id + '.' + i] = t; }); // 업데이트 내용은 updates.js 에 적습니다
 for (const [tag, words] of Object.entries(WORDS)) for (const [key, text] of Object.entries(words)) arcadeMessages[tag]['rental.' + key] = text;
 const text = createGameI18n({
   messages: arcadeMessages, fallback: 'ko', storageKey: 'arcade.language',
@@ -219,6 +253,7 @@ const text = createGameI18n({
 (function () {
   const $ = id => document.getElementById(id), filed = document.documentElement.classList.contains('filed');
   const make = (tag, name, inside) => { const e = document.createElement(tag); if (name) e.className = name; if (inside) inside.append(e); return e; };
+  const lately = pack => { const n = (RENTAL_UPDATES[pack.id] || [[]])[0][0] || ''; return n > (pack.at || '') ? n : pack.at || ''; }; // 마지막 업데이트. 게임이 바뀐 시각과 updates.js 에 적은 시각 가운데 나중 것
   const picture = (img, id) => { img.src = window.RENTAL_ART ? RENTAL_ART[id] : 'packs/' + id + '.webp'; };
 
   // 다운로드 · 링크 복사 · 한국에서 대신 나오는 빨간 판
@@ -238,28 +273,39 @@ const text = createGameI18n({
   // 진열장
   const shelf = $('shelf');
   RENTAL_PACKS.forEach((pack, i) => {
-    const cell = make('button', 'cell', shelf), niche = make('span', 'niche', cell), art = make('img', '', niche), plate = make('span', 'plate', cell), name = make('b', '', plate);
+    const cell = make('button', 'cell', shelf), niche = make('span', 'niche', cell), art = make('img', '', niche), plate = make('span', 'plate', cell), tag = make('b', '', plate), name = make('span', '', tag), when = make('small', '', tag);
     cell.type = 'button'; cell.setAttribute('aria-haspopup', 'dialog'); art.width = 900; art.height = 600; art.alt = ''; art.draggable = false; if (i > 7) art.loading = 'lazy'; picture(art, pack.id);
-    text.bind(name, 'game.' + pack.id); cell.addEventListener('click', () => open(pack, cell));
+    text.bind(name, 'game.' + pack.id); text.bind(when, 'rental.updated', { at: hgReportDate(lately(pack), 'day') }); cell.addEventListener('click', () => open(pack, cell));
   });
   const spare = [0, 1, 2, 3].map(() => { const cell = make('div', 'cell', shelf); make('div', 'niche', cell); make('div', 'plate', cell); cell.setAttribute('aria-hidden', 'true'); return cell; });
   const fill = () => { const cols = +getComputedStyle(shelf).getPropertyValue('--cols') || 2, n = (cols - RENTAL_PACKS.length % cols) % cols; spare.forEach((cell, i) => { cell.hidden = i >= n; cell.style.display = i < n ? '' : 'none'; }); };
   addEventListener('resize', fill); fill();
 
   // 팩을 고르면 계산대에 올려 놓는다. 폰의 뒤로 가기로도 닫힌다
-  const deal = $('deal'); let from = null, watcher = null;
+  const deal = $('deal'), bug = $('bugDeal'); let from = null, watcher = null;
   function open(pack, cell) {
-    from = cell; cell.classList.add('out'); picture($('dealArt'), pack.id); text.bind($('dealName'), 'game.' + pack.id); $('dealSize').textContent = pack.mb.toFixed(1) + ' MB';
+    from = cell; cell.classList.add('out'); picture($('dealArt'), pack.id); text.bind($('dealName'), 'game.' + pack.id); $('dealSize').textContent = pack.mb.toFixed(1) + ' MB'; text.bind($('dealAt'), 'rental.updated', { at: hgReportDate(lately(pack)) });
+    const news = $('dealNews'); news.textContent = ''; (RENTAL_UPDATES[pack.id] || []).slice(0, 4).forEach(([at], i) => { const li = make('li', '', news); make('time', '', li).textContent = hgReportDate(at, 'md'); text.bind(make('span', '', li), 'news.' + pack.id + '.' + i); }); $('news').hidden = !news.children.length;
     counter($('dealButtons'), pack.id + '.html', pack.id, 'rental.download');
-    deal.hidden = false; document.documentElement.classList.add('open'); deal.querySelector('.panel').scrollTop = 0; deal.querySelector('.shut').focus({ preventScroll: true });
-    if (!filed) history.pushState({ pack: pack.id }, ''); else if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; shut(); }; } catch (e) {}
+    show(deal, pack.id); deal.querySelector('.shut').focus({ preventScroll: true });
   }
-  function shut() { if (deal.hidden) return; deal.hidden = true; document.documentElement.classList.remove('open'); if (from) { from.classList.remove('out'); from.focus({ preventScroll: true }); } if (watcher) { watcher.destroy(); watcher = null; } }
+  function show(box, state) {
+    box.hidden = false; document.documentElement.classList.add('open'); box.querySelector('.panel').scrollTop = 0;
+    if (!filed) history.pushState({ pack: state }, ''); else if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; shut(); }; } catch (e) {}
+  }
+  function shut() { if (deal.hidden && bug.hidden) return; deal.hidden = bug.hidden = true; document.documentElement.classList.remove('open'); if (from) { from.classList.remove('out'); from.focus({ preventScroll: true }); } if (watcher) { watcher.destroy(); watcher = null; } }
   const leave = () => { if (!filed && history.state && history.state.pack) history.back(); else shut(); };
-  deal.addEventListener('click', e => { if (e.target === deal || e.target.closest('.shut')) leave(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !deal.hidden) leave(); });
+  deal.addEventListener('click', e => { if (e.target === deal || e.target.closest('.shut')) leave(); }); bug.addEventListener('click', e => { if (e.target === bug) leave(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !(deal.hidden && bug.hidden)) leave(); });
   addEventListener('popstate', shut);
   if (!filed && history.state && history.state.pack) history.replaceState(null, '');
+
+  // 오류 신고
+  const say = key => { const e = document.createElement('i'); text.bind(e, key); return e.textContent; }, errors = []; addEventListener('error', e => { if (e.message && errors.length < 5) errors.push(e.message + ' @' + e.lineno); });
+  $('bug').addEventListener('click', () => {
+    from = $('bug'); const word = {}; for (const [to, k] of Object.entries({ report: 'report', ask: 'ask', info: 'info', send: 'mail', copy: 'copyAll', copied: 'copied', back: 'back' })) word[to] = say('rental.' + k).replace(/\u200b/g, '');
+    hgReport($('bugBox'), { words: word, to: $('mail').textContent, name: say('rental.title'), id: filed ? 'rental-shop file' : 'rental-shop', more: errors, back: leave }); show(bug, 'bug');
+  });
 
   counter($('whole'), 'rental-shop.html', 'rental-shop', 'rental.whole');
 
