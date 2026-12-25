@@ -14,6 +14,7 @@
 
   window.RENTAL_UPDATES = {
     'belittle': [
+      ['2026-12-26 05:46', w('몸 뒤로 지나가는 공이 몸 앞에 보이던 문제 고침', 'Fixed balls that pass behind the body showing in front of it', '体の後ろを通る球が体の手前に見えていた不具合を修正', '修复从身体后面飞过的球却显示在身体前面的问题', '修正從身體後面飛過的球卻顯示在身體前面的問題')],
       ['2026-12-25 13:59', black],
       ['2026-12-25 13:06', title],
       ['2026-12-23 22:53', w('폰에서 음악과 소리가 잘 안 들리던 문제 고침', 'Fixed music and sounds being silent or too quiet on phones', 'スマホで音楽や効果音が聞こえにくい不具合を修正', '修复手机上音乐和音效听不清的问题', '修正手機上音樂和音效聽不清楚的問題')]
