@@ -318,7 +318,7 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
     position:fixed; inset:0; overflow:hidden; z-index:3; pointer-events:none;
   }
   .winter-sky > div{
-    position:absolute; inset:-320px -80px 0;
+    position:absolute; inset:-320px 0 0 -42px;
     animation:flurries 10s linear infinite;
   }
   .winter-sky > div + div{animation-duration:6.8s;}
@@ -340,7 +340,7 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   body.invoking .winter-sky{opacity:0}
   body.invoking .language-picker,body.invoking .homebtn,body.invoking .coinbtn,body.invoking .games,body.invoking .shopfront{pointer-events:none}
   body.invoking .stage > canvas.portal-film{
-    position:fixed;inset:0;z-index:1002;width:100%;height:100%;border-radius:0;mask:none;-webkit-mask:none;pointer-events:none
+    position:fixed;inset:0;z-index:1002;width:100%;height:100%;border-radius:0;pointer-events:none
   }
   body.invoking .stage{cursor:default}
   body.invoking .soundbtn{position:relative;z-index:1004}
@@ -374,8 +374,9 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
     background:radial-gradient(circle at 50% 38%, #F7F8F5 0%, #E2E6E1 58%, #B3BAB3 100%);
     overflow:hidden;
     box-shadow:inset 0 14px 26px rgba(27,36,48,.34), inset 0 -6px 14px rgba(27,36,48,.12);
-    animation:breathe 5.9s ease-in-out infinite;
   }
+  /* 구멍이 큰 화면에서는 이 그림자가 전부 고리 밑에 가려집니다. 안 보이는데도 매 순간 다시 그리느라 메모리를 쓰므로, 구멍이 작아지는 낮은 화면에서만 움직입니다. */
+  @media (max-height:600px){.hole{animation:breathe 5.9s ease-in-out infinite;}}
   @keyframes breathe{
     0%,100%{box-shadow:inset 0 14px 26px rgba(27,36,48,.34), inset 0 -6px 14px rgba(27,36,48,.12);}
     50%    {box-shadow:inset 0 17px 30px rgba(27,36,48,.40), inset 0 -5px 12px rgba(27,36,48,.10);}
@@ -387,6 +388,10 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .stage > canvas.cheering{
     z-index:1;
     border-radius:0;
+  }
+  /* 3D 얼굴에는 mask 를 걸지 않습니다. 크롬은 mask 를 위아래 조각으로 나눠 들고 있다가 그래픽 메모리가 모자라면 조각을 버리고,
+     그러면 그 조각에 덮인 얼굴이 통째로 사라집니다. 3D 는 장면 안에서 직접 자릅니다 (faceScene 의 lip). 모양을 바꾸면 둘 다 바꿔 주세요. */
+  .stage > .face-picture.festive{
     --pose-mask:linear-gradient(#000 74%, transparent 74%),
       radial-gradient(circle, #000 calc(50% - 13.5px), transparent calc(50% - 12.5px))
       center / calc(100% + 26px) calc(100% + 26px) no-repeat;
@@ -1864,6 +1869,20 @@ function faceScene(){
   renderer.toneMappingExposure = 1.05;
   hole.after(renderer.domElement);
 
+  // 구멍의 아래 입술. 얼굴이 고리보다 앞에 나올 때(성탄절 차림, 동전 만세) 다 그린 화면의 위 74%는 두고, 그 아래는 구멍 안쪽만 남기고 지웁니다.
+  var lip = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { edge: { value: new THREE.Vector2(1, 1) } },   // 구멍 반지름과 가장자리 너비. 캔버스 절반이 1
+    vertexShader: 'varying vec2 at; void main(){ at = position.xy; gl_Position = vec4(at, 0.0, 1.0); }',
+    fragmentShader: 'uniform vec2 edge; varying vec2 at; void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, at.y > -0.48 ? 1.0 : clamp((edge.x - length(at)) / edge.y, 0.0, 1.0)); }',
+    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor,
+    transparent: true, depthTest: false, depthWrite: false
+  }));
+  lip.position.z = -60;          // near 를 맞출 때 가장 가까운 물체로 잡히지 않게
+  lip.renderOrder = 1e6;
+  lip.frustumCulled = false;
+  lip.visible = christmas;
+  scene.add(lip);
+
   // 얼굴 밝기 — 이 숫자 하나만 올리고 내리면 됩니다 (1 = 지금)
   var BRIGHT = 1.0;
 
@@ -3217,6 +3236,8 @@ function faceScene(){
     if (inRite) {layoutRite();return;}
     var w = hole.clientWidth || 320;
     renderer.setSize(w, w, false);
+    var side = hole.getBoundingClientRect().width || w;
+    lip.material.uniforms.edge.value.set((0.35355339 * (side + 26) - 12) * 2 / side, 2 / side);   // .rim 의 안쪽 원까지 꽉 차고, 그 바깥 1px 에서 사라진다
     camera.aspect = 1;
     camera.updateProjectionMatrix();
   }
@@ -4381,6 +4402,7 @@ function faceScene(){
     if (victoryRig.visible !== showArms){
       victoryRig.visible = showArms;
       renderer.domElement.classList.toggle('cheering', showArms);
+      lip.visible = christmas || showArms;
     }
     if (victoryRig.visible) {
       var pump = reduced ? 0 : Math.sin(victoryElapsed * 13) * 0.018 * victoryShow;
@@ -4524,10 +4546,21 @@ function faceScene(){
       if(!virusSoundBuffer && !preparingVirus) prepareVirusSound();
     }
     renderer.render(scene, camera);
-    if (picture && ++drawn > 1) { picture.remove(); picture = null; }   // 3D 얼굴이 화면에 나온 다음에 그림을 뺍니다
+    if (picture && !cut && ++drawn > 1) { picture.remove(); picture = null; }   // 3D 얼굴이 화면에 나온 다음에 그림을 뺍니다
     requestAnimationFrame(frame);
   }
-  var picture = stage.querySelector('.face-picture'), drawn = 0;
+  var picture = stage.querySelector('.face-picture'), still = picture, drawn = 0, cut = false;
+  // 폰이 GPU 를 다시 켜는 동안, 또는 끝내 3D 를 못 살리면 얼굴 자리를 그림으로 채웁니다. 크롬은 끊긴 3D 자리에 하얀 네모를 그려서 캔버스는 숨깁니다.
+  renderer.domElement.addEventListener('webglcontextlost', function(){
+    cut = true;
+    if (summoned) endRite();
+    renderer.domElement.style.visibility = 'hidden';
+    if (still) renderer.domElement.after(picture = still);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', function(){
+    cut = false; drawn = 0;
+    renderer.domElement.style.visibility = '';
+  });
   requestAnimationFrame(frame);
 }
 
