@@ -316,8 +316,9 @@
     var dialog = window.HTMLDialogElement && HTMLDialogElement.prototype, open = dialog && dialog.showModal;
     if (!open) return;
     dialog.showModal = function () { if (this.id === 'supportOvl' && marked()) refuse(); else return open.apply(this, arguments); };
-    setTimeout(function () { // 버튼을 눌렀을 때 바로 나오게 미리 받아 둡니다
+    setTimeout(function ready(n) { // 버튼을 눌렀을 때 바로 나오게 미리 받아 둡니다. 대문 얼굴이 먼저 뜬 다음에 받습니다
       if (!marked()) return;
+      if (!window.__arcadeCharacterReady && !(n >= 20)) return void setTimeout(ready, 1000, (n || 0) + 1);
       new Image().src = '/arcade/shutter-' + (innerWidth >= innerHeight ? 'w' : 'm') + '.webp';
       ['shutter-down', 'shutter'].forEach(function (n) { try { new Audio('/arcade/' + n + '.mp3').preload = 'auto'; } catch (e) {} });
     }, 4000);
