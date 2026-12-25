@@ -25,6 +25,11 @@
 // (function(){var k=/[?&](me|region)=/.test(location.search);
 // try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
 // document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
+//
+// 이 코드는 한국 기기에서 이 파일이 올 때까지 게임을 세워 둡니다. HTML 이 큰 게임은 그동안 빈 화면이 길어지므로 셋째 줄(try)을 아래처럼 바꿔 둡니다. (belittle, jine, kcwf, selflove, whale)
+// 그러면 게임이 먼저 뜹니다. 막아야 하는 게임이면 처음 온 기기에서는 게임이 잠깐 보였다가 막히고, 그 게임 이름으로 표시(hg-gate-이름)를 남겨 다음부터는 먼저 확인합니다.
+//
+// try{k=k||!!localStorage.getItem('hg-gate-'+location.pathname.split('/')[1])}catch(e){}
 
 (function () {
   'use strict';
@@ -86,8 +91,9 @@
   var shutting = BLOCK || view === 'block' || !!view && !MILD_ON; // 한국판이 없는 게임은 막을 때
   if (view) { preview(); return; }
 
-  if (!BLOCK && !(MILD_ON && (mild || arcade))) { if (params.me || params.region) clean(); return; }
-  if (isMe() || free) return;
+  var gate = 'hg-gate-' + place; // 이 게임은 먼저 확인하고 열라는 표시
+  if (!BLOCK && !(MILD_ON && (mild || arcade))) { drop(gate); if (params.me || params.region) clean(); return; }
+  if (isMe() || free) { drop(gate); return; }
 
   var known = String(load('hg-country') || nameTag() || '').split(' ');
   var test = /^ask([1-4]?)$/.exec(params.region || ''); // ?region=ask : 한국 기기처럼 먼저 확인시켜 보는 시험용
@@ -104,6 +110,8 @@
     hold();
     setTimeout(function () { if (!finished) { if (saidKorea) korea(); else ask(2); } }, 3000);
     setTimeout(function () { if (!finished) { if (saidKorea) korea(); else unknown(); } }, 10000);
+  } else if (guess && !arcade && !mild) {
+    setTimeout(function () { if (!finished) { if (saidKorea) korea(); else unknown(); } }, 10000); // 먼저 뜬 게임
   }
   if (arcade && guess) mark(true);
   if (mild && guess && inHead) dress();
@@ -163,6 +171,7 @@
 
   function away(country) {
     var tag = country + ' ' + Date.now(), kept = save('hg-country', tag);
+    drop(gate);
     if (left) return;
     finished = saidAbroad = true;
     if (arcade) { mark(false); if (params.region) clean(); return; }
@@ -176,7 +185,7 @@
   function korea() {
     if (left) return;
     finished = true;
-    var kept = save('hg-country', 'KR ' + Date.now());
+    var kept = save('hg-country', 'KR ' + Date.now()) && (arcade || save(gate, '1'));
     if (arcade) mark(true);
     else if (stopped) showKorea();
     else if (window.HG_MILD) return;
@@ -188,6 +197,7 @@
     if (left) return;
     finished = true;
     if (stopped) draw('접속 위치 확인', '접속 위치를<br>확인하지 못했습니다.', '잠시 뒤에 다시 확인해 주세요.', 'Your location could not be checked.', location.pathname + location.search, '다시 확인');
+    else if (guess && !arcade && !mild && save(gate, '1')) { left = true; location.reload(); } // 먼저 뜬 게임은 세워 두고 다시 확인합니다
   }
 
   function nameTag() {
@@ -568,6 +578,7 @@
 
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, v); return localStorage.getItem(k) === v; } catch (e) { return false; } }
+  function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   function sha256(text) {
     var K = [], H = [], n = 2, i, j;
