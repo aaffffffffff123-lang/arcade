@@ -1,0 +1,8 @@
+{
+  "name": "rental-pack-art",
+  "private": true,
+  "description": "대여점 팩 그림을 그릴 때만 쓰는 것",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

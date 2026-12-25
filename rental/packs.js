@@ -1,4 +1,4 @@
-// 대여점 진열장. 적힌 차례대로 놓입니다. 크기(MB)는 파일을 새로 묶을 때 같이 고쳐집니다.
+// 대여점 진열장. 적힌 차례대로 놓입니다. 손으로 고치지 않아도 됩니다: 오락실 목록에 게임을 넣거나 빼면 여섯 시간 안에 여기도 저절로 바뀌고, 크기(MB)도 같이 고쳐집니다. (.github/workflows/rental.yml → tools/rental/build.mjs)
 // 게임 이름은 ../messages.js 의 game.<id>, 팩 그림은 packs/<id>.webp, 받을 파일은 릴리스의 <id>.html 입니다.
 window.RENTAL_PACKS = [
   { id: 'belittle', mb: 1.2 },
