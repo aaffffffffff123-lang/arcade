@@ -63,7 +63,7 @@ async function one({ id, repo, chip }) {
   try {
     commit = (await run('git', ['ls-remote', `https://github.com/${OWNER}/${repo}.git`, 'HEAD'])).slice(0, 12); const old = had[id] || {}, key = block ? toolBlock : tool + crypto.createHash('sha256').update(JSON.stringify(conf[id] || {})).digest('hex').slice(0, 6);
     if (!all && !only.length && onShelf.has(id) && old.commit === commit && old.tool === key && old.at === when[id]) return;
-    const src = path.join(SRC, id), out = path.join(OUT, `${id}.html`); await run('git', ['clone', '-q', '--depth', '1', `https://github.com/${OWNER}/${repo}.git`, src]);
+    const src = path.join(SRC, id), out = path.join(OUT, `${id}.html`); fs.rmSync(src, { recursive: true, force: true }); await run('git', ['clone', '-q', '--depth', '1', `https://github.com/${OWNER}/${repo}.git`, src]);
     const inside = await content(src); if (!when[id] || (old.content ? old.content !== inside : old.commit && old.commit !== commit)) when[id] = late(when[id], (await run('git', ['-C', src, 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M'], { env: { ...process.env, TZ: 'Asia/Seoul' } })).trim());
     if (!all && !only.length && onShelf.has(id) && old.content === inside && old.tool === key && old.at === when[id]) { now[id] = { ...old, commit }; same.push(id); return; } // 나라 가리는 코드나 소개 그림만 바뀌었다
     const said = await run(block ? 'python3' : 'node', block ? [path.join(HERE, 'block-puzzle.py'), src, out, when[id]] : [path.join(HERE, 'pack.mjs'), id, src, out, when[id]], { cwd: HERE });
@@ -74,6 +74,7 @@ async function one({ id, repo, chip }) {
   } catch (e) { failed.push(id); when[id] = before; const why = String(e.stderr || e.message); console.log(`✗ ${id} ${commit} — 전에 올린 파일을 그대로 둡니다\n     ${why.slice(0, 1500)}`); now[id] = { ...(had[id] || {}), failed: { commit, why: why.slice(0, 300) } }; }
 }
 const line = games.filter(g => !only.length || only.includes(g.id)); await Promise.all([0, 1].map(async () => { while (line.length) await one(line.shift()); }));
+for (const g of games.filter(g => failed.includes(g.id))) { failed.splice(failed.indexOf(g.id), 1); console.log(`↻ ${g.id} 하나만 다시`); await one(g); } // 못 묶은 것은 다른 게임이 다 끝나 한가해진 뒤에 한 번 더
 
 // 진열장: 오락실 목록 차례대로, 파일이 올라간 게임만. 크기도 새로 묶은 것에 맞춘다
 const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.find(p => p.id === id) || {}).mb * 1048576) / 104857.6) / 10).toFixed(1), shelf = games.filter(g => onShelf.has(g.id)).map(g => g.id), text = read('rental/packs.js'), fresh = text.replace(/\[[\s\S]*\]/, () => `[\n${shelf.map(id => `  { id: '${id}', mb: ${mb(id)}, at: '${when[id]}' }`).join(',\n')}\n]`), came = shelf.filter(id => !packs.some(p => p.id === id)), gone = packs.map(p => p.id).filter(id => !shelf.includes(id));

@@ -21,7 +21,9 @@ export async function check(file, { block = false } = {}) {
         return { ok: !!P.main().document.body.childElementCount, note: [...new Set(P.notes)].filter(n => /^(missing|import) /.test(n)), error: P.errors.slice(0, 4), say: document.getElementById('pk-say').textContent };
       }, block);
       if (!s.ok) bad.push(`${way} 게임이 안 떴음`); for (const k of ['note', 'error']) for (const x of s[k] || []) bad.push(`${way} ${x}`); if (s.say) bad.push(`${way} ${s.say}`);
-      if ((await page.screenshot()).length < 7000) bad.push(`${way} 빈 화면`);
+      // 그래픽 카드가 없는 컴퓨터에서 무거운 3D 가 계속 그려지고 있으면 화면을 찍지 못한다. 움직임을 멈춰 놓고 찍는다
+      await page.evaluate(() => { (function still(w) { try { w.requestAnimationFrame = () => 0; } catch (e) {} for (let i = 0; i < w.frames.length; i++) still(w.frames[i]); })(window); });
+      if ((await page.screenshot({ timeout: 180000 })).length < 7000) bad.push(`${way} 빈 화면`);
     } catch (e) { bad.push(`${way} ${e.message.slice(0, 200)}`); } finally { await browser.close(); }
   }
   return [...new Set(bad)];
