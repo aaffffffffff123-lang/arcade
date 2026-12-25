@@ -24,6 +24,11 @@ class Page:
     def sub(self, a, b, n=1):
         assert self.t.count(a) == n, (self.t.count(a), a[:90])
         self.t = self.t.replace(a, b)
+    def ver(self, a, b):
+        # 게임을 고치면 ?v= 뒤의 숫자가 올라간다. 그 숫자는 보지 않고 찾는다
+        how = re.escape(a).replace(r'\?v=0', r'\?v=\d+'); n = len(re.findall(how, self.t))
+        assert n == 1, (n, a[:90])
+        self.t = re.sub(how, lambda m: b, self.t)
 
 
 # ── 기록 ─────────────────────────────────────────
@@ -346,7 +351,7 @@ u.sub("grid.append(levels(1,total));const here=grid.querySelector('.here');",
       "grid.append(levels(1,total));const here=grid.querySelector('.here')||grid.querySelector('[data-level=\"'+Math.max(reached,pickedLevel())+'\"]');")
 u.sub('if(!G.replay)G.frontier=Math.max(G.frontier,G.level+1);', 'if(!G.replay)G.frontier=Math.max(G.frontier,G.level+1);reached=Math.max(reached,G.frontier);')
 u.sub('const L=H.frontier;G.frontier=L;', 'reached=H.frontier;const L=Math.max(reached,pickedLevel());G.frontier=L;')
-u.sub("""    script.src = 'bin.js?v=19';
+u.ver("""    script.src = 'bin.js?v=0';
     script.onload = resolve; script.onerror = reject;
     document.head.appendChild(script);
 """, """    script.textContent = window.parent.document.getElementById('bp-bin').textContent;
@@ -383,10 +388,10 @@ t.sub("const here = grid.querySelector('.here'); grid.scrollTop =",
       "const here = grid.querySelector('.here') || grid.querySelector('[data-level=\"' + Math.max(reached, pickedLevel()) + '\"]'); grid.scrollTop =")
 t.sub('G.frontier = drop.checkpoint.frontier;', 'G.frontier = drop.checkpoint.frontier; reached = Math.max(reached, G.frontier);')
 t.sub('  G.frontier = L; G.clock = Math.max(clearClock, loadClock(L));', '  reached = L; L = Math.max(L, pickedLevel()); G.frontier = L; G.clock = Math.max(clearClock, loadClock(L));')
-t.sub('<script src="game-i18n.js?v=2"></script>', '<script>' + safe(rd('game-i18n.js')) + '</script>')
-t.sub('<script src="messages.js?v=17"></script>', '<script>' + safe(rd('messages.js')) + '</script>')
+t.ver('<script src="game-i18n.js?v=0"></script>', '<script>' + safe(rd('game-i18n.js')) + '</script>')
+t.ver('<script src="messages.js?v=0"></script>', '<script>' + safe(rd('messages.js')) + '</script>')
 t.sub('frame.src=destination;', "frame.srcdoc=JSON.parse(document.getElementById('bp-utopia').textContent);")
-t.sub("const destination='utopia.html?v=25&via=corner';\n", '')
+t.ver("const destination='utopia.html?v=0&via=corner';\n", '')
 i = t.t.rindex('<script>', 0, t.t.index('블록 퍼즐 — game script'))
 t.t = (t.t[:i] + '<script>' + SAVE_JS + '</script>\n<script id="bp-bin">' + safe(rd('bin.js')) + '</script>\n'
        + '<script type="application/json" id="bp-utopia">' + json.dumps(u.t, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
