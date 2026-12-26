@@ -124,7 +124,7 @@ CSS = '''
 #contactDlg textarea::placeholder{color:#b9a48e}
 #contactDlg .rp-with{margin:12px 0 5px;font-size:12.5px;font-weight:800;text-align:left;color:#d9562f}
 #contactDlg .rp-info{margin:0;max-height:84px;overflow:auto;padding:8px 11px;border-radius:12px;background:#f7ead6;font:inherit;font-size:11.5px;font-weight:600;line-height:1.45;text-align:left;color:#7a5a40;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y}
-#contactDlg .rp-send{margin-top:14px}#contactDlg .rp-copy,#contactDlg .rp-back{margin-top:10px}
+#contactDlg .rp-send{margin-top:14px}#contactDlg .rp-help{margin:12px 0 2px;font-size:13.5px;font-weight:700;line-height:1.5;color:#b5321c}#contactDlg .rp-help[hidden]{display:none}#contactDlg .rp-copy,#contactDlg .rp-back{margin-top:10px}
 #contactDlg .rp-to{margin:12px 0 0;font-size:13.5px;font-weight:700;color:#8a4a2a;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 @media(max-height:520px){#contactDlg svg{display:none}#contactDlg .card{padding-block:16px}#contactDlg h2{margin-bottom:8px}#contactDlg button{margin-top:12px}}
 .bpSaved{margin:9px 2px 0;font-size:13px;font-weight:700;line-height:1.45;color:#7a5a40;overflow-wrap:anywhere}
@@ -261,7 +261,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SAID = json.load(open(os.path.join(HERE, 'words.json'), encoding='utf-8'))
 REPORT = open(os.path.join(HERE, '../../rental/report.js'), encoding='utf-8').read().strip()
 AT = sys.argv[3] if len(sys.argv) > 3 else subprocess.run(['git', '-C', sys.argv[1], 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M'], capture_output=True, text=True, env={**os.environ, 'TZ': 'Asia/Seoul'}).stdout.strip()
-JS = JS.replace('REPORTWORDS', json.dumps({l: dict(report=w['report'], ask=w['ask'], info=w['info'], send=w['mail'], copy=w['copy'], copied=w['copied'], back=w['back'], at=w['at']) for l, w in SAID.items()}, ensure_ascii=False)).replace('WHEN', AT)
+JS = JS.replace('REPORTWORDS', json.dumps({l: dict(report=w['report'], ask=w['ask'], info=w['info'], send=w['mail'], copy=w['copy'], copied=w['copied'], back=w['back'], help=w['help'], at=w['at']) for l, w in SAID.items()}, ensure_ascii=False)).replace('WHEN', AT)
 JS = JS.replace('SHOP', 'https://github.com/aaffffffffff123-lang/arcade/releases/tag/rental')
 
 
@@ -343,6 +343,29 @@ def lower_page(html):
     return re.sub(r'(?<![\w-])inset\s*:\s*(-?[\w.]+)(?=\s*[;}\'])', r'top:\1;right:\1;bottom:\1;left:\1', html)
 
 
+# 빈 창에 유토피아의 글을 써 넣는 코드. 한꺼번에 쓰면 그동안 화면이 멈추므로 스크립트가 끝나는 자리마다 나눠 쓴다
+FILL = r'''  function fill(frame){
+    const text=JSON.parse(document.getElementById('bp-utopia').textContent);
+    if(broken%2){frame.bpFull=true;frame.srcdoc=text;return;}
+    let at=0;
+    const next=()=>{
+      if(film!==frame)return;
+      try{
+        const page=frame.contentDocument;
+        if(!at){page.open();frame.bpWrote=true;}
+        const cut=text.indexOf('<\/script>',at+60000),end=cut<0?text.length:cut+9;
+        page.write(text.slice(at,end));at=end;
+        if(at<text.length){setTimeout(next,0);return;}
+        frame.bpFull=true;page.close();
+      }catch(e){console.warn('utopia',e);dropped(frame);}
+    };
+    next();
+  }
+  // 유토피아 안의 「화면을 다시 불러오기」. 써 넣은 창은 스스로 다시 불러올 주소가 없으므로 새 창으로 바꿔 준다.
+  // 없어지는 창이 부른 채로 새 창에 쓰면 글이 새 창으로 안 들어가므로, 한 박자 쉬고 이쪽에서 연다
+  window.bpAgain=()=>{const old=film;film=null;arrived=false;broken=0;setTimeout(()=>{old?.remove();if(!film && inside && !closing)bring();},0);};
+'''
+
 # ── 유토피아 ─────────────────────────────────────
 u = Page(rd('utopia.html'))
 common(u, 'bp.utopia')
@@ -367,6 +390,7 @@ u.sub("""fetch('joy-78-a4414d.mp3',{credentials:'same-origin'}).then(r=>{
         return b.buffer;
       })""")
 u.sub("const viaPaper=window.parent!==window && new URLSearchParams(location.search).get('via')==='corner';", "const viaPaper=window.parent!==window;")
+u.sub("$('#reload').addEventListener('click', () => location.reload());", "$('#reload').addEventListener('click', () => window.parent.bpAgain());")
 i = u.t.rindex('</body>')
 u.t = lower_page(u.t[:i] + '<script>' + SAVE_JS + '</script>\n' + u.t[i:])
 
@@ -390,7 +414,14 @@ t.sub('G.frontier = drop.checkpoint.frontier;', 'G.frontier = drop.checkpoint.fr
 t.sub('  G.frontier = L; G.clock = Math.max(clearClock, loadClock(L));', '  reached = L; L = Math.max(L, pickedLevel()); G.frontier = L; G.clock = Math.max(clearClock, loadClock(L));')
 t.ver('<script src="game-i18n.js?v=0"></script>', '<script>' + safe(rd('game-i18n.js')) + '</script>')
 t.ver('<script src="messages.js?v=0"></script>', '<script>' + safe(rd('messages.js')) + '</script>')
-t.sub('frame.src=destination;', "frame.srcdoc=JSON.parse(document.getElementById('bp-utopia').textContent);")
+# 유토피아 열기. 주소로 옮겨 가는 방식(srcdoc)은 앱 안의 브라우저가 막는 일이 있다(아이폰 앱은 about: 로 시작하는 주소를 막아 두곤 한다).
+# 그러면 「유토피아로」만 떠 있다가 되돌아온다. 그래서 빈 창에 글을 바로 써 넣는다. 옮겨 가지 않으니 막힐 것이 없다.
+# 그래도 안 열리면 다음 번에는 srcdoc 으로 해 보고, 그다음에는 다시 써 넣는다.
+t.sub('    frame.src=destination;\n', '')
+t.sub("    frame.addEventListener('load',()=>{\n      if(film!==frame)return;", "    frame.addEventListener('load',()=>{\n      if(film!==frame || !frame.bpFull)return; // 아직 글을 다 안 쓴 빈 창")
+t.sub('    world.append(frame);\n', '    world.append(frame);\n    fill(frame);\n')
+t.sub("if(page && page.URL!=='about:blank')", "if(page && (frame.bpWrote || page.URL!=='about:blank'))")
+t.sub('  function discard(){film?.remove();film=null;arrived=missed=false;}\n', FILL + '  function discard(){film?.remove();film=null;arrived=missed=false;}\n')
 t.ver("const destination='utopia.html?v=0&via=corner';\n", '')
 i = t.t.rindex('<script>', 0, t.t.index('블록 퍼즐 — game script'))
 t.t = (t.t[:i] + '<script>' + SAVE_JS + '</script>\n<script id="bp-bin">' + safe(rd('bin.js')) + '</script>\n'

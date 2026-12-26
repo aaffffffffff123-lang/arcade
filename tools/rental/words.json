@@ -16,6 +16,7 @@
   "mail": "메일 보내기",
   "copy": "내용 복사",
   "copied": "복사됨",
+  "help": "메일 앱이 안 열리면 「내용 복사」를 눌러서 아래 주소로 보내 주세요.",
   "at": "업데이트 {at}"
  },
  "ja": {
@@ -35,6 +36,7 @@
   "mail": "メールを送る",
   "copy": "内容をコピー",
   "copied": "コピーしました",
+  "help": "メールアプリが開かないときは「内容をコピー」を押して、下のアドレスに送ってください。",
   "at": "{at} 更新"
  },
  "en": {
@@ -54,6 +56,7 @@
   "mail": "Send email",
   "copy": "Copy text",
   "copied": "Copied",
+  "help": "If your mail app doesn’t open, tap “Copy text” and send it to the address below.",
   "at": "Updated {at}"
  },
  "zh-Hans": {
@@ -73,6 +76,7 @@
   "mail": "发送邮件",
   "copy": "复制内容",
   "copied": "已复制",
+  "help": "如果邮件应用没有打开，请点「复制内容」，再发到下面的邮箱。",
   "at": "{at} 更新"
  },
  "zh-Hant": {
@@ -92,6 +96,7 @@
   "mail": "寄送郵件",
   "copy": "複製內容",
   "copied": "已複製",
+  "help": "如果郵件應用程式沒有打開，請按「複製內容」，再寄到下面的信箱。",
   "at": "{at} 更新"
  }
 }

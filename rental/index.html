@@ -133,6 +133,8 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .rp-send,.rp-copy,.rp-back{display:block;width:calc(100% - 3px);min-height:48px;margin:0 0 11px;padding:6px 8px;border:3px solid var(--ink);border-radius:0;background:var(--paper);box-shadow:3px 3px 0 var(--ink);font-size:16px;font-weight:800;letter-spacing:-.03em;cursor:pointer;}
   .rp-send{background:var(--sun);}
   .rp-send:active,.rp-copy:active,.rp-back:active{transform:translate(3px,3px);box-shadow:none;}
+  .rp-help{margin:-1px 0 11px;font-size:13.5px;font-weight:700;line-height:1.5;color:var(--red,#E0301E);}
+  .rp-help[hidden]{display:none;}
   .rp-to{margin:2px 0 0;text-align:center;font-size:13.5px;font-weight:700;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;}
   .open{overflow:hidden;}
 
@@ -207,7 +209,7 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
 <script src="../messages.js?v=aaa2314bf6"></script>
 <script src="packs.js?v=2"></script>
 <script src="updates.js?v=2"></script>
-<script src="report.js?v=2"></script>
+<script src="report.js?v=3"></script>
 <script>
 // 대여점에서 쓰는 말. 게임 이름과 '오락실' 은 오락실의 messages.js 것을 같이 씁니다.
 const WORDS = {
@@ -215,27 +217,27 @@ const WORDS = {
     once: '한 번 받아 두면 인터넷이 없어도 됩니다.', how: '여는 방법', android: '안드로이드', androidHow: '받은 파일을 눌러 브라우저로 엽니다.',
     iphone: '아이폰 · 아이패드', iphoneHow: '무료 앱 Documents를 깔고, 받은 파일을 그 앱으로 엽니다.', pc: '컴퓨터', pcHow: '받은 파일을 두 번 누릅니다.',
     send: '이 사이트가 안 열리는 사람에게는 대여점 파일을 보내 주세요.', whole: '대여점 파일', shut: '닫기', hub: '게임은 깃허브에서 받아집니다. 안 되면 조금 뒤에 다시 눌러 주세요.',
-    updated: '업데이트 {at}', news: '업데이트 내용', report: '오류 신고', ask: '어디서 어떻게 안 되는지 적어 주세요.', info: '같이 보내는 정보', mail: '메일 보내기', copyAll: '내용 복사', back: '돌아가기' },
+    updated: '업데이트 {at}', news: '업데이트 내용', report: '오류 신고', ask: '어디서 어떻게 안 되는지 적어 주세요.', info: '같이 보내는 정보', mail: '메일 보내기', copyAll: '내용 복사', back: '돌아가기', mailHelp: '메일 앱이 안 열리면 「내용 복사」를 눌러서 아래 주소로 보내 주세요.' },
   en: { title: 'Hyeomgyu Rental Shop', name: 'Rental Shop', download: 'Download', copy: 'Copy link', copied: 'Copied', no: 'Downloads not available in Korea',
     once: 'Download it once and you can play without the internet.', how: 'How to open', android: 'Android', androidHow: 'Tap the downloaded file and open it in a browser.',
     iphone: 'iPhone · iPad', iphoneHow: 'Get the free app Documents and open the downloaded file in it.', pc: 'Computer', pcHow: 'Double-click the downloaded file.',
     send: 'If someone cannot open this site, send them the shop file.', whole: 'Shop file', shut: 'Close', hub: 'Games download from GitHub. If one fails, try again a little later.',
-    updated: 'Updated {at}', news: 'What’s new', report: 'Report a problem', ask: 'What went wrong, and where?', info: 'Sent with your message', mail: 'Send email', copyAll: 'Copy text', back: 'Back' },
+    updated: 'Updated {at}', news: 'What’s new', report: 'Report a problem', ask: 'What went wrong, and where?', info: 'Sent with your message', mail: 'Send email', copyAll: 'Copy text', back: 'Back', mailHelp: 'If your mail app doesn’t open, tap “Copy text” and send it to the address below.' },
   ja: { title: 'ヒョムギュのレンタル店', name: 'レンタル店', download: 'ダウンロード', copy: 'リンクを\u200bコピー', copied: 'コピー\u200bしました', no: '韓国からはダウンロード不可',
     once: '一度ダウンロードすれば、ネットがなくても遊べます。', how: '開き方', android: 'Android', androidHow: 'ダウンロードしたファイルをタップして、ブラウザで開きます。',
     iphone: 'iPhone・iPad', iphoneHow: '無料アプリの Documents を入れて、ダウンロードしたファイルをそのアプリで開きます。', pc: 'パソコン', pcHow: 'ダウンロードしたファイルをダブルクリックします。',
     send: 'このサイトを開けない人には、レンタル店のファイルを送ってください。', whole: 'レンタル店の\u200bファイル', shut: '閉じる', hub: 'ゲームは GitHub からダウンロードされます。できないときは、少し待ってからもう一度押してください。',
-    updated: '{at} 更新', news: '更新内容', report: '不具合を報告', ask: 'どこで何がうまくいかないか書いてください。', info: '一緒に送る情報', mail: 'メールを送る', copyAll: '内容をコピー', back: '戻る' },
+    updated: '{at} 更新', news: '更新内容', report: '不具合を報告', ask: 'どこで何がうまくいかないか書いてください。', info: '一緒に送る情報', mail: 'メールを送る', copyAll: '内容をコピー', back: '戻る', mailHelp: 'メールアプリが開かないときは「内容をコピー」を押して、下のアドレスに送ってください。' },
   'zh-Hans': { title: 'Hyeomgyu 租碟店', name: '租碟店', download: '下载', copy: '复制链接', copied: '已复制', no: '韩国地区不可下载',
     once: '下载一次，以后没有网也能玩。', how: '打开方法', android: '安卓', androidHow: '点下载好的文件，用浏览器打开。',
     iphone: 'iPhone · iPad', iphoneHow: '先装免费的 Documents，再用它打开下载好的文件。', pc: '电脑', pcHow: '双击下载好的文件。',
     send: '有人打不开这个网站的话，把租碟店文件发给他。', whole: '租碟店文件', shut: '关闭', hub: '游戏从 GitHub 下载。下载不了的话，过一会儿再点一次。',
-    updated: '{at} 更新', news: '更新内容', report: '反馈问题', ask: '请写下在哪里、出了什么问题。', info: '一起发送的信息', mail: '发送邮件', copyAll: '复制内容', back: '返回' },
+    updated: '{at} 更新', news: '更新内容', report: '反馈问题', ask: '请写下在哪里、出了什么问题。', info: '一起发送的信息', mail: '发送邮件', copyAll: '复制内容', back: '返回', mailHelp: '如果邮件应用没有打开，请点「复制内容」，再发到下面的邮箱。' },
   'zh-Hant': { title: 'Hyeomgyu 出租店', name: '出租店', download: '下載', copy: '複製連結', copied: '已複製', no: '韓國地區無法下載',
     once: '下載一次，以後沒有網路也能玩。', how: '開啟方法', android: 'Android', androidHow: '點下載好的檔案，用瀏覽器打開。',
     iphone: 'iPhone · iPad', iphoneHow: '先安裝免費的 Documents，再用它打開下載好的檔案。', pc: '電腦', pcHow: '雙擊下載好的檔案。',
     send: '有人打不開這個網站的話，把出租店檔案傳給他。', whole: '出租店檔案', shut: '關閉', hub: '遊戲從 GitHub 下載。下載不了的話，過一會兒再點一次。',
-    updated: '{at} 更新', news: '更新內容', report: '回報問題', ask: '請寫下在哪裡、出了什麼問題。', info: '一起傳送的資訊', mail: '寄送郵件', copyAll: '複製內容', back: '返回' }
+    updated: '{at} 更新', news: '更新內容', report: '回報問題', ask: '請寫下在哪裡、出了什麼問題。', info: '一起傳送的資訊', mail: '寄送郵件', copyAll: '複製內容', back: '返回', mailHelp: '如果郵件應用程式沒有打開，請按「複製內容」，再寄到下面的信箱。' }
 };
 
 // 파일은 깃허브 arcade 저장소의 릴리스(rental)에 있습니다. 진열할 팩의 차례와 크기는 packs.js 에 적습니다.
@@ -301,7 +303,7 @@ const text = createGameI18n({
   // 오류 신고
   const say = key => { const e = document.createElement('i'); text.bind(e, key); return e.textContent; }, errors = []; addEventListener('error', e => { if (e.message && errors.length < 5) errors.push(e.message + ' @' + e.lineno); });
   $('bug').addEventListener('click', () => {
-    from = $('bug'); const word = {}; for (const [to, k] of Object.entries({ report: 'report', ask: 'ask', info: 'info', send: 'mail', copy: 'copyAll', copied: 'copied', back: 'back' })) word[to] = say('rental.' + k).replace(/\u200b/g, '');
+    from = $('bug'); const word = {}; for (const [to, k] of Object.entries({ report: 'report', ask: 'ask', info: 'info', send: 'mail', copy: 'copyAll', copied: 'copied', back: 'back', help: 'mailHelp' })) word[to] = say('rental.' + k).replace(/\u200b/g, '');
     hgReport($('bugBox'), { words: word, to: $('mail').textContent, name: say('rental.title'), id: filed ? 'rental-shop file' : 'rental-shop', more: errors, back: leave }); show(bug, 'bug');
   });
 

@@ -23,6 +23,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #pk-card .pk-form{text-align:left;padding-top:20px}#pk-card .rp-title{margin-bottom:12px}
 #pk-card textarea{display:block;box-sizing:border-box;width:100%;min-height:96px;margin:0;padding:10px 12px;border:3px solid #1b2430;border-radius:0;background:#fff;color:#1b2430;font:inherit;font-size:16px;font-weight:600;line-height:1.45;resize:vertical;-webkit-user-select:text;user-select:text}#pk-card textarea::placeholder{color:#8a93a0}
 #pk-card .rp-with{margin:12px 0 5px;font-size:12.5px;color:#1a3e8c}#pk-card .rp-info{margin:0;max-height:84px;overflow:auto;padding:8px 10px;background:#eef0f2;font:inherit;font-size:11.5px;font-weight:600;line-height:1.45;color:#5e6875;white-space:pre-wrap;overflow-wrap:anywhere}
-#pk-card .rp-send{background:#ffc600}#pk-card .rp-to{margin-top:14px;font-size:13.5px;text-align:center;-webkit-user-select:text;user-select:text}
+#pk-card .rp-send{background:#ffc600}#pk-card .rp-help{margin:12px 0 2px;font-size:13.5px;line-height:1.5;color:#e0301e}#pk-card .rp-help[hidden]{display:none}#pk-card .rp-to{margin-top:14px;font-size:13.5px;text-align:center;-webkit-user-select:text;user-select:text}
 #pk-card p{margin:9px 0 0;font-size:13px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
 @media(max-height:460px){#pk-card svg{display:none}#pk-card>div{padding:14px 20px 18px}#pk-card h2{margin-bottom:6px;font-size:18px}#pk-card button{margin-top:8px;padding-top:9px;padding-bottom:9px}#pk-card .pk-line{margin-top:6px;padding:2px 0}}

@@ -25,7 +25,27 @@
     return m ? h.slice(0, m.index + m[0].length) + boot + h.slice(m.index + m[0].length) : '<!doctype html><head>' + boot + '</head>' + h;
   };
   var entry = function (W) { for (var i = frames.length; i--;) if (frames[i].el.contentWindow === W) return frames[i]; return null; };
-  var put = function (f) { var k = P.find(new URL(f.url)); f.el.srcdoc = page(k); };
+  // 게임 화면을 창에 넣는다. 앱 안의 브라우저는 about:srcdoc 로 옮겨 가는 것을 막기도 한다(아이폰 앱은 about: 로 시작하는 주소를 막아 두곤 한다).
+  // 그러면 창이 빈 채로 「불러오는 중」에서 멈춘다. 2.5초를 기다려도 비어 있으면 빈 창에 글을 바로 써 넣는다. 한 번 막힌 곳에서는 처음부터 써 넣는다.
+  var bare = false, put = function (f) {
+    var h = page(P.find(new URL(f.url))), n = f.n = (f.n || 0) + 1, left = 4; f.up = false; if (!bare) f.el.srcdoc = h;
+    var look = function () {
+      if (f.n !== n || f.up) return; var d = null; try { d = f.el.contentDocument; } catch (e) { return; }
+      if (d && !bare && d.URL !== 'about:blank') return;
+      if (d && (bare || left-- < 1)) { bare = true; return fill(f, h, n); }
+      setTimeout(look, bare ? 20 : 500);
+    };
+    setTimeout(look, bare ? 0 : 500); // 안쪽 화면이 부른 채로 쓰면 글이 새 창으로 안 들어간다. 반드시 여기서 따로 부른다
+  };
+  var fill = function (f, h, n) {
+    // 떼었다 붙이면 아무것도 안 들어 있는 새 창이 된다
+    var el = f.el, box = el.parentNode, next = el.nextSibling, at = 0, d; box.removeChild(el); el.removeAttribute('srcdoc'); box.insertBefore(el, next); d = el.contentDocument; d.open();
+    (function more() {
+      if (f.n !== n || el.contentDocument !== d) return;
+      var cut = h.indexOf('<\/script>', at + 200000), end = cut < 0 ? h.length : cut + 9; d.write(h.slice(at, end)); at = end;
+      if (at < h.length) setTimeout(more, 0); else d.close();
+    })();
+  };
   var open = function (to) {
     var old = frames.filter(function (f) { return !f.nested; })[0], el = D.createElement('iframe'), f = { el: el, url: to.url, state: to.state, nested: false, depth: 0 };
     if (old) { try { stage.style.background = getComputedStyle(old.el.contentDocument.body).backgroundColor; } catch (e) { } old.el.remove(); }
@@ -40,11 +60,16 @@
       if (!k || k.slice(-1) === '/') k += 'index.html';
       if (has(k)) return k; if (P.notes.length < 200 && !/^arcade\//.test(k)) P.note('missing', k); return null;
     },
-    boot: function (W) { var f = entry(W); if (f) { f.depth = 0; W.__pkid = C.id; } return f; },
+    boot: function (W) { var f = entry(W); if (f) { f.depth = 0; f.up = true; W.__pkid = C.id; } return f; },
     main: function () { return frames.filter(function (f) { return !f.nested; })[0].el.contentWindow; },
     text: text, bytes: bytes, uri: uri, mime: mime, sheets: C.sheets || {}, sheet: function (k) { return text(k).replace(/@@F:([^@]+)@@/g, function (m, f) { return uri(f); }); },
     blob: function (k, W) { var c = W.__blobs || (W.__blobs = {}); return c[k] || (c[k] = W.URL.createObjectURL(new W.Blob([isText(k) ? text(k) : bytes(k, W)], { type: mime(k) }))); },
-    frame: function (el, url, W) { var f = frames.filter(function (x) { return x.el === el; })[0]; if (f) f.url = url; else frames.push(f = { el: el, url: url, nested: true, depth: 0 }); put(f); },
+    frame: function (el, url, W) {
+      var f = frames.filter(function (x) { return x.el === el; })[0];
+      // 아직 게임이 안 들어간 빈 창의 load 는 게임에 알리지 않는다
+      if (f) f.url = url; else { frames.push(f = { el: el, url: url, nested: true, depth: 0 }); el.addEventListener('load', function (e) { if (!f.up) e.stopImmediatePropagation(); }, true); }
+      put(f);
+    },
     // to 로 옮겨 간다. from 이 있으면 뒤로 가기로 돌아올 자리로 적어 둔다
     go: function (W, to, from) {
       var f = entry(W); if (!f) return; if (f.nested) { f.url = to.url; f.state = to.state; put(f); return; }
@@ -122,7 +147,7 @@
   // 오류 신고. 그때까지 난 오류와 못 찾은 파일을 같이 적는다
   var form = function (on) {
     var a = dlg.querySelector('.pk-main'), b = dlg.querySelector('.pk-form'), w = C.words[lang()]; a.hidden = !!on; b.hidden = !on; if (!on) { b.textContent = ''; return; }
-    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, more: (P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
+    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back, help: w.help }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, more: (P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
   };
   dlg.addEventListener('click', function (e) {
     if (e.target.closest('.pk-bug')) return form(true);
