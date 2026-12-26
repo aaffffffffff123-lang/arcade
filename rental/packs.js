@@ -6,7 +6,7 @@ window.RENTAL_PACKS = [
   { id: 'lean-on-me', mb: 1.3, at: '2026-12-25 13:59' },
   { id: 'pull-together', mb: 1.2, at: '2026-12-25 13:59' },
   { id: 'plucking-negative-energy', mb: 2.0, at: '2026-12-25 13:59' },
-  { id: 'not-on-my-bridge', mb: 3.2, at: '2026-12-25 13:59' },
+  { id: 'not-on-my-bridge', mb: 3.2, at: '2026-12-26 17:21' },
   { id: 'kcwf', mb: 2.4, at: '2026-12-25 13:06' },
   { id: 'deep-down', mb: 1.4, at: '2026-12-26 16:51' },
   { id: 'ironfist', mb: 5.3, at: '2026-12-26 16:51' },
