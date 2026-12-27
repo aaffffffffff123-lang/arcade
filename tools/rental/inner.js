@@ -1,7 +1,7 @@
 /* 게임 화면 하나하나의 맨 앞에서 먼저 도는 코드.
    게임은 자기가 사이트에서 돌고 있다고 여긴다. 주소·이동·방문 기록·저장·파일 읽기를 전부 이 파일 안에서 처리해 준다. */
 (function () {
-  var P = window.parent.__pack, W = window, D = document, me = P.boot(W);
+  var P = window.__pack || window.parent.__pack, W = window, D = document, me = P.boot(W); // 창 없이 도는 때는 겉 화면의 것이 같은 window 에 있다
   if (!me) return;
   W.__pack = P; W.reopenPage = function () { return false; };
   var cur = new URL(me.url), dirty = false;
@@ -182,7 +182,7 @@
   // ── 눌러서 가는 링크 ───────────────────────────
   // 게임이 스스로 처리하는 링크는 그대로 두고, 나머지만 파일 안에서 옮겨 가거나 바깥으로 연다
   W.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href],area[href]') : null; if (!a) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href],area[href]') : null; if (!a || a.__out) return;
     var h = a.getAttribute('href') || a.getAttribute('xlink:href'); if (!h || /^(blob|data|javascript):/i.test(h) || a.hasAttribute('download')) return;
     var own = false, stop = e.preventDefault; stop.call(e); try { e.preventDefault = function () { own = true; }; Object.defineProperty(e, 'defaultPrevented', { configurable: true, get: function () { return own; } }); } catch (x) { }
     setTimeout(function () { if (own) return; if (h.charAt(0) === '#') { var t = h.length > 1 && D.getElementById(decodeURIComponent(h.slice(1))); toHash(new URL(h, cur.href)); if (t) t.scrollIntoView(); return; } if (/^(mailto|tel):/i.test(h)) return P.out(h, W); go(h); }, 0);

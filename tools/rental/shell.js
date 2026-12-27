@@ -1,6 +1,6 @@
 /* 파일 하나로 묶은 게임의 겉 화면. 게임에 필요한 파일이 전부 이 문서 안에 들어 있고, 바깥에는 아무것도 요청하지 않는다. */
 (function () {
-  var D = document, C = JSON.parse(D.getElementById('pk-set').textContent), stage = D.getElementById('pk-stage'), pack = {}, cache = {};
+  var D = document, C = JSON.parse(D.getElementById('pk-set').textContent), stage = D.getElementById('pk-stage'), inner = D.getElementById('pk-inner'), pack = {}, cache = {};
   [].forEach.call(D.querySelectorAll('script[data-f]'), function (s) { pack[s.getAttribute('data-f')] = s; });
   var has = function (k) { return Object.prototype.hasOwnProperty.call(pack, k); };
   var MIME = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', txt: 'text/plain', csv: 'text/csv', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', opus: 'audio/ogg', webm: 'video/webm', mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', ico: 'image/x-icon', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', glb: 'model/gltf-binary', bin: 'application/octet-stream', wasm: 'application/wasm' };
@@ -21,35 +21,80 @@
   var tame = function (s) { return s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'); };
   var page = function (k) {
     var h = text(k).replace(/@@S:([^@]+)@@/g, function (m, f) { return tame(text(f)); }).replace(/@@F:([^@]+)@@/g, function (m, f) { return uri(f); });
-    var boot = '<script>' + tame(D.getElementById('pk-inner').textContent) + '<\/script>', m = /<head[^>]*>/i.exec(h);
+    var boot = '<script>' + tame(inner.textContent) + '<\/script>', m = /<head[^>]*>/i.exec(h);
     return m ? h.slice(0, m.index + m[0].length) + boot + h.slice(m.index + m[0].length) : '<!doctype html><head>' + boot + '</head>' + h;
   };
-  var entry = function (W) { for (var i = frames.length; i--;) if (frames[i].el.contentWindow === W) return frames[i]; return null; };
-  // 게임 화면을 창에 넣는다. 앱 안의 브라우저는 about:srcdoc 로 옮겨 가는 것을 막기도 한다(아이폰 앱은 about: 로 시작하는 주소를 막아 두곤 한다).
-  // 그러면 창이 빈 채로 「불러오는 중」에서 멈춘다. 2.5초를 기다려도 비어 있으면 빈 창에 글을 바로 써 넣는다. 한 번 막힌 곳에서는 처음부터 써 넣는다.
-  var bare = false, put = function (f) {
-    var h = page(P.find(new URL(f.url))), n = f.n = (f.n || 0) + 1, left = 4; f.up = false; if (!bare) f.el.srcdoc = h;
+  // 창 하나하나의 window. 창 없이 돌 때는 이 문서의 window 가 곧 게임의 window 다
+  var win = function (f) { return f.whole ? window : f.el && f.el.contentWindow; }, first = function () { return frames.filter(function (f) { return !f.nested; })[0]; };
+  var entry = function (W) { for (var i = frames.length; i--;) if (win(frames[i]) === W) return frames[i]; return null; };
+  // 게임을 띄우는 방법 세 가지. 안 되면 다음 것으로 넘어가고, 한 번 막힌 방법은 다시 쓰지 않는다.
+  //   0  창에 글을 통째로 맡긴다(srcdoc). 앱 안의 브라우저는 about:srcdoc 로 옮겨 가는 것을 막기도 한다(아이폰 앱은 about: 로 시작하는 주소를 막아 두곤 한다)
+  //   1  빈 창에 글을 바로 써 넣는다
+  //   2  창 없이 이 문서를 통째로 게임으로 바꾼다. 가두어 놓고 보여 주는 앱은 창 안을 못 건드리게 하고, 광고를 막는 브라우저는 창을 지우기도 한다
+  // 막힌 창은 아무 말 없이 비어 있어서 「불러오는 중」에서 영영 멈춘다. 그래서 게임 맨 앞의 코드(inner.js)가 돌았는지(f.up)를 보고 넘어간다.
+  var way = 0, put = function (f) {
+    if (way > 1 && !f.nested) return whole(f);
+    var h = page(P.find(new URL(f.url))), n = f.n = (f.n || 0) + 1, t = Date.now(); f.up = false; if (!way) f.el.srcdoc = h;
     var look = function () {
-      if (f.n !== n || f.up) return; var d = null; try { d = f.el.contentDocument; } catch (e) { return; }
-      if (d && !bare && d.URL !== 'about:blank') return;
-      if (d && (bare || left-- < 1)) { bare = true; return fill(f, h, n); }
-      setTimeout(look, bare ? 20 : 500);
+      if (f.n !== n || f.up) return; var on = f.el.ownerDocument.documentElement.contains(f.el), at = ''; try { at = f.el.contentDocument.URL; } catch (e) { }
+      if (f.nested && !on) return; // 게임이 스스로 치운 창
+      if (on && Date.now() - t < (way ? 3000 : at === 'about:srcdoc' ? 8000 : 2500)) return setTimeout(look, 200);
+      if (on && !way) { way = 1; put(f); } else if (!f.nested) { way = 2; whole(f); } else if (P.whole && on) stuck(f.el);
     };
-    setTimeout(look, bare ? 0 : 500); // 안쪽 화면이 부른 채로 쓰면 글이 새 창으로 안 들어간다. 반드시 여기서 따로 부른다
+    if (way) setTimeout(function () { if (f.n === n) fill(f, h, n); look(); }, 0); else setTimeout(look, 200); // 안쪽 화면이 부른 채로 쓰면 글이 새 창으로 안 들어간다. 반드시 여기서 따로 부른다
+  };
+  // 창을 못 쓰는 곳에서 게임이 제 안에 또 여는 창은 다른 길이 없다. 그 창이 화면에 나와 있는 동안만 여기서는 안 된다고 알린다
+  var stuck = function (el) {
+    var told = false; setInterval(function () {
+      var r = el.getBoundingClientRect(), seen = r.width * r.height > innerWidth * innerHeight * .4 && r.left < innerWidth && r.top < innerHeight && r.right > 0 && r.bottom > 0;
+      for (var p = el; seen && p && p.nodeType === 1; p = p.parentNode) { var s = getComputedStyle(p); seen = s.visibility !== 'hidden' && +s.opacity > .1; }
+      if (seen !== told) say((told = seen) ? 'old' : '');
+    }, 500);
   };
   var fill = function (f, h, n) {
     // 떼었다 붙이면 아무것도 안 들어 있는 새 창이 된다
-    var el = f.el, box = el.parentNode, next = el.nextSibling, at = 0, d; box.removeChild(el); el.removeAttribute('srcdoc'); box.insertBefore(el, next); d = el.contentDocument; d.open();
+    var el = f.el, box = el.parentNode, next = el.nextSibling, at = 0, d; if (!box) return; box.removeChild(el); el.removeAttribute('srcdoc'); el.removeAttribute('src'); box.insertBefore(el, next);
+    try { d = el.contentDocument; d.open(); } catch (e) { return; }
     (function more() {
       if (f.n !== n || el.contentDocument !== d) return;
       var cut = h.indexOf('<\/script>', at + 200000), end = cut < 0 ? h.length : cut + 9; d.write(h.slice(at, end)); at = end;
       if (at < h.length) setTimeout(more, 0); else d.close();
     })();
   };
+  // 이 문서를 통째로 게임으로 바꾼다. 한 문서에서 게임을 두 번 돌릴 수는 없으므로, 다른 화면으로 옮겨 갈 때는 파일을 새로 불러 그 화면에서 시작한다(again)
+  var whole = function (f) {
+    if (D.readyState === 'loading') return setTimeout(function () { whole(f); }, 30);
+    var h = page(P.find(new URL(f.url))), n = f.n = (f.n || 0) + 1, at = 0; f.up = false; f.whole = true;
+    f.wants = []; h.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<iframe\b[^>]*?\sid="([^"]+)"/gi, function (m, id) { f.wants.push(id); }); // 게임이 처음부터 제 안에 여는 창
+    if (f.el && f.el.parentNode) f.el.parentNode.removeChild(f.el); f.el = null; P.whole = true; P.wants = f.wants.length;
+    [bar, face, dlg].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); // 문서를 새로 열면 그 안에 있던 것에 걸어 둔 일이 다 풀린다. 빼놓았다가 도로 얹는다
+    try { D.open(); } catch (e) { return dress(), say('old'); }
+    hear();
+    (function more() {
+      var cut = h.indexOf('<\/script>', at + 200000), end = cut < 0 ? h.length : cut + 9; D.write(h.slice(at, end)); at = end;
+      if (at < h.length) setTimeout(more, 0); else D.close();
+    })();
+    setTimeout(function () { if (f.n === n && !f.up) { dress(); say('old'); } }, 5000);
+  };
+  var again = function (to) { try { window.name = JSON.stringify({ pk: C.id, d: kept.d, go: to, trail: trail, way: 2 }); } catch (e) { } leaving = true; location.reload(); };
+  // 게임으로 바뀐 문서 위에 구석 얼굴과 알림판을 도로 얹는다. 게임의 모양과 섞이지 않게 따로 막아 둔다
+  var host = null, css = D.querySelector('head style').textContent, dress = function () {
+    if (!P.whole || host && D.documentElement.contains(host)) return; host = host || D.createElement('div');
+    if (!host.firstChild && !host.shadowRoot) {
+      var r = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host, st = D.createElement('style'); st.textContent = (r === host ? '' : ':host{all:initial}') + css.replace(/^\s*html,body\{[^}]*\}/, '');
+      host.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647'; [st, bar, face, dlg].forEach(function (e) { if (e) r.appendChild(e); });
+      ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'wheel', 'contextmenu', 'keydown', 'keyup', 'keypress'].forEach(function (k) { host.addEventListener(k, function (e) { e.stopPropagation(); }); });
+    }
+    D.documentElement.appendChild(host);
+  };
+  // 빈 창 하나를 붙여 본다. 붙이자마자 안을 못 들여다보는 곳은 기다려 볼 것도 없다
+  var shut = function () { var e = D.createElement('iframe'), no = true; e.style.display = 'none'; stage.appendChild(e); try { no = !e.contentDocument; } catch (x) { } if (e.parentNode) e.parentNode.removeChild(e); return no; };
   var open = function (to) {
-    var old = frames.filter(function (f) { return !f.nested; })[0], el = D.createElement('iframe'), f = { el: el, url: to.url, state: to.state, nested: false, depth: 0 };
+    if (P.whole) return again(to);
+    var old = first(), f = { el: null, url: to.url, state: to.state, nested: false, depth: 0 }, el;
     if (old) { try { stage.style.background = getComputedStyle(old.el.contentDocument.body).backgroundColor; } catch (e) { } old.el.remove(); }
-    frames = [f]; fingers = 0; el.setAttribute('allow', 'autoplay *; fullscreen *; gamepad *; accelerometer *; gyroscope *; clipboard-write *; screen-wake-lock *'); el.allowFullscreen = true; el.title = C.title; put(f); stage.appendChild(el); watch();
+    frames = [f]; fingers = 0; if (!way && shut()) way = 2; if (way > 1) return whole(f);
+    el = f.el = D.createElement('iframe'); el.setAttribute('allow', 'autoplay *; fullscreen *; gamepad *; accelerometer *; gyroscope *; clipboard-write *; screen-wake-lock *'); el.allowFullscreen = true; el.title = C.title; put(f); stage.appendChild(el); watch();
   };
 
   P = window.__pack = {
@@ -61,7 +106,7 @@
       if (has(k)) return k; if (P.notes.length < 200 && !/^arcade\//.test(k)) P.note('missing', k); return null;
     },
     boot: function (W) { var f = entry(W); if (f) { f.depth = 0; f.up = true; W.__pkid = C.id; } return f; },
-    main: function () { return frames.filter(function (f) { return !f.nested; })[0].el.contentWindow; },
+    main: function () { return win(first()); },
     text: text, bytes: bytes, uri: uri, mime: mime, sheets: C.sheets || {}, sheet: function (k) { return text(k).replace(/@@F:([^@]+)@@/g, function (m, f) { return uri(f); }); },
     blob: function (k, W) { var c = W.__blobs || (W.__blobs = {}); return c[k] || (c[k] = W.URL.createObjectURL(new W.Blob([isText(k) ? text(k) : bytes(k, W)], { type: mime(k) }))); },
     frame: function (el, url, W) {
@@ -83,9 +128,11 @@
     // n 은 화면에 닿은 손가락 수의 변화. 만지는 동안에는 구석 얼굴을 치워 두고, 5초 쉬면 도로 보여 준다
     touched: function (n) { P.started = true; fingers = Math.max(0, fingers + n); if (n <= 0) watch(); clearTimeout(rest); if (face) { face.classList.add('off'); if (!fingers) rest = setTimeout(function () { face.classList.remove('off'); }, 5000); } },
     ready: function (W, d) {
-      var f = entry(W); if (!f || f.nested) return; say(''); var name = function () { if (d.title) D.title = d.title; }; name();
-      try { new MutationObserver(name).observe(d.head, { childList: true, subtree: true, characterData: true }); } catch (e) { }
-      try { f.el.focus(); W.focus(); } catch (e) { }
+      var f = entry(W); if (!f || f.nested) return; dress(); say((f.wants || []).some(function (id) { return !d.getElementById(id); }) ? 'old' : ''); // 게임이 제 안에 여는 창까지 지워졌으면 여기서는 못 한다
+      if (!f.whole) {
+        var name = function () { if (d.title) D.title = d.title; }; name(); try { new MutationObserver(name).observe(d.head, { childList: true, subtree: true, characterData: true }); } catch (e) { }
+        try { f.el.focus(); W.focus(); } catch (e) { }
+      }
       if (C.gl && !P.gl) { P.gl = 1; var c = D.createElement('canvas'), g = null; try { g = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { } if (!g) say('gl'); else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
     },
     store: function (k) { P.boxed = true; return boxes[k] || (boxes[k] = box(k)); }
@@ -110,8 +157,7 @@
     });
   };
   var pack1 = function () { return JSON.stringify({ pk: C.id, d: kept.d }); };
-  var note = function () { if (P.boxed) try { window.name = pack1(); } catch (e) { } };
-  addEventListener('pagehide', note); addEventListener('beforeunload', note); D.addEventListener('visibilitychange', function () { if (D.hidden) note(); });
+  var leaving = false, note = function () { if (P.boxed && !leaving) try { window.name = pack1(); } catch (e) { } };
   // 저장이 되는 브라우저에서 기록이 든 파일을 열었을 때: 여기에 아직 기록이 없을 때만 옮겨 담는다
   if (filed) try { var ks = Object.keys(filed.d), any = ks.some(function (k) { return localStorage.getItem(k) !== null; }); if (!any) ks.forEach(function (k) { localStorage.setItem(k, filed.d[k]); }); } catch (e) { }
   // 새 파일은 지금 문서의 뼈대에 기록만 바꿔 끼워 만든다
@@ -130,12 +176,12 @@
     var d = null; try { d = P.main().document.documentElement.lang; } catch (e) { }
     var l = pick(d), i, n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]; if (l && C.langs) return l; for (l = '', i = 0; i < n.length && !l; i++) l = pick(n[i]); return l || 'ko';
   };
-  var bar = D.getElementById('pk-say'), say = function (k) { bar.textContent = k ? C.words[lang()][k] : ''; bar.className = k && k !== 'wait' ? 'bad' : ''; bar.hidden = !k; };
+  var bar = D.getElementById('pk-say'), say = function (k) { if (k) dress(); bar.textContent = k ? C.words[lang()][k] : ''; bar.className = k && k !== 'wait' ? 'bad' : ''; bar.hidden = !k; };
 
   // ── 얼굴을 누르면 나오는 창 ─────────────────────
   // 중국 본토에서는 사이트 주소를 눌러도 끝없이 불러오기만 한다
   var china = function () { try { return /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } };
-  var dlg = D.getElementById('pk-card'), link = function (u) { var a = D.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; D.body.appendChild(a); a.click(); a.remove(); };
+  var dlg = D.getElementById('pk-card'), link = function (u) { var a = D.createElement('a'); a.__out = 1; a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; D.body.appendChild(a); a.click(); a.remove(); };
   var card = function (on) {
     if (on) {
       var w = C.words[lang()]; [].forEach.call(dlg.querySelectorAll('[data-w]'), function (e) { e.textContent = w[e.getAttribute('data-w')]; });
@@ -155,18 +201,25 @@
     if (e.target.closest('.pk-save')) { var n = saveCopy(), p = dlg.querySelector('.pk-saved'); p.textContent = C.words[lang()].saved.replace('{file}', n); p.hidden = false; return; }
     if (e.target === dlg || e.target.closest('.pk-shut')) card(false);
   });
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) card(false); });
-  P.card = card; P.saveCopy = saveCopy;
+  // 이 문서 전체에 걸어 두는 일. 문서를 게임으로 바꾸면 풀리므로 그때 다시 건다
+  var hear = function () {
+    addEventListener('pagehide', note); addEventListener('beforeunload', note); D.addEventListener('visibilitychange', function () { if (D.hidden) note(); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) card(false); });
+  };
+  hear();
+  P.card = card; P.saveCopy = saveCopy; P.saying = function () { return bar.hidden ? '' : bar.textContent; };
   var face = D.getElementById('pk-face'); if (face) face.addEventListener('click', function () { card(true); });
 
   // ── 폰의 뒤로 가기 ─────────────────────────────
   // 방문 기록을 쌓지 않으므로 CloseWatcher 로 받는다. 돌아갈 데가 있을 때만 듣는다
   var cw = null, watch = function () {
     if (cw || !window.CloseWatcher || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
-    var f = frames.filter(function (x) { return !x.nested; })[0]; if (dlg.hidden && !trail.length && !(f && f.depth > 0)) return;
-    try { cw = new CloseWatcher(); cw.onclose = function () { cw = null; if (!dlg.hidden) return card(false); var g = frames.filter(function (x) { return !x.nested; })[0]; if (!(g && g.back && g.back())) P.back(); }; } catch (e) { cw = null; }
+    var f = first(); if (dlg.hidden && !trail.length && !(f && f.depth > 0)) return;
+    try { cw = new CloseWatcher(); cw.onclose = function () { cw = null; if (!dlg.hidden) return card(false); var g = first(); if (!(g && g.back && g.back())) P.back(); }; } catch (e) { cw = null; }
   };
 
   window.__packReady = true;
-  open({ url: C.base + (C.start || '') });
+  // 창 없이 돌다가 다른 화면으로 옮겨 가려고 파일을 새로 부른 것이면 거기서 이어 간다
+  var go = named && named.go; if (named && named.way === 2) { way = 2; trail = named.trail || []; try { window.name = JSON.stringify({ pk: C.id, d: kept.d, way: 2 }); } catch (e) { } }
+  open(go && go.url ? go : { url: C.base + (C.start || '') });
 })();
