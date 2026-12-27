@@ -193,7 +193,7 @@
   W.addEventListener('unhandledrejection', function (e) { P.error('promise ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).slice(0, 400), 0, me.url); });
   W.addEventListener('pointerdown', function () { P.touched(1); }, true);
   ['pointerup', 'pointercancel'].forEach(function (k) { W.addEventListener(k, function () { P.touched(-1); }, true); });
-  W.addEventListener('keydown', function () { P.touched(0); }, true);
+  W.addEventListener('keydown', function (e) { P.touched(0); if (e.key === 'Escape') P.esc = Date.now(); }, true);
   D.addEventListener('DOMContentLoaded', function () { P.ready(W, D); });
   // 옛날 엔진에 없는 함수
   var A = Array.prototype;

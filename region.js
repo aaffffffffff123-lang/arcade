@@ -300,7 +300,7 @@
   // 대여점에서 다운로드를 막을 때의 모양. OPEN 에 없는 게임은 다운로드 자리에 빨간 판이 대신 나옵니다. 다운로드 자리마다 data-pack="저장소 이름" 이 적혀 있습니다.
   // 대여점을 파일로 묶는 tools/rental/shop.mjs 도 이 함수와 맨 위의 스위치, OPEN 목록을 그대로 읽어 갑니다.
   function closedPacks(on) {
-    var pack = '.hg-kr [data-pack]' + OPEN.concat('rental-shop').map(function (id) { return ':not([data-pack="' + id + '"])'; }).join('');
+    var pack = '.hg-kr [data-pack]' + OPEN.map(function (id) { return ':not([data-pack="' + id + '"])'; }).join('');
     return on ? pack + ' .get,' + pack + ' .copy{display:none}' + pack + ' .no{display:grid}' : '';
   }
 

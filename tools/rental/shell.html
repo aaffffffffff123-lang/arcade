@@ -20,12 +20,12 @@ html,body{height:auto!important;min-height:100%;overflow:auto!important;backgrou
 .pk-off p[lang=ko]{word-break:keep-all}
 .pk-off a{display:block;margin:2px 0 16px;padding:14px;border:3px solid #1b2430;background:#ffc600;color:#1b2430;font-size:17px;font-weight:800;text-align:center;text-decoration:none}
 </style>{{FACE}}
-<p lang="zh-Hans">这里只是预览，游戏不会动。<br>安卓：请用浏览器打开这个文件。<br>iPhone：先装免费的 Documents，再用它打开。</p>
+<p lang="zh-Hans">这里只是预览，游戏不会动。<br>微信：先点右上角「···」→「用其他应用打开」。<br>安卓：用浏览器打开这个文件。<br>iPhone · iPad：先装免费的 Documents，再用它打开。</p>
 <a href="https://apps.apple.com/app/id364901807">Documents (App Store)</a>
-<p lang="ko">지금은 미리보기라 게임이 움직이지 않습니다.<br>안드로이드: 이 파일을 브라우저로 여세요.<br>아이폰: 무료 앱 Documents를 깔고 그 앱으로 여세요.</p>
-<p lang="en">This is only a preview, so the game won't run.<br>Android: open this file in a browser.<br>iPhone: get the free app Documents and open it there.</p>
-<p lang="ja">これはプレビューなので、ゲームは動きません。<br>Android：このファイルをブラウザで開いてください。<br>iPhone：無料アプリの Documents を入れて、それで開いてください。</p>
-<p lang="zh-Hant">這裡只是預覽，遊戲不會動。<br>Android：請用瀏覽器打開這個檔案。<br>iPhone：先安裝免費的 Documents，再用它打開。</p>
+<p lang="ko">지금은 미리보기라 게임이 움직이지 않습니다.<br>안드로이드: 이 파일을 브라우저로 여세요.<br>아이폰 · 아이패드: 무료 앱 Documents를 깔고 그 앱으로 여세요.</p>
+<p lang="en">This is only a preview, so the game won't run.<br>Android: open this file in a browser.<br>iPhone · iPad: get the free app Documents and open it there.</p>
+<p lang="ja">これはプレビューなので、ゲームは動きません。<br>Android：このファイルをブラウザで開いてください。<br>iPhone・iPad：無料アプリの Documents を入れて、それで開いてください。</p>
+<p lang="zh-Hant">這裡只是預覽，遊戲不會動。<br>Android：請用瀏覽器打開這個檔案。<br>iPhone · iPad：先安裝免費的 Documents，再用它打開。</p>
 </div>
 <script>/* 스크립트가 도는 곳에서는 이 안내를 치운다. 기록을 저장한 새 파일에도 남도록 noscript 로 바꿔 놓는다 */
 (function(){var d=document.getElementById('pk-off'),n;if(!d)return;n=document.createElement('noscript');n.textContent=d.outerHTML;d.parentNode.replaceChild(n,d)})()</script>
@@ -39,15 +39,16 @@ html,body{height:auto!important;min-height:100%;overflow:auto!important;backgrou
 <button type="button" class="pk-shut" data-w="back"></button>
 <button type="button" class="pk-line" data-go="mail">aaffffffffff123@gmail.com</button>
 <button type="button" class="pk-line" data-go="site">aaffffffffff123-lang.github.io/arcade</button><small class="pk-shut-off" data-w="far" hidden></small><p class="pk-at"></p></div><div class="pk-form" hidden></div></div>
-<script>/* 불러오는 중이라는 말과, 파일이 끝까지 안 왔을 때의 말 */
+<script>/* 불러오는 중이라는 말과, 끝내 못 연 까닭. 맨 끝의 표시(pk-end)가 없으면 파일이 끝까지 안 온 것이고, 있는데도 안 돌면 여기서는 스크립트를 막는 것이다 */
 (function(){var W={{WORDS}},l='',n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language],i,x,s=document.getElementById('pk-say');
 for(i=0;i<n.length&&!l;i++){x=String(n[i]||'').toLowerCase();l=/^zh/.test(x)?(/hant|tw|hk|mo/.test(x)?'zh-Hant':'zh-Hans'):W[x.slice(0,2)]?x.slice(0,2):''}
-l=l||'ko';s.textContent=W[l].wait;document.addEventListener('DOMContentLoaded',function(){if(!window.__packReady){s.textContent=W[l].cut;s.className='bad'}})})();</script>
+l=l||'ko';s.textContent=W[l].wait;document.addEventListener('DOMContentLoaded',function(){if(!window.__packReady){s.textContent=W[l][document.getElementById('pk-end')?'old':'cut'];s.className='bad'}})})();</script>
 <script type="application/json" id="pk-record"></script>
 {{FILES}}
 <script type="application/json" id="pk-set">{{SET}}</script>
 <script type="text/plain" id="pk-inner">{{INNER}}</script>
 <script>{{REPORT}}</script>
 <script>{{SHELL}}</script>
+<i id="pk-end" hidden></i>
 </body>
 </html>

@@ -41,6 +41,7 @@ KEEP = r'''(function(){
   var inner=false; try{inner=window.parent!==window&&!!window.parent.bpFile}catch(e){}
   var parse=function(t){try{var d=JSON.parse(t);return d&&d.bp===1&&d.d&&typeof d.d==='object'?d.d:null}catch(e){return null}};
   var far=function(get){var n=0;['bp.level','bp.pick','bp.clock','bp.utopia.level','bp.utopia.pick','bp.utopia.clock'].forEach(function(k){n+=parseInt(get(k),10)||0});return n};
+  var shop=null; try{shop=inner?window.parent.bpShop:window.__shop}catch(e){} window.bpShop=shop=shop||null; // 게임이 전부 든 대여점 파일(shop.js)에서 고른 것이면 그 진열장
   var kept=null; if(!inner){var tag=document.getElementById('bp-record');kept=tag&&parse(tag.textContent)}
   window.bpFile=true; window.BP_NOSAVE=false;
   try{history.pushState=history.replaceState=function(){}}catch(e){}
@@ -55,7 +56,7 @@ KEEP = r'''(function(){
   if(!box){
     var data={}, has=function(k){return Object.prototype.hasOwnProperty.call(data,k)};
     data=parse(window.name)||kept||{};
-    var put=function(){try{window.name=JSON.stringify({bp:1,d:data})}catch(e){}};
+    var put=function(){if(shop)return shop.note(data);try{window.name=JSON.stringify({bp:1,d:data})}catch(e){}};
     box=window.bpBox={
       getItem:function(k){k=String(k);return has(k)?data[k]:null},
       setItem:function(k,v){k=String(k);var up=/\.(level|pick)$/.test(k)&&data[k]!==String(v);data[k]=String(v);if(up)setTimeout(put,0)},
@@ -82,7 +83,7 @@ SNAP = r'''(function(){
     var name='block-puzzle-'+at+(up>1?'-'+up:'')+'.html', rec=bpBox.all().replace(/</g,'\\u003c');
     var html='<!doctype html>\n'+frame.replace(/<script([^>]*?) data-bp="(\d+)"([^>]*)><\/script>/g,function(m,a,i,b){
       var s=live[+i];return '<script'+a+b+'>'+(s.id==='bp-record'?rec:s.textContent)+'<\/script>'});
-    html+='<script id="bp-main">'+document.getElementById('bp-main').textContent+'<\/script>\n</body>\n</html>\n';
+    html+='<script id="bp-main">'+document.getElementById('bp-main').textContent+'<\/script>\n<i id="bp-end" hidden></i>\n</body>\n</html>\n';
     var a=document.createElement('a'), url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
     a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},120000);
@@ -97,9 +98,10 @@ WORDS = {
     'zh-Hans': ('选择关卡', '保存进度', '下次打开新保存的 {file}，就能从这里继续。', '下载其他游戏', '中国大陆打不开'),
     'zh-Hant': ('選擇關卡', '儲存進度', '下次打開新儲存的 {file}，就能從這裡繼續。', '下載其他遊戲', '中國大陸打不開'),
 }
+PACKWORDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'words.json'), encoding='utf-8'))  # 다른 게임 파일들과 같이 쓰는 말
 # 안 해 본 판도 고를 수 있으니 '지난 판 다시 하기' 가 맞지 않아 이름을 바꾼다
 ADD_WORDS = 'for(const [l,w] of Object.entries(' + json.dumps(
-    {k: {'replay': a, 'saveCopy': b, 'savedCopy': c, 'moreGames': d, 'farAway': e, 'reportBug': json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'words.json'), encoding='utf-8'))[k]['report']} for k, (a, b, c, d, e) in WORDS.items()}, ensure_ascii=False) + '))Object.assign(blockPuzzleMessages[l],w);\n'
+    {k: {'replay': a, 'saveCopy': b, 'savedCopy': c, 'moreGames': d, 'farAway': e, 'reportBug': PACKWORDS[k]['report'], 'otherGames': PACKWORDS[k]['other']} for k, (a, b, c, d, e) in WORDS.items()}, ensure_ascii=False) + '))Object.assign(blockPuzzleMessages[l],w);\n'
 
 # ── 구석 얼굴: 게임을 떠나지 않고 메일과 사이트 주소를 보여 준다 ─────────
 CSS = '''
@@ -137,28 +139,34 @@ JS = '''
   var dlg=document.getElementById('contactDlg'), face=document.getElementById('arcadeFace');
   dlg.querySelector('svg').innerHTML=face.querySelector('svg').innerHTML;
   try{ dlg.querySelector('.far').hidden=!/^Asia[/](Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); }catch(e){}
+  var inner=false; try{inner=window.parent!==window&&!!window.parent.bpFile}catch(e){}
+  var leave=function(){bpShop.leave(window.BP_NOSAVE?JSON.parse((window.bpBox||window.parent.bpBox).all()).d:null)};
+  dlg.querySelector('[data-go=shop]').setAttribute('data-i18n',window.bpShop?'otherGames':'moreGames');
   var main=dlg.querySelector('.card'), form=dlg.querySelector('.bpForm'), RW=REPORTWORDS, AT='WHEN';
   function word(){ var l=document.documentElement.lang; return RW[l]||RW[String(l).slice(0,2)]||RW.ko; }
   function view(on){ main.hidden=!!on; form.hidden=!on; if(!on){ form.textContent=''; return; }
-    hgReport(form,{words:word(),to:dlg.querySelector('[data-go=mail]').textContent,name:document.title,id:'block-puzzle',at:AT,more:(window.BP_NOSAVE?['storage blocked']:[]).concat((window.bpErr||[]).slice(-3)),back:function(){view(false)}});
+    hgReport(form,{words:word(),to:dlg.querySelector('[data-go=mail]').textContent,name:document.title,id:'block-puzzle',at:AT,more:(window.bpShop?['in rental-shop file']:[]).concat(window.BP_NOSAVE?['storage blocked']:[]).concat((window.bpErr||[]).slice(-3)),back:function(){view(false)}});
     form.querySelector('.rp-send').classList.add('primary'); form.querySelector('.rp-copy').classList.add('secondary'); form.querySelector('.rp-back').classList.add('secondary'); }
   function shut(){ if(!dlg.classList.contains('open'))return false; dlg.classList.remove('open'); view(false); return true; }
   window.shutContact=shut;
   face.addEventListener('click',function(e){ e.preventDefault(); e.stopImmediatePropagation(); dlg.querySelector('.bpAt').textContent=AT?document.title+' \u00b7 '+word().at.replace('{at}',hgReportDate(AT,'day')):''; dlg.classList.add('open'); },true);
   dlg.addEventListener('click',function(e){
     var go=e.target.closest('[data-go]');
-    if(go){ var l=document.createElement('a'); var k=go.getAttribute('data-go'); l.href=k==='shop'?'SHOP':(k==='mail'?'mailto:':'https://')+go.textContent; l.target='_blank'; l.rel='noopener'; document.body.appendChild(l); l.click(); l.remove(); return; }
+    if(go){ var l=document.createElement('a'); var k=go.getAttribute('data-go'); if(k==='shop'&&window.bpShop)return leave(); l.href=k==='shop'?'SHOP':(k==='mail'?'mailto:':'https://')+go.textContent; l.target='_blank'; l.rel='noopener'; document.body.appendChild(l); l.click(); l.remove(); return; }
     if(!e.target.isConnected)return;
     if(e.target.closest('.bug'))return view(true);
     if(e.target===dlg||(e.target.closest('button')&&!form.contains(e.target)))shut();
   });
   document.addEventListener('keydown',function(e){ var t=e.target; if(e.key==='Enter'&&t&&t.closest&&t.closest('#arcadeFace,[data-go]')){ e.preventDefault(); t.closest('#arcadeFace,[data-go]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); } });
   window.addEventListener('keydown',function(e){ if(e.key==='Escape'&&shut())e.stopImmediatePropagation(); },true);
-  if(window.parent===window)window.addEventListener('popstate',function(e){
+  if(!inner)window.addEventListener('popstate',function(e){
     var f=document.querySelector('#otherWorld iframe'), w=f&&f.contentWindow, hit=shut();
     try{ hit=(w&&w.shutContact&&w.shutContact())||hit; }catch(x){}
-    if(hit){ e.stopImmediatePropagation(); try{history.pushState({bp:1},'')}catch(x){} }
+    if(hit){ e.stopImmediatePropagation(); try{history.pushState({bp:1},'')}catch(x){} return; }
+    // 첫 화면에서 더 돌아갈 데가 없으면 진열장으로
+    if(window.bpShop&&document.querySelector('#titleDlg.open')&&!document.querySelector('#pickDlg.open')){ e.stopImmediatePropagation(); leave(); }
   });
+  if(window.bpShop&&!inner)addEventListener('message',function(e){if(e.data&&e.data.__shop==='back'&&e.source===window.parent)dispatchEvent(new PopStateEvent('popstate',{state:null}))});
 })();
 '''
 # 시작 단추. 게임 코드는 파일 맨 뒤에 있어서, 준비되기 전이나 실패했을 때도 단추는 멀쩡해 보였다.
@@ -167,7 +175,7 @@ WAIT_WORDS = {
     'ko': {'wait': '불러오는 중…', 'gl': '여기서는 3D 화면이 나오지 않습니다. 이 파일을 다른 브라우저로 열어 주세요.', 'old': '이 브라우저에서는 게임이 돌아가지 않습니다. 이 파일을 다른 브라우저로 열어 주세요.', 'cut': '파일이 끝까지 받아지지 않았습니다. 다시 받아 주세요.'},
     'ja': {'wait': '読み込み中…', 'gl': 'ここでは3D画面を表示できません。このファイルを別のブラウザで開いてください。', 'old': 'このブラウザではゲームが動きません。このファイルを別のブラウザで開いてください。', 'cut': 'ファイルが最後までダウンロードされていません。もう一度ダウンロードしてください。'},
     'en': {'wait': 'Loading…', 'gl': '3D graphics do not work here. Please open this file in another browser.', 'old': 'The game cannot run in this browser. Please open this file in another browser.', 'cut': 'The file was not downloaded completely. Please download it again.'},
-    'zh-Hans': {'wait': '加载中…', 'gl': '这里显示不了 3D 画面。请用别的浏览器打开这个文件。', 'old': '这个浏览器运行不了游戏。请用别的浏览器打开这个文件。', 'cut': '文件没有下载完整，请重新下载。'},
+    'zh-Hans': {'wait': '加载中…', 'gl': '这里显示不了 3D 画面。请用别的浏览器打开这个文件。', 'old': '这个浏览器运行不了游戏。请用别的浏览器打开这个文件。在微信里打开的话，先点右上角「···」→「用其他应用打开」，再选浏览器。', 'cut': '文件没有下载完整，请重新下载。'},
     'zh-Hant': {'wait': '載入中…', 'gl': '這裡顯示不了 3D 畫面。請用別的瀏覽器打開這個檔案。', 'old': '這個瀏覽器無法執行遊戲。請用別的瀏覽器打開這個檔案。', 'cut': '檔案沒有下載完整，請重新下載。'},
 }
 WAIT_CSS = '#startBtn:disabled{opacity:.45;filter:grayscale(1);box-shadow:none;transform:none;cursor:default}.bpWait{margin:10px 2px 0;font-size:14px;font-weight:700;line-height:1.5;color:#7a5a40;overflow-wrap:anywhere}.bpWait.bad{color:#b5321c}\n'
@@ -186,7 +194,7 @@ WAIT_JS = """
   if(window.MutationObserver)new MutationObserver(function(){lang=tag(document.documentElement.lang)||lang;show(why)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   addEventListener('error',function(e){if(e.message&&why==='wait')show('old')});
   addEventListener('unhandledrejection',function(){if(why==='wait')show('old')});
-  document.addEventListener('DOMContentLoaded',function(){if(!window.bpRan&&why==='wait')show('cut')});
+  document.addEventListener('DOMContentLoaded',function(){if(!window.bpRan&&why==='wait')show(document.getElementById('bp-end')?'old':'cut')});
 })();
 """.replace('WORDS', json.dumps(WAIT_WORDS, ensure_ascii=False))
 # 폰의 뒤로 가기. 방문 기록을 쓰지 않으니 CloseWatcher 로 받아서 게임이 듣던 신호로 바꿔 준다. 손을 한 번 댄 뒤부터 듣고, 두 번 잇달아 누르면 창이 닫힌다
@@ -194,10 +202,12 @@ BACK_JS = """
 (function(){
   if(!window.CloseWatcher||!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;
   var w=null, top=window; try{if(window.parent!==window&&window.parent.bpFile)top=window.parent}catch(e){}
-  addEventListener('pointerup',function(){
+  var esc=0; addEventListener('keydown',function(e){if(e.key==='Escape')esc=Date.now()},true); // 글자판의 Esc 도 같은 신호를 보낸다. 그것은 게임이 알아서 한다
+  var arm=function(){
     if(w)return;
-    try{w=new CloseWatcher();w.onclose=function(){w=null;top.dispatchEvent(new top.PopStateEvent('popstate',{state:null}))}}catch(e){w=null}
-  },true);
+    try{w=new CloseWatcher();w.onclose=function(){w=null;if(window.bpShop)setTimeout(arm,0);if(Date.now()-esc<300)return;top.dispatchEvent(new top.PopStateEvent('popstate',{state:null}))}}catch(e){w=null}
+  };
+  addEventListener('pointerup',arm,true); if(window.bpShop)arm();
 })();
 """
 # 옛날 엔진에 없는 함수
@@ -242,11 +252,11 @@ body>*:not(.bpOff):not(noscript){display:none!important}
 .bpOff a{display:block;margin:2px 0 16px;padding:14px;border-radius:14px;background:#ff7550;color:#fff;font-size:17px;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 4px 0 #c94a2f}
 </style>'''
 OFF = [
-    ('zh-Hans', '这里只是预览，游戏不会动。<br>安卓：请用浏览器打开这个文件。<br>iPhone：先装免费的 Documents，再用它打开。'),
-    ('ko', '지금은 미리보기라 게임이 움직이지 않습니다.<br>안드로이드: 이 파일을 브라우저로 여세요.<br>아이폰: 무료 앱 Documents를 깔고 그 앱으로 여세요.'),
-    ('en', "This is only a preview, so the game won't run.<br>Android: open this file in a browser.<br>iPhone: get the free app Documents and open it there."),
-    ('ja', 'これはプレビューなので、ゲームは動きません。<br>Android：このファイルをブラウザで開いてください。<br>iPhone：無料アプリの Documents を入れて、それで開いてください。'),
-    ('zh-Hant', '這裡只是預覽，遊戲不會動。<br>Android：請用瀏覽器打開這個檔案。<br>iPhone：先安裝免費的 Documents，再用它打開。'),
+    ('zh-Hans', '这里只是预览，游戏不会动。<br>微信：先点右上角「···」→「用其他应用打开」。<br>安卓：用浏览器打开这个文件。<br>iPhone · iPad：先装免费的 Documents，再用它打开。'),
+    ('ko', '지금은 미리보기라 게임이 움직이지 않습니다.<br>안드로이드: 이 파일을 브라우저로 여세요.<br>아이폰 · 아이패드: 무료 앱 Documents를 깔고 그 앱으로 여세요.'),
+    ('en', "This is only a preview, so the game won't run.<br>Android: open this file in a browser.<br>iPhone · iPad: get the free app Documents and open it there."),
+    ('ja', 'これはプレビューなので、ゲームは動きません。<br>Android：このファイルをブラウザで開いてください。<br>iPhone・iPad：無料アプリの Documents を入れて、それで開いてください。'),
+    ('zh-Hant', '這裡只是預覽，遊戲不會動。<br>Android：請用瀏覽器打開這個檔案。<br>iPhone · iPad：先安裝免費的 Documents，再用它打開。'),
 ]
 
 
@@ -428,6 +438,7 @@ t.t = (t.t[:i] + '<script>' + SAVE_JS + '</script>\n<script id="bp-bin">' + safe
        + '<script type="application/json" id="bp-utopia">' + json.dumps(u.t, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
        + '<script type="text/plain" id="bp-joy">' + raw('joy-78-a4414d.mp3') + '</script>\n'
        + '<script>' + SNAP + '</script>\n<script id="bp-main">' + t.t[i + len('<script>'):])
+i = t.t.rindex('</body>'); t.t = t.t[:i] + '<i id="bp-end" hidden></i>\n' + t.t[i:]  # 파일이 끝까지 왔는지 보는 표시
 
 t.t = lower_page(t.t)
 left = re.sub(r'data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+', '', t.t + u.t)

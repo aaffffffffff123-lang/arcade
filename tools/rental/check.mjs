@@ -46,4 +46,32 @@ export async function check(file, { block = false } = {}) {
   }
   return [...new Set(bad)];
 }
-if (process.argv[1] && process.argv[1].endsWith('check.mjs')) for (const f of process.argv.slice(2)) console.log(f.split('/').pop(), JSON.stringify(await check(f, { block: f.endsWith('block-puzzle.html') })));
+// 게임이 전부 든 대여점 파일을 열어 본다. 진열장이 다 차려지는지, 게임을 골라 열고 「다른 게임 하기」로 돌아올 수 있는지.
+// 한 번은 그냥, 한 번은 저장이 막힌 채로, 한 번은 srcdoc 를 막는 앱처럼, 한 번은 안쪽 창을 지워 버리는 앱처럼(그때는 이 문서가 통째로 게임이 된다)
+export async function checkShop(file, ids = ['whale', 'block-puzzle']) {
+  const bad = [];
+  for (const way of ['file', 'nostore', 'barred', 'gone']) {
+    const browser = await chromium.launch({ executablePath: EXE, args: ARGS });
+    try {
+      const page = await (await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' })).newPage();
+      page.on('pageerror', e => bad.push(`${way} 오류: ${String(e.stack || e).replace(/\s+/g, ' ').slice(0, 240)}`)); page.on('crash', () => bad.push(`${way} 화면이 죽음`));
+      page.on('request', r => { if (!/^(data|blob|about|file):/.test(r.url())) bad.push(`${way} 바깥 요청: ${r.url().slice(0, 120)}`); });
+      if (way === 'nostore') await page.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('no', 'SecurityError'); } }); });
+      if (way === 'barred') await page.addInitScript(() => { Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', { configurable: true, get() { return ''; }, set() { } }); });
+      if (way === 'gone') await page.addInitScript(() => { new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.tagName === 'IFRAME') n.remove(); }))).observe(document, { childList: true, subtree: true }); });
+      const wait = (f, ms) => page.waitForFunction(f, null, { timeout: ms }), shelf = () => wait(() => window.__shop && !/still|play/.test(document.documentElement.className) && document.querySelector('#shelf [role=button]'), 90000);
+      const game = () => page.frames().find(f => f.parentFrame() === page.mainFrame()) || page.mainFrame();
+      await page.goto('file://' + file, { waitUntil: 'commit' }); await shelf(); await page.waitForLoadState('domcontentloaded');
+      const lost = await page.evaluate(() => window.RENTAL_PACKS.filter((p, i) => window.__shop.state(p.id) !== 'here' || !document.querySelectorAll('#shelf [role=button]')[i]).map(p => p.id)); if (lost.length) bad.push(`${way} 빠진 게임: ${lost.join(' ')}`);
+      for (const id of ids) {
+        const cell = page.locator('#shelf [role=button]').nth(await page.evaluate(id => window.RENTAL_PACKS.findIndex(p => p.id === id), id)); await cell.scrollIntoViewIfNeeded(); await cell.tap(); await page.locator('#dealButtons .play').tap(); let ok = false;
+        for (let i = 0; i < 240 && !ok; i++) { await page.waitForTimeout(250); ok = await game().evaluate(() => { const b = document.querySelector('#startBtn'); if (window.bpErr) return !!b && !b.disabled; const P = window.__pack; return !!(P && P.main && P.main() && P.main().document.body && P.main().document.body.childElementCount); }).catch(() => false); }
+        if (!ok) { bad.push(`${way} ${id} 안 열림`); break; }
+        await page.waitForTimeout(1500); await game().evaluate(() => { if (window.bpErr) { document.querySelector('#arcadeFace').click(); document.querySelector('#contactDlg [data-go=shop]').click(); } else { window.__pack.card(true); [document, ...[...document.documentElement.children].map(e => e.shadowRoot).filter(Boolean)].map(d => d.querySelector('.pk-more')).find(Boolean).click(); } }).catch(() => { });
+        await shelf().catch(() => bad.push(`${way} ${id} 에서 못 돌아옴`));
+      }
+    } catch (e) { bad.push(`${way} ${e.message.slice(0, 200)}`); } finally { await browser.close(); }
+  }
+  return [...new Set(bad)];
+}
+if (process.argv[1] && process.argv[1].endsWith('check.mjs')) for (const f of process.argv.slice(2)) console.log(f.split('/').pop(), JSON.stringify(f.endsWith('rental-shop.html') ? await checkShop(f) : await check(f, { block: f.endsWith('block-puzzle.html') })));

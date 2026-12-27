@@ -1,0 +1,109 @@
+/* 게임이 전부 든 대여점 파일(rental-shop.html)에서만 쓰는 코드. 문서 뒤쪽에 눌러 담아 둔 게임을 꺼내 이 창 안에서 바로 연다. 바깥에는 아무것도 요청하지 않는다.
+   진열장(rental/index.html)은 window.__shop 의 state · play · save 를 쓰고, 게임 쪽(shell.js, block-puzzle.py)은 제 창의 window.__shop 에 있는 note · leave · again 을 쓰고 { __shop: 'back' } 을 듣는다.
+   게임이 든 창과는 postMessage 로만 주고받는다. 파일을 가두어 놓고 보여 주는 앱에서는 안쪽 창을 들여다볼 수 없어도 이 말은 오간다. */
+import { inflateSync } from 'fflate';
+
+(function () {
+  var D = document, W = window, H = D.documentElement, S = W.__shop = {}, rest = {}, mem = {}, now = '', el = null, turn = 0, up = false, before = null, ear = null;
+  var read = function (t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }, name = function (o) { try { W.name = JSON.stringify(o); } catch (e) { } }, copy = function (o) { return JSON.parse(JSON.stringify(o)); };
+  // 처음의 안내 화면으로 돌아간다. no 는 여기서는 게임이 안 돌아간다는 것, cut 은 파일이 끝까지 안 왔다는 것
+  var fail = function () { H.classList.add('still'); D.getElementById('still').setAttribute('data-s', D.getElementById('end') ? 'no' : 'cut'); };
+
+  // ── 게임 꺼내기 ─────────────────────────────────
+  var box = function (id) { return D.querySelector('script[data-g="' + id + '"]'); };
+  // 게임이 여기까지 왔는지. here 왔다   coming 아직 읽는 중   cut 파일이 중간에 끊겨서 못 왔다
+  S.state = function (id) { var b = box(id); return b && b.textContent.length === +b.getAttribute('data-n') ? 'here' : D.readyState === 'loading' ? 'coming' : 'cut'; };
+  var text = function (id) {
+    var s = atob(box(id).textContent), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return new TextDecoder().decode(inflateSync(a));
+  };
+  // 게임 하나만 따로 파일로 받기
+  S.save = function (id) {
+    var a = D.createElement('a'), u = URL.createObjectURL(new Blob([text(id)], { type: 'text/html' })); a.href = u; a.download = id + '.html'; a.style.display = 'none'; D.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 120000);
+  };
+
+  // ── 저장 ───────────────────────────────────────
+  // 저장이 되는 브라우저에서는 게임이 저마다 저장한다. 안드로이드에서 받은 파일을 바로 열면 브라우저가 저장을 막으므로, 그때는 게임마다의 기록을 여기 들고 있는다.
+  // 다른 앱에 갔다 와서 창이 새로 불려도 하던 게임이 이어지게 창 이름에 적어 둔다
+  var tell = function (more) { var o = { shop: 1, rest: rest, mem: mem }; if (now) { o.pk = now; o.bp = 1; o.d = rest[now] || {}; } for (var k in more || {}) o[k] = more[k]; name(o); };
+  S.note = function (d) { if (now) rest[now] = copy(d); tell(); };
+  S.store = {
+    getItem: function (k) { try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; } },
+    setItem: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); tell(); } },
+    removeItem: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; tell(); } }
+  };
+
+  // ── 게임 열기 ───────────────────────────────────
+  // 여는 방법 세 가지. 안 되면 다음 것으로 넘어가고, 한 번 막힌 방법은 다시 쓰지 않는다(shell.js 와 같다).
+  //   0  화면을 덮는 창에 글을 통째로 맡긴다(srcdoc)   1  빈 창에 글을 써 넣는다   2  창 없이 이 문서를 통째로 게임으로 바꾼다. 돌아올 때는 파일을 새로 부른다
+  var way = 0, MARK = '<script>(' + function (s) {
+    var say = function (k, d) { window.parent.postMessage({ __shop: k, d: d }, '*'); }; window.__shop = { note: function (d) { say('note', d); }, leave: function (d) { say('leave', d); }, again: function (d) { say('again', d); } };
+    say('up'); s.parentNode.removeChild(s);
+  } + ')(document.currentScript)<\/script>';
+  W.addEventListener('message', function (e) { var m = e.data; if (el && m && e.source === el.contentWindow && /^(up|note|leave|again)$/.test(m.__shop)) S[m.__shop](m.d); });
+  var chunks = function (d, h, go) {
+    var at = 0; (function more() {
+      if (!go()) return; var cut = h.indexOf('<\/script>', at + 200000), end = cut < 0 ? h.length : cut + 9; d.write(h.slice(at, end)); at = end;
+      if (at < h.length) setTimeout(more, 0); else d.close();
+    })();
+  };
+  var whole = function (h) {
+    if (D.readyState === 'loading') { var n = turn; return setTimeout(function () { if (n === turn) whole(h); }, 100); }
+    way = 2; S.whole = true; if (el) el.remove(); el = null; try { D.open(); } catch (e) { S.whole = false; return fail(); }
+    chunks(D, h, function () { return true; });
+  };
+  var put = function (h, tag) {
+    var n = ++turn, t = Date.now(); up = false; if (way > 1) return whole(h);
+    if (el) el.remove(); el = D.createElement('iframe'); el.id = 'play'; el.name = tag; el.allowFullscreen = true; el.title = D.title;
+    el.setAttribute('allow', 'autoplay *; fullscreen *; gamepad *; accelerometer *; gyroscope *; clipboard-write *; screen-wake-lock *');
+    var m = /<head[^>]*>/i.exec(h), page = h.slice(0, m.index + m[0].length) + MARK + h.slice(m.index + m[0].length); if (!way) el.srcdoc = page; D.body.appendChild(el);
+    var look = function () {
+      if (n !== turn || up) return; var on = !!el && H.contains(el), at = ''; try { at = el.contentDocument.URL; } catch (e) { } // 가둔 곳에서는 주소를 못 본다
+      if (on && Date.now() - t < (way ? 3000 : at === 'about:srcdoc' ? 8000 : at ? 2500 : 6000)) return setTimeout(look, 200);
+      way = on && at ? way + 1 : 2; put(h, tag);
+    };
+    if (way) setTimeout(function () { try { el.contentDocument.open(); chunks(el.contentDocument, page, function () { return n === turn; }); } catch (e) { } look(); }, 0); else setTimeout(look, 200);
+  };
+  // 게임이 돌기 시작했다. 진열장을 치우고 화면을 넘긴다. 확대와 주소창 색은 게임이 정한 대로 한다
+  S.up = function () {
+    up = true; if (before) return hear();
+    before = { y: W.pageYOffset, title: D.title, metas: [] }; H.classList.add('play'); D.title = S.title || D.title;
+    ['viewport', 'theme-color'].forEach(function (k) { var m = D.querySelector('meta[name="' + k + '"]'); if (!m) return; before.metas.push([m, m.content]); if (S.metas[k]) m.content = S.metas[k]; });
+    try { el.focus(); el.contentWindow.focus(); } catch (e) { } hear(); if (S.opened) S.opened();
+  };
+  S.play = function (id, more) {
+    var h = text(id); now = id; S.metas = {}; ['viewport', 'theme-color'].forEach(function (k) { var m = new RegExp('<meta name="' + k + '" content="([^"]*)"').exec(h.slice(0, 300000)); if (m) S.metas[k] = m[1]; });
+    tell(more);
+    var o = { pk: id, bp: 1, d: rest[id] || {} }; for (var k in more || {}) o[k] = more[k]; put(h, JSON.stringify(o));
+  };
+  // 게임 안에서 부르는 것. 진열장으로 돌아간다
+  S.leave = function (d) {
+    if (d) rest[now] = copy(d); var id = now; now = ''; tell(); turn++;
+    if (S.whole) return location.reload();
+    var old = el; el = null; H.classList.remove('play'); if (before) { D.title = before.title; before.metas.forEach(function (m) { m[0].content = m[1]; }); W.scrollTo(0, before.y); before = null; }
+    if (ear) { try { ear.destroy(); } catch (e) { } ear = null; }
+    setTimeout(function () { if (old) old.remove(); }, 0); // 지우는 창 안에서 부른 것이라 한 박자 쉬고 지운다
+    if (S.closed) S.closed(id);
+  };
+  // 게임이 다른 화면으로 옮겨 가려고 저를 처음부터 다시 열어 달라는 것
+  S.again = function (more) { more = copy(more); rest[now] = more.d; if (S.whole) { tell(more); return location.reload(); } var id = now; setTimeout(function () { S.play(id, more); }, 0); };
+  // 폰의 뒤로 가기. 초점이 게임 창에 있으면 게임이 듣고, 이 문서에 남아 있으면 여기서 듣고 게임에 넘긴다
+  var hear = function () {
+    if (ear || !W.CloseWatcher || !W.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+    try { ear = new CloseWatcher(); ear.onclose = function () { ear = null; if (!now) return; try { el.contentWindow.postMessage({ __shop: 'back' }, '*'); el.focus(); } catch (e) { } setTimeout(function () { if (now) hear(); }, 0); }; } catch (e) { ear = null; }
+  };
+
+  // ── 처음 ───────────────────────────────────────
+  // 첫 게임이 읽히면 안내 화면이 한 번 그려진 다음 진열장을 꾸민다. 스크립트를 막거나 읽다가 멈추는 앱에서는 안내 화면이 그대로 남는다. 나머지 게임은 그 뒤로도 읽힌다
+  var named = read(W.name), start = function () {
+    if (named.shop && named.pk && S.state(named.pk) === 'coming') return setTimeout(start, 150); // 하던 게임이 읽히기를 기다린다
+    if (named.shop) { rest = named.rest || {}; mem = named.mem || {}; if (named.pk) rest[named.pk] = named.d || {}; }
+    try { S.shelf(); } catch (e) { if (W.console) console.error(e); return fail(); }
+    H.classList.remove('still');
+    if (named.shop && named.pk && S.state(named.pk) === 'here') S.resume(named.pk, named.go ? { d: named.d, go: named.go, trail: named.trail, way: named.way } : null); else if (named.shop) tell();
+  };
+  var gone = false, once = function () { if (!gone) { gone = true; start(); } };
+  S.go = function () { if (W.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(once, 0); }); setTimeout(once, 400); };
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', S.go); else S.go();
+})();

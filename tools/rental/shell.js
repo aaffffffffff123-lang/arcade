@@ -17,6 +17,8 @@
   };
   var uri = function (k) { return cache[k] || (cache[k] = isText(k) ? 'data:' + mime(k) + ';charset=utf-8,' + encodeURIComponent(text(k)) : 'data:' + mime(k) + ';base64,' + pack[k].textContent); };
   var home = new URL(C.base), frames = [], trail = [], fingers = 0, rest = 0, P;
+  // 게임이 전부 든 대여점 파일(shop.js)에서 고른 것이면 그 진열장. 이 파일 하나만 연 것이면 없다
+  var shop = window.__shop || null;
   // 태그 안에 넣을 글. 코드 속에 닫는 태그가 들어 있으면 거기서 끊긴다
   var tame = function (s) { return s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'); };
   var page = function (k) {
@@ -76,7 +78,7 @@
     })();
     setTimeout(function () { if (f.n === n && !f.up) { dress(); say('old'); } }, 5000);
   };
-  var again = function (to) { try { window.name = JSON.stringify({ pk: C.id, d: kept.d, go: to, trail: trail, way: 2 }); } catch (e) { } leaving = true; location.reload(); };
+  var again = function (to) { if (shop) { leaving = true; return shop.again({ d: kept.d, go: to, trail: trail, way: 2 }); } try { window.name = JSON.stringify({ pk: C.id, d: kept.d, go: to, trail: trail, way: 2 }); } catch (e) { } leaving = true; location.reload(); };
   // 게임으로 바뀐 문서 위에 구석 얼굴과 알림판을 도로 얹는다. 게임의 모양과 섞이지 않게 따로 막아 둔다
   var host = null, css = D.querySelector('head style').textContent, dress = function () {
     if (!P.whole || host && D.documentElement.contains(host)) return; host = host || D.createElement('div');
@@ -105,7 +107,7 @@
       if (!k || k.slice(-1) === '/') k += 'index.html';
       if (has(k)) return k; if (P.notes.length < 200 && !/^arcade\//.test(k)) P.note('missing', k); return null;
     },
-    boot: function (W) { var f = entry(W); if (f) { f.depth = 0; f.up = true; W.__pkid = C.id; } return f; },
+    boot: function (W) { var f = entry(W); if (f) { f.depth = 0; f.up = true; W.__pkid = C.id; deaf(W); } return f; },
     main: function () { return win(first()); },
     text: text, bytes: bytes, uri: uri, mime: mime, sheets: C.sheets || {}, sheet: function (k) { return text(k).replace(/@@F:([^@]+)@@/g, function (m, f) { return uri(f); }); },
     blob: function (k, W) { var c = W.__blobs || (W.__blobs = {}); return c[k] || (c[k] = W.URL.createObjectURL(new W.Blob([isText(k) ? text(k) : bytes(k, W)], { type: mime(k) }))); },
@@ -133,6 +135,7 @@
         var name = function () { if (d.title) D.title = d.title; }; name(); try { new MutationObserver(name).observe(d.head, { childList: true, subtree: true, characterData: true }); } catch (e) { }
         try { f.el.focus(); W.focus(); } catch (e) { }
       }
+      watch();
       if (C.gl && !P.gl) { P.gl = 1; var c = D.createElement('canvas'), g = null; try { g = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { } if (!g) say('gl'); else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
     },
     store: function (k) { P.boxed = true; return boxes[k] || (boxes[k] = box(k)); }
@@ -157,7 +160,7 @@
     });
   };
   var pack1 = function () { return JSON.stringify({ pk: C.id, d: kept.d }); };
-  var leaving = false, note = function () { if (P.boxed && !leaving) try { window.name = pack1(); } catch (e) { } };
+  var leaving = false, note = function () { if (!P.boxed || leaving) return; if (shop) return shop.note(kept.d); try { window.name = pack1(); } catch (e) { } };
   // 저장이 되는 브라우저에서 기록이 든 파일을 열었을 때: 여기에 아직 기록이 없을 때만 옮겨 담는다
   if (filed) try { var ks = Object.keys(filed.d), any = ks.some(function (k) { return localStorage.getItem(k) !== null; }); if (!any) ks.forEach(function (k) { localStorage.setItem(k, filed.d[k]); }); } catch (e) { }
   // 새 파일은 지금 문서의 뼈대에 기록만 바꿔 끼워 만든다
@@ -193,10 +196,13 @@
   // 오류 신고. 그때까지 난 오류와 못 찾은 파일을 같이 적는다
   var form = function (on) {
     var a = dlg.querySelector('.pk-main'), b = dlg.querySelector('.pk-form'), w = C.words[lang()]; a.hidden = !!on; b.hidden = !on; if (!on) { b.textContent = ''; return; }
-    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back, help: w.help }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, more: (P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
+    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back, help: w.help }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, more: (shop ? ['in rental-shop file'] : []).concat(P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
   };
+  var leave = function () { if (leaving) return; leaving = true; shop.leave(P.boxed ? kept.d : null); };
+  if (shop) dlg.querySelector('.pk-more').setAttribute('data-w', 'other');
   dlg.addEventListener('click', function (e) {
     if (e.target.closest('.pk-bug')) return form(true);
+    if (shop && e.target.closest('.pk-more')) return leave();
     var g = e.target.closest('[data-go]'); if (g) return link(C.links[g.getAttribute('data-go')]);
     if (e.target.closest('.pk-save')) { var n = saveCopy(), p = dlg.querySelector('.pk-saved'); p.textContent = C.words[lang()].saved.replace('{file}', n); p.hidden = false; return; }
     if (e.target === dlg || e.target.closest('.pk-shut')) card(false);
@@ -204,22 +210,29 @@
   // 이 문서 전체에 걸어 두는 일. 문서를 게임으로 바꾸면 풀리므로 그때 다시 건다
   var hear = function () {
     addEventListener('pagehide', note); addEventListener('beforeunload', note); D.addEventListener('visibilitychange', function () { if (D.hidden) note(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) card(false); });
+    addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; P.esc = Date.now(); if (!dlg.hidden) card(false); });
+    if (shop) addEventListener('message', function (e) { if (e.data && e.data.__shop === 'back' && e.source === window.parent) back(); });
   };
   hear();
   P.card = card; P.saveCopy = saveCopy; P.saying = function () { return bar.hidden ? '' : bar.textContent; };
   var face = D.getElementById('pk-face'); if (face) face.addEventListener('click', function () { card(true); });
 
   // ── 폰의 뒤로 가기 ─────────────────────────────
-  // 방문 기록을 쌓지 않으므로 CloseWatcher 로 받는다. 돌아갈 데가 있을 때만 듣는다
-  var cw = null, watch = function () {
-    if (cw || !window.CloseWatcher || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
-    var f = first(); if (dlg.hidden && !trail.length && !(f && f.depth > 0)) return;
-    try { cw = new CloseWatcher(); cw.onclose = function () { cw = null; if (!dlg.hidden) return card(false); var g = first(); if (!(g && g.back && g.back())) P.back(); }; } catch (e) { cw = null; }
+  // 방문 기록을 쌓지 않으므로 CloseWatcher 로 받는다. 크롬은 지금 만지고 있는(초점이 있는) 창에 걸어 둔 것만 듣는다. 그래서 게임이 든 창에도 하나씩 걸어 둔다.
+  // 돌아갈 데가 있을 때만 듣는다. 대여점 파일 안에서는 언제나 진열장으로 돌아갈 수 있다. 글자판의 Esc 도 같은 신호를 보내는데, 그것은 게임이 알아서 한다
+  var back = function () { if (!dlg.hidden) return card(false); var g = first(); if (g && g.back && g.back() || P.back()) return; if (shop) leave(); };
+  var ears = [], deaf = function (W) { ears = ears.filter(function (e) { if (W && e.W !== W) return true; try { e.w.destroy(); } catch (x) { } return false; }); };
+  var watch = function () {
+    if (!window.CloseWatcher || !window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+    var f = first(), on = !dlg.hidden || trail.length || f && f.depth > 0 || shop;
+    if (!on) return deaf();
+    [window].concat(frames.filter(function (f) { return f.up; }).map(win)).forEach(function (W) {
+      if (!W || ears.some(function (e) { return e.W === W; })) return;
+      try { var w = new W.CloseWatcher(), e = { W: W, w: w }; w.onclose = function () { ears = ears.filter(function (x) { return x !== e; }); if (!(Date.now() - P.esc < 300)) back(); setTimeout(watch, 0); }; ears.push(e); } catch (x) { }
+    });
   };
-
   window.__packReady = true;
   // 창 없이 돌다가 다른 화면으로 옮겨 가려고 파일을 새로 부른 것이면 거기서 이어 간다
-  var go = named && named.go; if (named && named.way === 2) { way = 2; trail = named.trail || []; try { window.name = JSON.stringify({ pk: C.id, d: kept.d, way: 2 }); } catch (e) { } }
+  var go = named && named.go; if (named && named.way === 2) { way = 2; trail = named.trail || []; if (shop) shop.note(kept.d); else try { window.name = JSON.stringify({ pk: C.id, d: kept.d, way: 2 }); } catch (e) { } }
   open(go && go.url ? go : { url: C.base + (C.start || '') });
 })();

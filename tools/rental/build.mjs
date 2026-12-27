@@ -6,6 +6,7 @@
 //   node build.mjs --dry            만들어 보기만 하고 안 올린다 (rental/ 안의 진열장 파일은 고쳐 놓지만 커밋하지 않는다)
 //
 // 새로 묶은 파일은 크롬으로 열어 보고(check.mjs) 문제가 없을 때만 바꿔 올린다. 문제가 있으면 전에 올린 파일이 그대로 남는다.
+// 끝으로 게임을 전부 넣은 대여점 파일(rental-shop.html, shop.mjs)을 만든다. 게임이 하나라도 새로 올라갔거나 진열장이 바뀌었으면 다시 묶는다.
 // 릴리스를 처음 만드는 것은 사람이 한다: Actions → 대여점 파일 → Run workflow. 그 전에는 예약으로 돌아도 아무것도 하지 않는다.
 // 오락실 목록(arcade/index.html 의 GAMES)에 새 게임이 들어오면 파일을 묶어 올리고, 팩 그림을 그려(art.mjs) 진열장(rental/packs.js)에 놓고 커밋한다. 목록에서 빠진 게임은 진열장에서도 뺀다.
 // 묶는 방법이 유별난 게임은 games.json 에 적는다.
@@ -17,7 +18,7 @@ import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { check } from './check.mjs';
+import { check, checkShop } from './check.mjs';
 import { art } from './art.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ARCADE = path.resolve(HERE, '../..'), OWNER = 'aaffffffffff123-lang', REPO = `${OWNER}/arcade`, TAG = 'rental';
@@ -41,21 +42,23 @@ const tool = sum(['pack.mjs', 'fonts.mjs', 'inner.js', 'shell.js', 'shell.css', 
 const conf = JSON.parse(fs.readFileSync(path.join(HERE, 'games.json'), 'utf8')), now = { ...had }, up = [], same = [], failed = [];
 // 릴리스 화면에 보이는 글. 파일의 「다른 게임 받기」가 이 화면을 연다
 const names = (0, eval)(`(()=>{${read('messages.js')};return arcadeMessages})()`), name = (l, id) => (names[l] || {})['game.' + id] || names.ko['game.' + id] || id, link = f => `https://github.com/${REPO}/releases/download/${TAG}/${f}.html`, notes = path.join(OUT, 'release.md');
-const write = ids => fs.writeFileSync(notes, `### [租碟店文件 · 대여점 파일 · Shop file](${link('rental-shop')})
+const weight = () => { const b = (now['rental-shop'] || {}).bytes; return b > 1e7 ? ` (${Math.round(b / 1048576)} MB)` : ''; };
+const write = ids => fs.writeFileSync(notes, `### [租碟店文件 · 대여점 파일 · Shop file](${link('rental-shop')})${weight()}
 
-在租碟店文件里可以看着图片选游戏。每个游戏是一个文件，下载一次，以后没有网也能玩。
+全部游戏都在这一个文件里。下载一次，以后没有网也能玩。只想要一个游戏的话，点下面表格里的名字。
 
+- 微信：先点右上角「···」→「用其他应用打开」。
 - 安卓：点下载好的文件，用浏览器打开。
 - iPhone · iPad：先装免费的 [Documents](https://apps.apple.com/app/id364901807)，再用它打开下载好的文件。
 - 电脑：双击下载好的文件。
 
-한 번 받아 두면 인터넷이 없어도 됩니다.
+게임이 전부 이 파일 하나에 들어 있습니다. 한 번 받아 두면 인터넷이 없어도 됩니다. 하나만 받으려면 아래 표에서 이름을 누르세요.
 
 - 안드로이드: 받은 파일을 눌러 브라우저로 엽니다.
 - 아이폰 · 아이패드: 무료 앱 [Documents](https://apps.apple.com/app/id364901807)를 깔고, 받은 파일을 그 앱으로 엽니다.
 - 컴퓨터: 받은 파일을 두 번 누릅니다.
 
-Download it once and you can play without the internet.
+All the games are in this one file. Download it once and you can play without the internet. To get just one game, tap its name in the table below.
 
 - Android: Tap the downloaded file and open it in a browser.
 - iPhone · iPad: Get the free app [Documents](https://apps.apple.com/app/id364901807) and open the downloaded file in it.
@@ -89,14 +92,21 @@ const line = games.filter(g => !only.length || only.includes(g.id)); await Promi
 for (const g of games.filter(g => failed.includes(g.id))) { failed.splice(failed.indexOf(g.id), 1); console.log(`↻ ${g.id} 하나만 다시`); await one(g); } // 못 묶은 것은 다른 게임이 다 끝나 한가해진 뒤에 한 번 더
 
 // 진열장: 오락실 목록 차례대로, 파일이 올라간 게임만. 크기도 새로 묶은 것에 맞춘다
-const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.find(p => p.id === id) || {}).mb * 1048576) / 104857.6) / 10).toFixed(1), shelf = games.filter(g => onShelf.has(g.id)).map(g => g.id), text = read('rental/packs.js'), fresh = text.replace(/\[[\s\S]*\]/, () => `[\n${shelf.map(id => `  { id: '${id}', mb: ${mb(id)}, at: '${when[id]}' }`).join(',\n')}\n]`), came = shelf.filter(id => !packs.some(p => p.id === id)), gone = packs.map(p => p.id).filter(id => !shelf.includes(id));
+const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.find(p => p.id === id) || {}).mb * 1048576) / 104857.6) / 10).toFixed(1), shelf = games.filter(g => onShelf.has(g.id)).map(g => g.id), text = read('rental/packs.js'); let fresh = text.replace(/\[[\s\S]*\]/, () => `[\n${shelf.map(id => `  { id: '${id}', mb: ${mb(id)}, at: '${when[id]}' }`).join(',\n')}\n]`); const came = shelf.filter(id => !packs.some(p => p.id === id)), gone = packs.map(p => p.id).filter(id => !shelf.includes(id));
 if (fresh !== text) { fs.writeFileSync(path.join(ARCADE, 'rental/packs.js'), fresh); write(shelf); }
 
-// 대여점 파일
-const shop = sum(['shop.mjs', 'fonts.mjs'].map(f => path.join(HERE, f)).concat(['region.js', 'rental/index.html', 'rental/packs.js', 'rental/updates.js', 'rental/report.js', 'messages.js', 'game-i18n.js', 'assets/face.webp', 'assets/face-christmas.webp'].map(f => path.join(ARCADE, f)), fs.readdirSync(path.join(ARCADE, 'rental/packs')).sort().map(f => path.join(ARCADE, 'rental/packs', f))));
-if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== shop) try { const out = path.join(OUT, 'rental-shop.html'); console.log((await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, out], { cwd: HERE })).trim()); await send(out); now['rental-shop'] = { tool: shop, bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push('rental-shop'); } catch (e) { failed.push('rental-shop'); console.log(`✗ 대여점 파일을 못 묶었습니다. 전에 올린 파일을 그대로 둡니다\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }
+// 대여점 파일: 진열장과 게임을 전부 넣은 파일 하나. 이 파일의 크기도 packs.js 에 적는다(사이트의 단추에 나온다)
+const size = /\nwindow\.RENTAL_SHOP_MB = [\d.]+;/, inside = shelf.map(id => { const g = now[id] || {}; return [id, g.tool, g.content, g.at]; });
+const shop = crypto.createHash('sha256').update(sum(['shop.mjs', 'shop.js', 'fonts.mjs'].map(f => path.join(HERE, f)).concat(['region.js', 'rental/index.html', 'rental/updates.js', 'rental/report.js', 'messages.js', 'game-i18n.js', 'assets/face.webp', 'assets/face-christmas.webp'].map(f => path.join(ARCADE, f)), fs.readdirSync(path.join(ARCADE, 'rental/packs')).sort().map(f => path.join(ARCADE, 'rental/packs', f))))).update(fresh.replace(size, '')).update(JSON.stringify(inside)).digest('hex').slice(0, 16);
+if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== shop) try {
+  const out = path.join(OUT, 'rental-shop.html'), packed = path.join(os.tmpdir(), 'rental-games'); fs.rmSync(packed, { recursive: true, force: true }); fs.mkdirSync(packed);
+  const old = shelf.filter(id => !up.includes(id)); if (old.length) await run('gh', ['release', 'download', TAG, '-R', REPO, '-D', packed, ...old.flatMap(id => ['-p', `${id}.html`])]); for (const id of up) if (shelf.includes(id)) fs.copyFileSync(path.join(OUT, `${id}.html`), path.join(packed, `${id}.html`));
+  const said = await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, packed, out], { cwd: HERE }), ids = ['whale', 'block-puzzle'].filter(id => shelf.includes(id)); let bad = await checkShop(out, ids); if (bad.length) bad = await checkShop(out, ids); if (bad.length) throw new Error(bad.join('\n     '));
+  await send(out); const bytes = fs.statSync(out).size; now['rental-shop'] = { tool: shop, bytes, made: new Date().toISOString() }; up.push('rental-shop'); console.log(`${said.trim()}\n  ✓ 대여점 파일 ${dry ? '묶음' : '올림'}`);
+  const f = fresh.replace(size, `\nwindow.RENTAL_SHOP_MB = ${Math.round(bytes / 1048576)};`); if (f !== fresh) fs.writeFileSync(path.join(ARCADE, 'rental/packs.js'), fresh = f);
+} catch (e) { failed.push('rental-shop'); console.log(`✗ 대여점 파일을 못 묶었습니다. 전에 올린 파일을 그대로 둡니다\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }
 
-if (up.length || same.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
+if (up.length || same.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); write(shelf); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
 if (fresh !== text && !dry) try {
   const git = (...a) => run('git', ['-C', ARCADE, '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', ...a]), say = [came.length && `${came.map(id => name('ko', id)).join(', ')} 놓음`, gone.length && `${gone.map(id => name('ko', id)).join(', ')} 뺌`].filter(Boolean).join(', ') || '업데이트 날짜와 파일 크기 고침';
   await git('add', 'rental/packs.js', 'rental/packs'); await git('commit', '-m', `대여점 진열장: ${say}`);

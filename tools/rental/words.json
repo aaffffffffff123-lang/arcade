@@ -2,6 +2,7 @@
  "ko": {
   "title": "혐규오락실",
   "more": "다른 게임 받기",
+  "other": "다른 게임 하기",
   "save": "기록 저장",
   "saved": "새로 받은 {file} 파일을 열면 여기서 이어집니다.",
   "back": "돌아가기",
@@ -22,6 +23,7 @@
  "ja": {
   "title": "ヒョムギュのゲーセン",
   "more": "ほかのゲームをダウンロード",
+  "other": "ほかのゲームで遊ぶ",
   "save": "記録を保存",
   "saved": "新しく保存した {file} を開くと、ここから続けられます。",
   "back": "戻る",
@@ -42,6 +44,7 @@
  "en": {
   "title": "Hyeomgyu Arcade",
   "more": "Download more games",
+  "other": "Play another game",
   "save": "Save progress",
   "saved": "Open the new file {file} to continue from here.",
   "back": "Back",
@@ -62,12 +65,13 @@
  "zh-Hans": {
   "title": "Hyeomgyu 游戏厅",
   "more": "下载其他游戏",
+  "other": "玩其他游戏",
   "save": "保存进度",
   "saved": "下次打开新保存的 {file}，就能从这里继续。",
   "back": "返回",
   "wait": "加载中…",
   "gl": "这里显示不了 3D 画面。请用别的浏览器打开这个文件。",
-  "old": "这个浏览器运行不了游戏。请用别的浏览器打开这个文件。",
+  "old": "这个浏览器运行不了游戏。请用别的浏览器打开这个文件。在微信里打开的话，先点右上角「···」→「用其他应用打开」，再选浏览器。",
   "cut": "文件没有下载完整，请重新下载。",
   "far": "中国大陆打不开",
   "report": "反馈问题",
@@ -82,6 +86,7 @@
  "zh-Hant": {
   "title": "Hyeomgyu 電玩遊樂場",
   "more": "下載其他遊戲",
+  "other": "玩其他遊戲",
   "save": "儲存進度",
   "saved": "下次打開新儲存的 {file}，就能從這裡繼續。",
   "back": "返回",

@@ -31,3 +31,6 @@ window.RENTAL_PACKS = [
   { id: 'forklift', mb: 1.9, at: '2026-12-27 22:37' },
   { id: 'floor3', mb: 4.2, at: '2026-12-27 22:37' }
 ];
+
+// 게임이 전부 들어 있는 대여점 파일(릴리스의 rental-shop.html)의 크기. 이것도 저절로 고쳐집니다.
+window.RENTAL_SHOP_MB = 55;
