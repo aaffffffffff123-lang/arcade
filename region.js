@@ -29,7 +29,7 @@
 // try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
 // document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
 //
-// 이 코드는 한국 기기에서 이 파일이 올 때까지 게임을 세워 둡니다. HTML 이 큰 게임은 그동안 빈 화면이 길어지므로 셋째 줄(try)을 아래처럼 바꿔 둡니다. (belittle, jine, kcwf, selflove, whale)
+// 이 코드는 한국 기기에서 이 파일이 올 때까지 게임을 세워 둡니다. HTML 이 큰 게임은 그동안 빈 화면이 길어지므로 셋째 줄(try)을 아래처럼 바꿔 둡니다. (belittle, jine, selflove, whale)
 // 그러면 게임이 먼저 뜹니다. 막아야 하는 게임이면 처음 온 기기에서는 게임이 잠깐 보였다가 막히고, 그 게임 이름으로 표시(hg-gate-이름)를 남겨 다음부터는 먼저 확인합니다.
 //
 // try{k=k||!!localStorage.getItem('hg-gate-'+location.pathname.split('/')[1])}catch(e){}
@@ -52,6 +52,7 @@
     'jine',              // 지네 못 걷기
     'jockey-rider',      // 자키 라이더
     'lean-on-me',        // 기대기
+    'not-on-my-bridge',  // 생명의 다리
     'pigeon',            // 비둘기 게임
     'pull-together',     // 아슬아슬 인간 탑 쌓기
     'roach',             // 바퀴벌레
@@ -66,7 +67,8 @@
 
   // 한국에서는 한국판으로 여는 게임
   var MILD = [
-    'block-puzzle'       // 블록 퍼즐
+    'block-puzzle',      // 블록 퍼즐
+    'kcwf'               // 한국창작인복지재단
   ];
 
   var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 제작자 확인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
@@ -307,7 +309,7 @@
   /* ── 한국판에 덧대는 것 ───────────────────────────────── */
 
   // 들어가기 전에 샷다에 안내문을 붙여 먼저 보여 줍니다. 게임하는 내내 위쪽에는 작은 글상자가 떠 있습니다.
-  // 글상자 높이는 게임마다 --hg-sign-top 으로 옮길 수 있습니다.
+  // 글상자 자리는 게임마다 --hg-sign-top 과 --hg-sign-left 로 옮길 수 있습니다.
   function dress() {
     window.HG_MILD = true;
     try { if (window.parent !== window && window.parent.HG_MILD) return; } catch (e) {} // 게임 안에 들어 있는 페이지에는 바깥 것이 이미 떠 있습니다
@@ -368,7 +370,7 @@
     layer.id = 'hg-layer';
     // .999 는 가려진 부분을 브라우저가 건너뛰지 않게 하려는 값입니다. 1 이면 샷다가 움직이는 동안 뒤의 3D 화면이 잘려 보일 때가 있습니다.
     root.innerHTML = '<style>:host{all:initial}*{box-sizing:border-box}img{display:block;image-rendering:crisp-edges;image-rendering:pixelated}' +
-      '.sign{position:fixed;z-index:2147483646;top:var(--hg-sign-top,calc(6px + env(safe-area-inset-top)));left:calc(50% - 75px);width:150px;padding:5px 0 5px 6px;background:#fff;border:1px solid #000;pointer-events:none}' +
+      '.sign{position:fixed;z-index:2147483646;top:var(--hg-sign-top,calc(6px + env(safe-area-inset-top)));left:var(--hg-sign-left,calc(50% - 75px));width:150px;padding:5px 0 5px 6px;background:#fff;border:1px solid #000;pointer-events:none}' +
       '.shop{position:fixed;z-index:2147483647;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}' +
       '.door,.curtain,.wall,.shade,.bar,.paper{position:absolute}.door{overflow:hidden}.curtain{background-color:#cfd4d8;will-change:transform}.wall{background-color:#8f4636}.curtain,.wall{opacity:.999}.still .curtain,.still .wall{opacity:1}' +
       '.bar{left:0;right:0;height:15px;background:linear-gradient(#f4f6f7,#b9c0c5 22%,#868e94 62%,#3f464b 88%,#14181b)}' +
