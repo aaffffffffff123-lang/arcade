@@ -250,6 +250,13 @@ const WORDS = {
 
 // 파일은 깃허브 arcade 저장소의 릴리스(rental)에 있습니다. 진열할 팩의 차례와 크기는 packs.js 에 적습니다.
 const FROM = 'https://github.com/aaffffffffff123-lang/arcade/releases/download/rental/';
+// 똑같은 파일이 이 사이트의 /rental/ 에도 있습니다(20분마다 옮겨 놓습니다: aaffffffffff123-lang.github.io 저장소의 files.yml).
+// 깃허브는 로그인하지 않은 사람을 로그인 창으로 보내는 일이 있어서, 다운로드 단추는 이 사이트에 있는 것으로 받게 합니다.
+// 「링크 복사」는 이 사이트가 안 열리는 사람에게 보내는 주소라 늘 깃허브 것입니다.
+const NEAR = '/rental/';
+// 이 사이트에서 받은 것은 깃허브가 못 세서, 누를 때마다 여기 있는 점 하나짜리 그림도 한 번 부릅니다. 그 그림의 다운로드 횟수가 받아 간 횟수입니다.
+// 대여점 주소 뒤에 ?count 를 붙이면 팩마다 받아 간 횟수가 나옵니다.
+const TALLY = 'https://github.com/aaffffffffff123-lang/aaffffffffff123-lang.github.io/releases/download/tally/';
 
 for (const [id, list] of Object.entries(RENTAL_UPDATES)) list.forEach(([, say], i) => { for (const [tag, t] of Object.entries(say)) arcadeMessages[tag]['news.' + id + '.' + i] = t; }); // 업데이트 내용은 updates.js 에 적습니다
 for (const [tag, words] of Object.entries(WORDS)) for (const [key, text] of Object.entries(words)) arcadeMessages[tag]['rental.' + key] = text;
@@ -262,6 +269,12 @@ const text = createGameI18n({
   const $ = id => document.getElementById(id), filed = document.documentElement.classList.contains('filed'), S = window.__shop; // __shop 은 게임이 전부 든 대여점 파일에만 있다. 거기서는 게임을 받지 않고 바로 연다(tools/rental/shop.js)
   const make = (tag, name, inside) => { const e = document.createElement(tag); if (name) e.className = name; if (inside) inside.append(e); return e; };
   const lately = pack => { const n = (RENTAL_UPDATES[pack.id] || [[]])[0][0] || ''; return n > (pack.at || '') ? n : pack.at || ''; }; // 마지막 업데이트. 게임이 바뀐 시각과 updates.js 에 적은 시각 가운데 나중 것
+  // 이 사이트에 놓아둔 파일들. 파일 이름을 제 마음대로 짓는 브라우저(앱 안에서 열리는 창, 아이폰의 크롬)에서는 깃허브 것을 그대로 쓴다
+  const ua = navigator.userAgent, talk = !filed && /KAKAOTALK/i.test(ua);
+  const own = talk || /; wv\)|NAVER|DaumApps|Instagram|FBA[NV]|\bLine\/|Twitter|MicroMessenger|QQ\/|Weibo|BiliApp|xhsdiscover|aweme|BytedanceWebview|musical_ly|TikTok|EdgiOS|OPT\/|GSA\//i.test(ua) || /iPhone|iPad|iPod/.test(ua) && !/Version\/[\d.]+.*Safari\//.test(ua);
+  const near = filed || own || !('download' in HTMLAnchorElement.prototype) ? Promise.resolve({}) : fetch(NEAR + 'files.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const fresh = (f, at) => f && Date.parse(f.at) > Date.parse(at.replace(' ', 'T') + ':00+09:00') - 432e5; // 옮겨 놓는 일이 멈춰서 반나절 넘게 옛것이면 안 쓴다
+  let want = filed ? '' : (/^#get=([\w-]+)$/.exec(location.hash) || [])[1] || ''; if (want) history.replaceState(null, '', location.pathname + location.search); // 카카오톡에서 넘어온 사람은 고른 것을 바로 받는다
   const picture = (img, id) => { img.src = window.RENTAL_ART ? RENTAL_ART[id] : 'packs/' + id + '.webp'; };
 
   // 다운로드 · 링크 복사 · 막았을 때 한국에서 대신 나오는 빨간 판. 대여점 파일에서는 그 위에 「게임 시작」
@@ -274,6 +287,13 @@ const text = createGameI18n({
     }
     const get = make('a', 'btn get', box), copy = make('button', 'btn copy', box), no = make('button', 'btn no', box); let back = 0;
     text.bind(get, name, values); get.href = FROM + file; get.rel = 'noopener'; if (filed) get.target = '_blank';
+    near.then(files => { if (fresh(files[id], RENTAL_PACKS.filter(p => p.id === id || id === 'rental-shop').map(lately).sort().pop() || '')) { get.href = NEAR + id + '.bin'; get.download = file; } if (want === id) { want = ''; if (getComputedStyle(get).display !== 'none') get.click(); } });
+    get.addEventListener('click', () => { if (get.download) fetch(TALLY + id + '.gif', { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {}); });
+    if (talk) get.addEventListener('click', e => { // 카카오톡 안의 창에서는 폰의 브라우저를 열어 거기서 받게 한다. 안 열리면 여기서 받는다
+      e.preventDefault(); const stay = setTimeout(() => { location.href = get.href; }, 2500);
+      document.addEventListener('visibilitychange', () => clearTimeout(stay), { once: true });
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname + '#get=' + id);
+    });
     if (S) get.addEventListener('click', e => { if (S.state(id) === 'here') { e.preventDefault(); S.save(id); } }); // 이 파일 안에 든 것을 꺼내 준다
     copy.type = no.type = 'button'; text.bind(copy, 'rental.copy'); copy.setAttribute('aria-live', 'polite');
     text.bind(no, 'rental.no'); no.dataset.hgNo = id;
@@ -329,6 +349,25 @@ const text = createGameI18n({
     hgReport($('bugBox'), { words: word, to: $('mail').textContent, name: say('rental.title'), id: filed ? 'rental-shop file' : 'rental-shop', more: errors, back: leave }); show(bug, 'bug');
   });
 
+  // ?count: 받아 간 횟수가 많은 차례로. 깃허브에서 받은 것과 이 사이트에서 받은 것을 더하고, 자동 작업이 받은 것은 뺀다(files.py 가 적어 둔다)
+  if (!filed && /[?&]count\b/.test(location.search)) (async () => {
+    const talking = document.querySelector('.talk p'), me = 'aaffffffffff123-lang', ask = async (repo, tag) => { const r = await fetch('https://api.github.com/repos/' + me + '/' + repo + '/releases/tags/' + tag); if (!r.ok) throw new Error(r.status); return r.json(); };
+    // 횟수를 적어 두기 시작한 12월 28일 아침까지의 몫: 자동 작업이 받은 만큼 빼고, 그 새벽에 바뀐 파일은 사람이 받은 만큼 더한다
+    const before = { belittle: -9, 'block-puzzle': -9, 'crying-bowl': -9, 'deep-down': -9, egotrip: -9, floor3: -9, forklift: -9, friendhazard: -9, ironfist: -5, jine: -10, 'jockey-rider': -9, kcwf: 8, 'lean-on-me': -9, 'meaning-of-life': 3, 'not-on-my-bridge': -9, pigeon: -9, 'plucking-negative-energy': -9, 'pull-together': -9, 'rental-shop': 6, roach: -9, 'room-of-thought': -9, sajudosa: -9, 'self-cultivation': 13, 'self-esteem-meter': -12, 'self-pity-defense': -9, selflove: -9, spider: -9, split: -9, whale: -13 };
+    const say = words => { const p = make('p', ''); p.textContent = words; talking.replaceWith(p); };
+    try {
+      const [files, dots] = await Promise.all([ask('arcade', 'rental'), ask(me + '.github.io', 'tally')]), book = JSON.parse(dots.body), find = (r, name) => r.assets.find(a => a.name === name) || { download_count: 0 };
+      const total = id => {
+        const f = find(files, id + '.html'), [file, seen, own, past] = book[id] || [f.id, 0, 0, 0], same = file === f.id; // 바뀐 지 얼마 안 돼 아직 안 적힌 파일이면 마지막으로 본 횟수를 더한다
+        return Math.max(0, past + (same ? 0 : Math.max(0, seen - own)) + Math.max(0, f.download_count - (same ? own : 1)) + (before[id] || 0)) + find(dots, id + '.gif').download_count;
+      };
+      const list = RENTAL_PACKS.map((pack, i) => ({ n: total(pack.id), cell: shelf.children[i] })).sort((a, b) => b.n - a.n);
+      list.forEach(({ n, cell }) => { const old = cell.querySelector('small'), now = make('small', ''); now.textContent = n.toLocaleString('ko') + '번'; old.replaceWith(now); shelf.insertBefore(cell, spare[0]); });
+      say('모두 ' + list.reduce((s, x) => s + x.n, 0).toLocaleString('ko') + '번 받아 갔습니다. 대여점 파일은 ' + total('rental-shop').toLocaleString('ko') + '번.');
+    } catch (e) { say('깃허브가 횟수를 안 알려 줍니다. 한 시간쯤 뒤에 다시 열어 주세요.'); }
+  })();
+
+  const asked = RENTAL_PACKS.findIndex(p => p.id === want); if (asked >= 0) open(RENTAL_PACKS[asked], shelf.children[asked]);
   if (!S) counter($('whole'), 'rental-shop.html', 'rental-shop', 'rental.whole', { mb: window.RENTAL_SHOP_MB || 55 });
 
   async function put(link) {
