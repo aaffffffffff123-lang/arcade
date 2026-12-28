@@ -1,0 +1,17 @@
+[
+  { "game": "*", "kind": "눌러도 반응이 없음", "what": "^⛶$|전체 화면", "why": "화면 없이 도는 크롬에서는 전체 화면이 되지 않는다" },
+  { "game": "kings-orbit", "kind": "눌러도 반응이 없음", "what": "빠르게 걷기", "why": "끌어서 움직이는 자리라 한 번 눌러서는 반응이 없다" },
+  { "game": "kings-orbit", "kind": "단추가 다른 것에 가려짐", "more": "SYSTEMS", "why": "아래 글 상자의 빈 자리와 닿을 뿐 글과는 안 겹친다" },
+  { "game": "floor3", "kind": "화면 아래라 볼 수 없는 글", "why": "아래에서 끌어 올리는 PDA 안의 글" },
+  { "game": "floor3", "kind": "글이 다른 것에 가려짐", "more": "PDA", "why": "창고 안 자리에 붙어 다니는 이름표가 걷다 보면 PDA 단추 밑으로 지나간다" },
+  { "game": "floor3", "kind": "글자가 너무 작음", "what": "누르고|Hold|押|按", "why": "PDA 그림에 달린 단추 글자" },
+  { "game": "forklift", "kind": "글자가 너무 작음", "what": "리프트|적재|마스트|리치|속도|Lift|Load|Mast|Reach|Speed", "why": "계기판 그림 속 단위 글자" },
+  { "game": "kcwf", "kind": "글자가 너무 작음", "what": "KOREAN CREATORS", "why": "로고에 붙은 영문 이름" },
+  { "game": "kcwf", "kind": "첫 화면에서 밀어야 시작 단추가 나옴", "why": "보통 홈페이지처럼 밀어 보는 첫 화면" },
+  { "game": "deep-down", "kind": "글이 다른 것에 가려짐", "more": "#tground", "why": "제목 글자가 땅에 꽂혀 있는 그림" },
+  { "game": "sajudosa", "kind": "첫 화면에서 밀어야 시작 단추가 나옴", "why": "생년월일을 다 적고 나서 누르는 단추라 맨 아래에 있다" },
+  { "game": "sajudosa", "kind": "눌러도 반응이 없음", "what": "양력", "why": "이미 골라져 있는 쪽이다" },
+  { "game": "friendhazard", "kind": "글자가 너무 작음", "what": "Mental Health|HyeomStation", "why": "판정서 도장과 게임기 상표 그림 속 글자" },
+  { "game": "meaning-of-life", "kind": "눌러도 반응이 없음", "what": "10\\s*/\\s*10", "why": "총알이 가득 차 있어서 장전할 것이 없다" },
+  { "game": "plucking-negative-energy", "kind": "*", "more": "\\d00,000", "why": "도구 사는 창이 떠 있는 동안만 가려진다" }
+]
