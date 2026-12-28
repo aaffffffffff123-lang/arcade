@@ -12,6 +12,9 @@
 // 묶는 방법이 유별난 게임은 games.json 에 적는다.
 // 다 묶은 뒤 aaffffffffff123-lang.github.io 저장소의 「대여점 파일 옮기기」(files.yml)를 한 번 돌리면 사이트에도 새 파일이 놓인다. 그 전까지는 다운로드 단추가 릴리스에서 받게 한다(rental/latest.json).
 // 업데이트 날짜: 게임 파일이 바뀐 커밋의 시각을 packs.js 의 at 에 적는다. 무엇을 고쳤는지는 사람이 rental/updates.js 에 적고, 거기 적은 시각이 더 나중이면 그것이 날짜가 된다.
+//
+// 지메일이 막는 파일: <script> 가 열리고 1000자 안에 Math.random 이 나오면 바이러스로 잘못 알고 메일을 통째로 돌려보낸다(2026-12-29 지게차 연수원에서 확인).
+// 그런 파일이 생기면 묶을 때 알려 준다. 고치는 방법: 그 게임의 js 파일에서 난수를 쓰는 함수를 뒤로 옮긴다.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -74,6 +77,7 @@ ${ids.map(id => `| [${name('zh-Hans', id)}](${link(id)}) | [${name('ko', id)}]($
 let made; const ensure = () => made ||= there().then(ok => ok || run('gh', ['release', 'create', TAG, '-R', REPO, '--title', '혐규대여점 / Hyeomgyu 租碟店', '--notes-file', notes, '--latest=false']));
 const send = async file => { if (dry) return; await ensure(); await run('gh', ['release', 'upload', TAG, '-R', REPO, '--clobber', file]); };
 
+const refused = file => [...fs.readFileSync(file, 'utf8').matchAll(/<script\b[^>]*>((?:(?!<\/script)[\s\S]){0,1000})/g)].filter(m => m[1].includes('Math.random')).map(m => (/data-f="([^"]+)/.exec(m[0]) || [0, '?'])[1]);
 async function one({ id, repo, chip }) {
   const block = id === 'block-puzzle', before = when[id]; let commit = '';
   try {
@@ -86,6 +90,7 @@ async function one({ id, repo, chip }) {
     let bad = await check(out, { block }); if (bad.length) bad = await check(out, { block }); // 느린 컴퓨터에서 덜 떴을 수도 있으니 한 번 더 본다
     if (bad.length) throw new Error(bad.join('\n     '));
     if (!onShelf.has(id)) { const n = games.findIndex(g => g.id === id); fs.writeFileSync(path.join(ARCADE, 'rental/packs', `${id}.webp`), await art({ src, file: out, color: chip, yaw: [-12, 9, -7, 12, -10, 7, -13, 8][n % 8] })); }
+    const mail = refused(out); if (mail.length) console.log(`  ! ${id}: 지메일이 이 파일을 막습니다. 난수를 쓰는 함수를 뒤로 옮기세요: ${mail.join(', ')}`);
     await send(out); onShelf.add(id); now[id] = { commit, tool: key, content: inside, at: when[id], bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push(id); fs.rmSync(src, { recursive: true, force: true }); console.log(`${said.trim()}\n  ✓ ${id} ${dry ? '묶음' : '올림'}`);
   } catch (e) { failed.push(id); when[id] = before; const why = String(e.stderr || e.message); console.log(`✗ ${id} ${commit} — 전에 올린 파일을 그대로 둡니다\n     ${why.slice(0, 1500)}`); now[id] = { ...(had[id] || {}), failed: { commit, why: why.slice(0, 300) } }; }
 }
