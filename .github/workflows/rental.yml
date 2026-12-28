@@ -2,6 +2,9 @@
 # 처음 한 번은 Actions → 대여점 파일 → Run workflow 로 돌린다. 그 다음부터는 여섯 시간마다 게임 저장소들을 살펴보고, 바뀐 게임만 새로 묶어 릴리스(rental)에 바꿔 올린다. 오락실 목록에 새로 들어온 게임은 진열장에도 놓는다.
 name: 대여점 파일
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rental.yml']
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
@@ -17,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pack:
+    if: github.event_name != 'push' || github.event.head_commit.message == '대여점 저장·전환 수정본 1회 배포 (1ea053b)'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
