@@ -124,6 +124,7 @@
       ['2026-12-24 17:52', w('느린 폰에서 때리는 소리가 끊기던 문제 고침', 'Fixed hitting sounds cutting out on slower phones', '処理の遅いスマホで殴る音が途切れる不具合を修正', '修复较慢的手机上打击声中断的问题', '修正較慢的手機上打擊聲中斷的問題')]
     ],
     'kings-orbit': [
+      ['2026-12-28 20:25', w('성도에서 행성을 고르면 바로 출발할 수 있게 바꾸고, 출발할 때 배가 좌우로 흔들리던 문제 고침', 'You can now set off as soon as you pick a planet on the star chart. Also fixed the ship swaying from side to side at departure', '星図で惑星を選ぶとすぐ出発できるように変更。出発時に母船が左右に揺れる不具合も修正', '在星图上选好行星就能直接出发，并修复出发时母舰左右摇晃的问题', '在星圖上選好行星就能直接出發，並修正出發時母艦左右搖晃的問題')],
       ['2026-12-28 19:11', w('에덴 항성계에 하얀 점으로 뒤덮인 작은 행성 추가. 부술 수 없고, 내려가 볼 수만 있음', 'Added a small planet covered in white specks to the Eden system. You can’t destroy it, only go down and look', 'エデン恒星系に、白い点に覆われた小さな惑星を追加。破壊はできず、降りてみることしかできない', '伊甸恒星系新增一颗小小的行星，上面布满白点。无法摧毁，只能下去看看', '伊甸恆星系新增一顆小小的行星，上面佈滿白點。無法摧毀，只能下去看看')],
       ['2026-12-28 05:14', w('사람이 사는 행성에 다녀온 뒤로 서버에 저장되지 않던 문제 고침', 'Fixed cloud saves failing after you visit an inhabited world', '住民のいる惑星に行ったあと、クラウドセーブできなくなる不具合を修正', '修复去过有人居住的行星后无法云存档的问题', '修正去過有人居住的行星後無法雲端存檔的問題')],
       ['2026-12-28 05:14', w('사람이 사는 행성 60곳과, 그곳을 찾아 주는 스캔을 추가', 'Added 60 inhabited worlds, and scans to help you find them', '住民のいる惑星を60か所追加。見つけるためのスキャンも追加', '新增 60 个有人居住的行星，以及帮你找到它们的扫描功能', '新增 60 個有人居住的行星，以及幫你找到它們的掃描功能')],
