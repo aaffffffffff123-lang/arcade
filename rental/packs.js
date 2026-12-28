@@ -19,7 +19,7 @@ window.RENTAL_PACKS = [
   { id: 'self-esteem-meter', mb: 2.7, at: '2026-12-28 23:28' },
   { id: 'meaning-of-life', mb: 1.4, at: '2026-12-28 07:07' },
   { id: 'crying-bowl', mb: 0.5, at: '2026-12-27 22:37' },
-  { id: 'self-cultivation', mb: 3.8, at: '2026-12-28 22:44' },
+  { id: 'self-cultivation', mb: 3.8, at: '2026-12-29 00:26' },
   { id: 'kings-orbit', mb: 2.3, at: '2026-12-28 20:25' },
   { id: 'roach', mb: 10.0, at: '2026-12-28 01:06' },
   { id: 'jockey-rider', mb: 3.0, at: '2026-12-28 23:28' },
