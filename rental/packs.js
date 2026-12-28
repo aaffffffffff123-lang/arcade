@@ -14,13 +14,13 @@ window.RENTAL_PACKS = [
   { id: 'sajudosa', mb: 10.0, at: '2026-12-28 09:56' },
   { id: 'self-pity-defense', mb: 2.0, at: '2026-12-27 22:37' },
   { id: 'spider', mb: 0.8, at: '2026-12-27 22:37' },
-  { id: 'friendhazard', mb: 9.6, at: '2026-12-27 22:37' },
+  { id: 'friendhazard', mb: 9.7, at: '2026-12-29 00:28' },
   { id: 'room-of-thought', mb: 1.8, at: '2026-12-27 22:37' },
   { id: 'self-esteem-meter', mb: 2.7, at: '2026-12-28 23:28' },
-  { id: 'meaning-of-life', mb: 1.4, at: '2026-12-28 07:07' },
+  { id: 'meaning-of-life', mb: 1.4, at: '2026-12-29 01:42' },
   { id: 'crying-bowl', mb: 0.5, at: '2026-12-27 22:37' },
   { id: 'self-cultivation', mb: 3.8, at: '2026-12-29 00:26' },
-  { id: 'kings-orbit', mb: 2.3, at: '2026-12-28 20:25' },
+  { id: 'kings-orbit', mb: 2.3, at: '2026-12-28 23:31' },
   { id: 'roach', mb: 10.0, at: '2026-12-28 01:06' },
   { id: 'jockey-rider', mb: 3.0, at: '2026-12-28 23:28' },
   { id: 'pigeon', mb: 1.1, at: '2026-12-27 22:37' },
@@ -28,7 +28,7 @@ window.RENTAL_PACKS = [
   { id: 'split', mb: 1.4, at: '2026-12-28 23:28' },
   { id: 'whale', mb: 0.4, at: '2026-12-27 22:37' },
   { id: 'jine', mb: 5.3, at: '2026-12-27 22:37' },
-  { id: 'forklift', mb: 1.9, at: '2026-12-28 23:28' },
+  { id: 'forklift', mb: 1.9, at: '2026-12-29 04:13' },
   { id: 'floor3', mb: 4.2, at: '2026-12-28 23:28' }
 ];
 
