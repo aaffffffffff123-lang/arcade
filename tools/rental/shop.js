@@ -72,7 +72,11 @@ import { inflateSync } from 'fflate';
     ['viewport', 'theme-color'].forEach(function (k) { var m = D.querySelector('meta[name="' + k + '"]'); if (!m) return; before.metas.push([m, m.content]); if (S.metas[k]) m.content = S.metas[k]; });
     try { el.focus(); el.contentWindow.focus(); } catch (e) { } hear(); if (S.opened) S.opened();
   };
+  // 3D가 꺼져서 막힌 뒤에 사람이 새로고침하면 크롬은 이 문서만 바로 풀어 주고 안쪽 창은 2분을 더 막아 둔다. 그때는 창 없이 이 문서에서 바로 연다(shell.js 의 shut 과 같다)
+  var draws = function (d) { var c = d.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'), x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!g; };
+  var held = function () { var e = D.createElement('iframe'), no = false; e.style.display = 'none'; D.body.appendChild(e); try { no = !draws(e.contentDocument) && draws(D); } catch (x) { } e.remove(); return no; };
   S.play = function (id, more) {
+    if (!way && held()) { way = 2; more = copy(more || {}); more.way = 2; }
     var h = text(id); now = id; S.metas = {}; ['viewport', 'theme-color'].forEach(function (k) { var m = new RegExp('<meta name="' + k + '" content="([^"]*)"').exec(h.slice(0, 300000)); if (m) S.metas[k] = m[1]; });
     tell(more);
     var o = { pk: id, bp: 1, d: rest[id] || {} }; for (var k in more || {}) o[k] = more[k]; put(h, JSON.stringify(o));

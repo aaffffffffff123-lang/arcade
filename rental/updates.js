@@ -62,6 +62,8 @@
       ['2026-12-23 01:07', w('폰에서 물건을 살펴볼 때 깜빡이던 문제 고침', 'Fixed flickering on phones when examining items', 'スマホでアイテムを調べるときのちらつきを修正', '修复手机上查看物品时闪烁的问题', '修正手機上查看物品時閃爍的問題')]
     ],
     'ironfist': [
+      ['2026-12-28 19:59', w('안드로이드 폰에서 치다가 화면이 꺼지던 문제를 고치려고 손을 그리는 방식을 새로 만듦', 'Rebuilt how the hands are drawn, to stop the screen shutting off mid-punch on Android phones', 'Androidスマホで打っている途中に画面が止まる不具合を直すため、手の描き方を作り直し', '为了解决安卓手机上打着打着画面就停掉的问题，重新做了手的绘制方式', '為了解決 Android 手機上打著打著畫面就停掉的問題，重新做了手的繪製方式')],
+      ['2026-12-28 19:59', w('받은 파일에서 화면이 멈췄을 때 새로고침하면 바로 이어지게 고침', 'In the downloaded file, refreshing after the screen stops now picks up right where you left off', 'ダウンロードしたファイルで画面が止まったとき、再読み込みするとすぐ続きから遊べるように修正', '下载的文件里画面停住时，刷新一下就能马上接着玩', '下載的檔案裡畫面停住時，重新整理就能馬上接著玩')],
       ['2026-12-28 09:56', w('일부 폰에서 들어가자마자 화면이 꺼지던 문제 고침. 그래도 꺼지면 가벼운 화면으로 저절로 이어짐', 'Fixed the screen shutting off right after opening on some phones. If it still happens, the game carries on with lighter graphics', '一部のスマホで、開いた直後に画面が止まる不具合を修正。それでも止まったときは、軽い画面で自動的に続きます', '修复部分手机刚进去画面就停掉的问题。如果还是会停，会自动换成较轻的画面接着玩', '修正部分手機剛進去畫面就停掉的問題。如果還是會停，會自動換成較輕的畫面接著玩')],
       ['2026-12-28 05:27', w('연타할 때 메모리 사용량을 줄이고 화면이 꺼질 때 진행 상태를 바로 저장하도록 개선', 'Reduced memory use during repeated punches and added an immediate save if graphics stop', '連打時のメモリ使用量を抑え、描画が止まったときにすぐ進行状況を保存するよう改善', '降低连续出拳时的内存占用，画面中断时立即保存进度', '降低連續出拳時的記憶體用量，畫面中斷時立即儲存進度')],
       ['2026-12-27 22:37', apps],

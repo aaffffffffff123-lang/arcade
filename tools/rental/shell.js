@@ -89,8 +89,9 @@
     }
     D.documentElement.appendChild(host);
   };
-  // 빈 창 하나를 붙여 본다. 붙이자마자 안을 못 들여다보는 곳은 기다려 볼 것도 없다
-  var shut = function () { var e = D.createElement('iframe'), no = true; e.style.display = 'none'; stage.appendChild(e); try { no = !e.contentDocument; } catch (x) { } if (e.parentNode) e.parentNode.removeChild(e); return no; };
+  // 빈 창 하나를 붙여 본다. 붙이자마자 안을 못 들여다보는 곳은 기다려 볼 것도 없다.
+  // 3D가 꺼져서 막힌 뒤에 사람이 새로고침하면 크롬은 이 문서만 바로 풀어 주고 안쪽 창은 2분을 더 막아 둔다. 그때도 창 없이 여기서 바로 연다
+  var shut = function () { var e = D.createElement('iframe'), no = true; e.style.display = 'none'; stage.appendChild(e); try { no = !e.contentDocument || !!C.gl && no3d({ el: e }) === 'held' && !no3d({ whole: true }); } catch (x) { } if (e.parentNode) e.parentNode.removeChild(e); return no; };
   var open = function (to) {
     if (P.whole) return again(to);
     var old = first(), f = { el: null, url: to.url, state: to.state, nested: false, depth: 0 }, el;
@@ -147,19 +148,21 @@
   var boxes = {}, kept = {}, parse = function (t) { try { var d = JSON.parse(t); return d && d.pk === C.id && d.d ? d : null; } catch (e) { return null; } };
   var tag = D.getElementById('pk-record'), filed = parse(tag.textContent), named = parse(window.name); kept = named || filed || { d: {} };
   var box = function (kind) {
-    var data = kind === 'localStorage' ? kept.d : {}, own = function (k) { return Object.prototype.hasOwnProperty.call(data, k); };
+    var data = kind === 'localStorage' ? kept.d : {}, jot = kind === 'localStorage' ? soon : function () { }, own = function (k) { return Object.prototype.hasOwnProperty.call(data, k); };
     var api = {
-      getItem: function (k) { k = String(k); return own(k) ? data[k] : null; }, setItem: function (k, v) { data[String(k)] = String(v); }, removeItem: function (k) { delete data[String(k)]; },
-      clear: function () { for (var k in data) delete data[k]; }, key: function (i) { return Object.keys(data)[i] || null; }
+      getItem: function (k) { k = String(k); return own(k) ? data[k] : null; }, setItem: function (k, v) { data[String(k)] = String(v); jot(); }, removeItem: function (k) { delete data[String(k)]; jot(); },
+      clear: function () { for (var k in data) delete data[k]; jot(); }, key: function (i) { return Object.keys(data)[i] || null; }
     };
     var size = function () { return Object.keys(data).length; };
     if (!window.Proxy) { Object.defineProperty(api, 'length', { get: size }); return api; }
     return new Proxy({}, {
-      get: function (t, k) { return k === 'length' ? size() : Object.prototype.hasOwnProperty.call(api, k) ? api[k] : typeof k === 'string' && own(k) ? data[k] : undefined; }, set: function (t, k, v) { data[k] = String(v); return true; }, has: function (t, k) { return k in api || own(k); },
-      deleteProperty: function (t, k) { delete data[k]; return true; }, ownKeys: function () { return Object.keys(data); }, getOwnPropertyDescriptor: function (t, k) { return own(k) ? { value: data[k], enumerable: true, configurable: true, writable: true } : undefined; }
+      get: function (t, k) { return k === 'length' ? size() : Object.prototype.hasOwnProperty.call(api, k) ? api[k] : typeof k === 'string' && own(k) ? data[k] : undefined; }, set: function (t, k, v) { data[k] = String(v); jot(); return true; }, has: function (t, k) { return k in api || own(k); },
+      deleteProperty: function (t, k) { delete data[k]; jot(); return true; }, ownKeys: function () { return Object.keys(data); }, getOwnPropertyDescriptor: function (t, k) { return own(k) ? { value: data[k], enumerable: true, configurable: true, writable: true } : undefined; }
     });
   };
   var pack1 = function () { return JSON.stringify({ pk: C.id, d: kept.d }); };
+  // 떠날 때 적으면 늦다. 크롬은 새로고침이 시작된 뒤에 적은 창 이름을 버린다. 그래서 기록이 바뀌면 1초 안에 적어 둔다
+  var due = 0, soon = function () { if (!due) due = setTimeout(function () { due = 0; note(); }, 1000); };
   var leaving = false, note = function () { if (!P.boxed || leaving) return; if (shop) return shop.note(kept.d); try { window.name = pack1(); } catch (e) { } };
   // 저장이 되는 브라우저에서 기록이 든 파일을 열었을 때: 여기에 아직 기록이 없을 때만 옮겨 담는다
   if (filed) try { var ks = Object.keys(filed.d), any = ks.some(function (k) { return localStorage.getItem(k) !== null; }); if (!any) ks.forEach(function (k) { localStorage.setItem(k, filed.d[k]); }); } catch (e) { }
@@ -188,7 +191,7 @@
     try { g = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { }
     if (!g) return /block/i.test(why) ? 'held' : 'gl'; var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return '';
   };
-  // 막혔으면 알리고, 풀리면 게임을 다시 연다. 새로고침해도 안쪽 창은 안 풀려서 기다리는 수밖에 없다. 스스로 기다렸다가 다시 여는 게임(__revives)은 그냥 둔다.
+  // 막혔으면 알리고, 풀리면 게임을 다시 연다. 스스로 기다렸다가 다시 여는 게임(__revives)은 그냥 둔다.
   // 3D 없는 첫 화면에서 벌써 놀고 있으면(3D를 못 켰다는 오류도 안 났으면) 하던 것이 날아가지 않게 글만 치운다
   var held = function (f) {
     setTimeout(function () {
