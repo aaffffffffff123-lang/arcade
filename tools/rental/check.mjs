@@ -14,6 +14,33 @@ async function utopia(page) {
   await page.evaluate(() => { const ask = document.querySelector('#paperAsk'); (ask.hidden ? document.querySelector('#fold') : ask).click(); });
   await wait(() => document.querySelector('#otherWorld').classList.contains('ready'), 60000);
 }
+// 첫 화면만 뜨고 두 번째 문서에서 멈추거나, 그때 세션이 사라지던 문제를 검사한다.
+// 테스트마다 새 브라우저를 쓰며 이 임시 값은 사용자의 게임 파일에 기록하지 않는다.
+export async function checkTransition(frame) {
+  const before = await frame.evaluate(() => {
+    const p = window.__pack, w = p.main(), url = w.__url;
+    if (!p.whole || !p.boxed || !w.document.body) throw new Error('격리 실행 확인 실패');
+    w.__rentalCheck = true;
+    w.localStorage.setItem('__rentalCheck', 'local-' + p.id);
+    w.sessionStorage.setItem('__rentalCheck', 'session-' + p.id);
+    w.history.pushState({ test: p.id }, '', '#rental-check');
+    if (w.history.state.test !== p.id || w.__loc.hash !== '#rental-check') throw new Error('방문 기록 추가 실패');
+    w.history.back();
+    if (w.__url !== url) throw new Error('뒤로 가기 실패');
+    w.__loc.reload();
+    return { id: p.id, url };
+  });
+  await frame.waitForFunction(({ id }) => {
+    const p = window.__pack, w = p && p.main();
+    return w && w.__pkid === id && !w.__rentalCheck && w.document.readyState !== 'loading' && !!w.document.body?.childElementCount;
+  }, before, { polling: 120, timeout: 30000 });
+  await frame.evaluate(({ id, url }) => {
+    const w = window.__pack.main();
+    if (w.__url !== url) throw new Error('다시 연 주소가 다름');
+    if (w.localStorage.getItem('__rentalCheck') !== 'local-' + id) throw new Error('다시 열 때 저장 기록 사라짐');
+    if (w.sessionStorage.getItem('__rentalCheck') !== 'session-' + id) throw new Error('다시 열 때 임시 기록 사라짐');
+  }, before);
+}
 export async function check(file, { block = false } = {}) {
   const bad = [];
   // 한 번은 파일을 그냥 열고, 한 번은 안드로이드에서 받은 파일을 바로 연 것처럼 저장이 막힌 채로 연다.
@@ -41,7 +68,10 @@ export async function check(file, { block = false } = {}) {
       // 그래픽 카드가 없는 컴퓨터에서 무거운 3D 가 계속 그려지고 있으면 화면을 찍지 못한다. 움직임을 멈춰 놓고 찍는다
       await view().evaluate(() => { (function still(w) { try { w.requestAnimationFrame = () => 0; } catch (e) {} for (let i = 0; i < w.frames.length; i++) still(w.frames[i]); })(window); });
       if ((await page.screenshot({ timeout: 180000 })).length < 7000) bad.push(`${way} 빈 화면`);
-      if (way === 'boxed') fs.rmSync(cage, { force: true });
+      if (way === 'boxed') {
+        fs.rmSync(cage, { force: true });
+        if (!block && s.ok) await checkTransition(view());
+      }
     } catch (e) { bad.push(`${way} ${e.message.slice(0, 200)}`); } finally { await browser.close(); }
   }
   return [...new Set(bad)];

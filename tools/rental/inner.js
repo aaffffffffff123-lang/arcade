@@ -31,7 +31,7 @@
   Object.defineProperty(W, '__loc', { get: function () { return loc; }, set: function (v) { go(v); } });
   Object.defineProperty(D, '__loc', { get: function () { return loc; }, set: function (v) { go(v); } });
   Object.defineProperty(W, '__url', { get: function () { return cur.href; } });
-  W.__par = me.nested ? W.parent : W; W.__top = me.nested ? P.main() : W; W.__fe = me.nested ? W.frameElement : null;
+  W.__par = me.nested || P.child() ? W.parent : W; W.__top = me.nested ? P.main() : W; W.__fe = me.nested ? W.frameElement : null;
   W.__open = function (u) { var x; try { x = new URL(u, cur.href); } catch (e) { return null; } if (P.find(x)) P.go(W, { url: x.href }, here()); else P.out(x.href, W); return null; };
 
   // ── 나중에 불러 쓰는 모듈 ──────────────────────
@@ -64,11 +64,50 @@
   me.back = function () { if (at > 0) { step(-1); return true; } return false; };
 
   // ── 저장 ───────────────────────────────────────
-  ['localStorage', 'sessionStorage'].forEach(function (k) {
-    var ok = false; try { W[k].setItem('__pk', '1'); W[k].removeItem('__pk'); ok = !P.boxed; } catch (e) { }
-    if (ok) return;
-    var S = P.store(k); try { Object.defineProperty(W, k, { configurable: true, value: S }); } catch (e) { }
+  var native = {}, writes = {}, carried = {};
+  if (me.whole && !P.child()) carried = P.handoff(function () {
+    var record = {};
+    Object.keys(native).forEach(function (k) {
+      var data = record[k] = Object.create(null);
+      Object.keys(writes[k]).forEach(function (key) {
+        try { var v = native[k].getItem(key); if (v !== null) data[key] = v; } catch (e) { }
+      });
+    });
+    return record;
   });
+  ['localStorage', 'sessionStorage'].forEach(function (k) {
+    // 한 저장소만 막힐 수 있다. 다른 저장소의 정상 기록과 검사 키는 그대로 둔다.
+    var ok = false;
+    if (!P.temporary(k)) try {
+      var storage = W[k], old = storage.getItem('__pk');
+      storage.setItem('__pk', old === null ? '1' : old);
+      if (old === null) storage.removeItem('__pk');
+      ok = true;
+    } catch (e) { }
+    if (!ok) {
+      storage = P.store(k); try { Object.defineProperty(W, k, { configurable: true, value: storage }); } catch (e) { }
+    } else if (me.whole && !P.child()) {
+      native[k] = storage; writes[k] = Object.create(null);
+    }
+    var previous = carried[k];
+    if (previous && typeof previous === 'object') Object.keys(previous).forEach(function (key) {
+      try {
+        if (typeof previous[key] !== 'string') return;
+        if (storage.getItem(key) === null) storage.setItem(key, previous[key]);
+        if (ok && storage.getItem(key) === previous[key]) writes[k][key] = true;
+      } catch (e) { }
+    });
+  });
+  // 브라우저가 원래 갖고 있던 다른 게임의 기록은 읽어 내지 않는다.
+  // 값을 적은 키만 기억하고, 지웠거나 비운 값은 옮기는 순간에 제외한다.
+  if (Object.keys(native).length && W.Storage) try {
+    var setItem = W.Storage.prototype.setItem;
+    W.Storage.prototype.setItem = function (key, value) {
+      setItem.apply(this, arguments);
+      if (this === native.localStorage) writes.localStorage[String(key)] = true;
+      if (this === native.sessionStorage) writes.sessionStorage[String(key)] = true;
+    };
+  } catch (e) { }
   try { D.cookie; } catch (e) { try { Object.defineProperty(D, 'cookie', { configurable: true, get: function () { return ''; }, set: function () { } }); } catch (x) { } }
 
   // ── 창끼리 주고받는 말 ─────────────────────────
@@ -191,9 +230,21 @@
   // ── 도중에 멈췄을 때 까닭을 겉 화면에 알린다 ────
   W.addEventListener('error', function (e) { if (e.message) P.error(String(e.message), e.lineno, me.url); });
   W.addEventListener('unhandledrejection', function (e) { P.error('promise ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).slice(0, 400), 0, me.url); });
-  W.addEventListener('pointerdown', function () { P.touched(1); }, true);
-  ['pointerup', 'pointercancel'].forEach(function (k) { W.addEventListener(k, function () { P.touched(-1); }, true); });
-  W.addEventListener('keydown', function (e) { P.touched(0); if (e.key === 'Escape') P.esc = Date.now(); }, true);
+  // 이 문서가 게임일 때는 구석 얼굴과 신고 창의 입력도 여기서 먼저 받는다.
+  // 얼굴을 누르자마자 숨기면 뒤따르는 click이 밑의 게임으로 새어 나간다.
+  var inMenu = function (e) {
+    if (!me.whole) return false;
+    var el = e.target; // 그림자 트리 바깥에서는 안쪽 버튼 대신 그 트리를 붙인 요소가 보인다
+    if (el && el.shadowRoot && el.shadowRoot.querySelector('#pk-card')) return true;
+    for (; el; el = el.parentNode) if (el.id === 'pk-face' || el.id === 'pk-card') return true;
+    return false;
+  };
+  W.addEventListener('pointerdown', function (e) { if (!inMenu(e)) P.touched(1); }, true);
+  ['pointerup', 'pointercancel'].forEach(function (k) { W.addEventListener(k, function (e) { if (!inMenu(e)) P.touched(-1); }, true); });
+  W.addEventListener('keydown', function (e) {
+    var menu = inMenu(e); if (!menu) P.touched(0);
+    if (e.key === 'Escape') { P.esc = Date.now(); if (menu) P.card(false); }
+  }, true);
   D.addEventListener('DOMContentLoaded', function () { P.ready(W, D); });
   // 옛날 엔진에 없는 함수
   var A = Array.prototype;
