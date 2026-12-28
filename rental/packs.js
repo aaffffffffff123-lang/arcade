@@ -9,9 +9,9 @@ window.RENTAL_PACKS = [
   { id: 'not-on-my-bridge', mb: 3.2, at: '2026-12-27 22:37' },
   { id: 'kcwf', mb: 2.5, at: '2026-12-27 22:37' },
   { id: 'deep-down', mb: 1.4, at: '2026-12-27 22:37' },
-  { id: 'ironfist', mb: 5.3, at: '2026-12-28 05:27' },
+  { id: 'ironfist', mb: 5.4, at: '2026-12-28 09:56' },
   { id: 'egotrip', mb: 4.8, at: '2026-12-27 22:37' },
-  { id: 'sajudosa', mb: 10.0, at: '2026-12-28 01:06' },
+  { id: 'sajudosa', mb: 10.0, at: '2026-12-28 09:56' },
   { id: 'self-pity-defense', mb: 2.0, at: '2026-12-27 22:37' },
   { id: 'spider', mb: 0.8, at: '2026-12-27 22:37' },
   { id: 'friendhazard', mb: 9.6, at: '2026-12-27 22:37' },
@@ -33,4 +33,4 @@ window.RENTAL_PACKS = [
 ];
 
 // 게임이 전부 들어 있는 대여점 파일(릴리스의 rental-shop.html)의 크기. 이것도 저절로 고쳐집니다.
-window.RENTAL_SHOP_MB = 55;
+window.RENTAL_SHOP_MB = 56;
