@@ -69,7 +69,8 @@
   var MILD = [
     'block-puzzle',      // 블록 퍼즐
     'kcwf',              // 한국창작인복지재단
-    'friendhazard'       // 친구하자드
+    'friendhazard',      // 친구하자드
+    'meaning-of-life'    // 삶의 의미
   ];
 
   var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 제작자 확인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
