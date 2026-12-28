@@ -136,7 +136,7 @@
         try { f.el.focus(); W.focus(); } catch (e) { }
       }
       watch();
-      if (C.gl && !P.gl) { P.gl = 1; var c = D.createElement('canvas'), g = null; try { g = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { } if (!g) say('gl'); else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
+      if (C.gl && !P.gl) { P.gl = 1; var k = no3d(f); if (k === 'held') held(f); else if (k) say(k); }
     },
     store: function (k) { P.boxed = true; return boxes[k] || (boxes[k] = box(k)); }
   };
@@ -181,6 +181,22 @@
   };
   var bar = D.getElementById('pk-say'), say = function (k) { if (k) dress(); bar.textContent = k ? C.words[lang()][k] : ''; bar.className = k && k !== 'wait' ? 'bad' : ''; bar.hidden = !k; };
 
+  // 3D가 되는지. 안 되면 무슨 말을 할지를 돌려준다. 그래픽이 연달아 꺼지면 브라우저가 2분쯤 3D를 막는데(그때 까닭에 blocked 라고 적어 준다), 그것은 다른 브라우저로 열 일이 아니다.
+  // 크롬은 창마다 따로 막으므로 반드시 게임이 든 창에서 켜 본다
+  var no3d = function (f) {
+    var c = win(f).document.createElement('canvas'), g = null, why = ''; c.addEventListener('webglcontextcreationerror', function (e) { why = e.statusMessage || ''; });
+    try { g = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { }
+    if (!g) return /block/i.test(why) ? 'held' : 'gl'; var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return '';
+  };
+  // 막혔으면 알리고, 풀리면 게임을 다시 연다. 새로고침해도 안쪽 창은 안 풀려서 기다리는 수밖에 없다. 스스로 기다렸다가 다시 여는 게임(__revives)은 그냥 둔다.
+  // 3D 없는 첫 화면에서 벌써 놀고 있으면(3D를 못 켰다는 오류도 안 났으면) 하던 것이 날아가지 않게 글만 치운다
+  var held = function (f) {
+    setTimeout(function () {
+      if (win(f).__revives || first() !== f) return; say('held');
+      var t = setInterval(function () { if (D.hidden) return; try { if (no3d(f)) return; } catch (e) { } clearInterval(t); say(''); if (first() === f && (!P.started || /webgl/i.test(P.errors.join()))) open({ url: f.url, state: f.state }); }, 3000);
+    }, 1500);
+  };
+
   // ── 얼굴을 누르면 나오는 창 ─────────────────────
   // 중국 본토에서는 사이트 주소를 눌러도 끝없이 불러오기만 한다
   var china = function () { try { return /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Kashgar)$|^PRC$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } };
@@ -196,7 +212,7 @@
   // 오류 신고. 그때까지 난 오류와 못 찾은 파일을 같이 적는다
   var form = function (on) {
     var a = dlg.querySelector('.pk-main'), b = dlg.querySelector('.pk-form'), w = C.words[lang()]; a.hidden = !!on; b.hidden = !on; if (!on) { b.textContent = ''; return; }
-    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back, help: w.help }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, more: (shop ? ['in rental-shop file'] : []).concat(P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
+    hgReport(b, { words: { report: w.report, ask: w.ask, info: w.info, send: w.mail, copy: w.copy, copied: w.copied, back: w.back, help: w.help }, to: C.links.mail.replace('mailto:', ''), name: D.title || C.title, id: C.id, at: C.at, gpu: P.boxed ? kept.d['hg-gpu'] : '', more: (shop ? ['in rental-shop file'] : []).concat(P.boxed ? ['storage blocked'] : []).concat(P.errors.slice(-3), P.notes.slice(-2)), back: function () { form(false); } });
   };
   var leave = function () { if (leaving) return; leaving = true; shop.leave(P.boxed ? kept.d : null); };
   if (shop) dlg.querySelector('.pk-more').setAttribute('data-w', 'other');
