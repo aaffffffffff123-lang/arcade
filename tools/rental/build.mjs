@@ -10,6 +10,7 @@
 // 릴리스를 처음 만드는 것은 사람이 한다: Actions → 대여점 파일 → Run workflow. 그 전에는 예약으로 돌아도 아무것도 하지 않는다.
 // 오락실 목록(arcade/index.html 의 GAMES)에 새 게임이 들어오면 파일을 묶어 올리고, 팩 그림을 그려(art.mjs) 진열장(rental/packs.js)에 놓고 커밋한다. 목록에서 빠진 게임은 진열장에서도 뺀다.
 // 묶는 방법이 유별난 게임은 games.json 에 적는다.
+// 다 묶은 뒤 aaffffffffff123-lang.github.io 저장소의 「대여점 파일 옮기기」(files.yml)를 한 번 돌리면 사이트에도 새 파일이 놓인다. 그 전까지는 다운로드 단추가 릴리스에서 받게 한다(rental/latest.json).
 // 업데이트 날짜: 게임 파일이 바뀐 커밋의 시각을 packs.js 의 at 에 적는다. 무엇을 고쳤는지는 사람이 rental/updates.js 에 적고, 거기 적은 시각이 더 나중이면 그것이 날짜가 된다.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -107,9 +108,14 @@ if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== s
 } catch (e) { failed.push('rental-shop'); console.log(`✗ 대여점 파일을 못 묶었습니다. 전에 올린 파일을 그대로 둡니다\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }
 
 if (up.length || same.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); write(shelf); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
-if (fresh !== text && !dry) try {
-  const git = (...a) => run('git', ['-C', ARCADE, '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', ...a]), say = [came.length && `${came.map(id => name('ko', id)).join(', ')} 놓음`, gone.length && `${gone.map(id => name('ko', id)).join(', ')} 뺌`].filter(Boolean).join(', ') || '업데이트 날짜와 파일 크기 고침';
-  await git('add', 'rental/packs.js', 'rental/packs'); await git('commit', '-m', `대여점 진열장: ${say}`);
+// 지금 릴리스에 올라가 있는 파일들의 지문. 대여점의 다운로드 단추는 사이트에 옮겨 둔 파일이 이것과 똑같을 때만 그것을 주고, 아니면 릴리스에서 받게 한다
+let marked = false; if (!dry) try {
+  const marks = JSON.parse(await run('gh', ['api', `repos/${REPO}/releases/tags/${TAG}`])).assets.filter(a => a.name.endsWith('.html') && a.state === 'uploaded').map(a => [a.name.slice(0, -5), a.digest]).sort((a, b) => a[0] < b[0] ? -1 : 1), f = path.join(ARCADE, 'rental/latest.json'), t = JSON.stringify(Object.fromEntries(marks), null, 0).replace(/,/g, ',\n') + '\n';
+  if (marks.length > 5 && t !== (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '')) { fs.writeFileSync(f, t); marked = true; }
+} catch (e) { console.log(`파일 지문을 못 적었습니다. 다음에 다시 합니다\n     ${String(e.stderr || e.message).slice(0, 500)}`); }
+if ((fresh !== text || marked) && !dry) try {
+  const git = (...a) => run('git', ['-C', ARCADE, '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', ...a]), say = [came.length && `${came.map(id => name('ko', id)).join(', ')} 놓음`, gone.length && `${gone.map(id => name('ko', id)).join(', ')} 뺌`].filter(Boolean).join(', ') || (fresh !== text ? '업데이트 날짜와 파일 크기 고침' : '올라간 파일의 지문 고침');
+  await git('add', 'rental/packs.js', 'rental/packs', 'rental/latest.json'); await git('commit', '-m', `대여점 진열장: ${say}`);
   for (let i = 0; ; i++) { try { await git('pull', '-q', '--rebase', 'origin', 'main'); await git('push', '-q', 'origin', 'HEAD:main'); break; } catch (e) { if (i > 3) throw e; } }
   await run('gh', ['api', '--method', 'POST', `repos/${REPO}/pages/builds`]); console.log(`진열장 고침: ${say}`); // 액션이 올린 커밋은 사이트를 저절로 다시 만들지 않아서 직접 시킨다
 } catch (e) { failed.push('진열장'); console.log(`✗ 진열장을 못 고쳤습니다. 다음에 다시 합니다\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }

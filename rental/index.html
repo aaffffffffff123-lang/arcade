@@ -250,8 +250,9 @@ const WORDS = {
 
 // 파일은 깃허브 arcade 저장소의 릴리스(rental)에 있습니다. 진열할 팩의 차례와 크기는 packs.js 에 적습니다.
 const FROM = 'https://github.com/aaffffffffff123-lang/arcade/releases/download/rental/';
-// 똑같은 파일이 이 사이트의 /rental/ 에도 있습니다(20분마다 옮겨 놓습니다: aaffffffffff123-lang.github.io 저장소의 files.yml).
+// 똑같은 파일이 이 사이트의 /rental/ 에도 있습니다(옮겨 놓는 일: aaffffffffff123-lang.github.io 저장소의 files.yml).
 // 깃허브는 로그인하지 않은 사람을 로그인 창으로 보내는 일이 있어서, 다운로드 단추는 이 사이트에 있는 것으로 받게 합니다.
+// 옮기는 일은 몇 시간씩 밀릴 때가 있습니다. 그동안 옛 파일을 주지 않게, 깃허브에 올라간 것(latest.json, 파일을 묶을 때 저절로 적힘)과 똑같은 파일만 여기서 주고 아니면 깃허브에서 받게 합니다.
 // 「링크 복사」는 이 사이트가 안 열리는 사람에게 보내는 주소라 늘 깃허브 것입니다.
 const NEAR = '/rental/';
 // 이 사이트에서 받은 것은 깃허브가 못 세서, 누를 때마다 여기 있는 점 하나짜리 그림도 한 번 부릅니다. 그 그림의 다운로드 횟수가 받아 간 횟수입니다.
@@ -272,8 +273,8 @@ const text = createGameI18n({
   // 이 사이트에 놓아둔 파일들. 파일 이름을 제 마음대로 짓는 브라우저(앱 안에서 열리는 창, 아이폰의 크롬)에서는 깃허브 것을 그대로 쓴다
   const ua = navigator.userAgent, talk = !filed && /KAKAOTALK/i.test(ua);
   const own = talk || /; wv\)|NAVER|DaumApps|Instagram|FBA[NV]|\bLine\/|Twitter|MicroMessenger|QQ\/|Weibo|BiliApp|xhsdiscover|aweme|BytedanceWebview|musical_ly|TikTok|EdgiOS|OPT\/|GSA\//i.test(ua) || /iPhone|iPad|iPod/.test(ua) && !/Version\/[\d.]+.*Safari\//.test(ua);
-  const near = filed || own || !('download' in HTMLAnchorElement.prototype) ? Promise.resolve({}) : fetch(NEAR + 'files.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  const fresh = (f, at) => f && Date.parse(f.at) > Date.parse(at.replace(' ', 'T') + ':00+09:00') - 432e5; // 옮겨 놓는 일이 멈춰서 반나절 넘게 옛것이면 안 쓴다
+  const json = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const near = filed || own || !('download' in HTMLAnchorElement.prototype) ? Promise.resolve(() => false) : Promise.all([json(NEAR + 'files.json'), json('latest.json')]).then(([here, last]) => id => !!here[id] && !!last[id] && here[id].sum === last[id]); // 깃허브에 올라간 것과 똑같은 파일인가
   let want = filed ? '' : (/^#get=([\w-]+)$/.exec(location.hash) || [])[1] || ''; if (want) history.replaceState(null, '', location.pathname + location.search); // 카카오톡에서 넘어온 사람은 고른 것을 바로 받는다
   const picture = (img, id) => { img.src = window.RENTAL_ART ? RENTAL_ART[id] : 'packs/' + id + '.webp'; };
 
@@ -287,7 +288,7 @@ const text = createGameI18n({
     }
     const get = make('a', 'btn get', box), copy = make('button', 'btn copy', box), no = make('button', 'btn no', box); let back = 0;
     text.bind(get, name, values); get.href = FROM + file; get.rel = 'noopener'; if (filed) get.target = '_blank';
-    near.then(files => { if (fresh(files[id], RENTAL_PACKS.filter(p => p.id === id || id === 'rental-shop').map(lately).sort().pop() || '')) { get.href = NEAR + id + '.bin'; get.download = file; } if (want === id) { want = ''; if (getComputedStyle(get).display !== 'none') get.click(); } });
+    near.then(same => { if (same(id)) { get.href = NEAR + id + '.bin'; get.download = file; } if (want === id) { want = ''; if (getComputedStyle(get).display !== 'none') get.click(); } });
     get.addEventListener('click', () => { if (get.download) fetch(TALLY + id + '.gif', { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {}); });
     if (talk) get.addEventListener('click', e => { // 카카오톡 안의 창에서는 폰의 브라우저를 열어 거기서 받게 한다. 안 열리면 여기서 받는다
       e.preventDefault(); const stay = setTimeout(() => { location.href = get.href; }, 2500);
