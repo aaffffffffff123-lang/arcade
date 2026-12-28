@@ -26,8 +26,10 @@ import { inflateSync } from 'fflate';
   // ── 저장 ───────────────────────────────────────
   // 저장이 되는 브라우저에서는 게임이 저마다 저장한다. 안드로이드에서 받은 파일을 바로 열면 브라우저가 저장을 막으므로, 그때는 게임마다의 기록을 여기 들고 있는다.
   // 다른 앱에 갔다 와서 창이 새로 불려도 하던 게임이 이어지게 창 이름에 적어 둔다
-  var tell = function (more) { var o = { shop: 1, rest: rest, mem: mem }; if (now) { o.pk = now; o.bp = 1; o.d = rest[now] || {}; } for (var k in more || {}) o[k] = more[k]; name(o); };
-  S.note = function (d) { if (now) rest[now] = copy(d); tell(); };
+  // 세션과 직전 화면의 오류는 현재 게임을 다시 여는 동안만 쓴다. 게임별 저장 기록(rest)에는 넣지 않는다.
+  var active = null;
+  var tell = function (more) { var o = { shop: 1, rest: rest, mem: mem }; if (now) { o.pk = now; o.bp = 1; o.d = rest[now] || {}; if (active) { o.s = active.s; o.prior = active.prior; } } for (var k in more || {}) o[k] = more[k]; name(o); };
+  S.note = function (d, s, prior) { if (!now) return; rest[now] = copy(d); active = s || prior ? copy({ s: s, prior: prior }) : null; tell(); };
   S.store = {
     getItem: function (k) { try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; } },
     setItem: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); tell(); } },
@@ -38,10 +40,10 @@ import { inflateSync } from 'fflate';
   // 여는 방법 세 가지. 안 되면 다음 것으로 넘어가고, 한 번 막힌 방법은 다시 쓰지 않는다(shell.js 와 같다).
   //   0  화면을 덮는 창에 글을 통째로 맡긴다(srcdoc)   1  빈 창에 글을 써 넣는다   2  창 없이 이 문서를 통째로 게임으로 바꾼다. 돌아올 때는 파일을 새로 부른다
   var way = 0, MARK = '<script>(' + function (s) {
-    var say = function (k, d) { window.parent.postMessage({ __shop: k, d: d }, '*'); }; window.__shop = { note: function (d) { say('note', d); }, leave: function (d) { say('leave', d); }, again: function (d) { say('again', d); } };
+    var say = function (k, d, s, prior) { window.parent.postMessage({ __shop: k, d: d, s: s, prior: prior }, '*'); }; window.__shop = { note: function (d, s, prior) { say('note', d, s, prior); }, leave: function (d) { say('leave', d); }, again: function (d) { say('again', d); } };
     say('up'); s.parentNode.removeChild(s);
   } + ')(document.currentScript)<\/script>';
-  W.addEventListener('message', function (e) { var m = e.data; if (el && m && e.source === el.contentWindow && /^(up|note|leave|again)$/.test(m.__shop)) S[m.__shop](m.d); });
+  W.addEventListener('message', function (e) { var m = e.data; if (el && m && e.source === el.contentWindow && /^(up|note|leave|again)$/.test(m.__shop)) S[m.__shop](m.d, m.s, m.prior); });
   var chunks = function (d, h, go) {
     var at = 0; (function more() {
       if (!go()) return; var cut = h.indexOf('<\/script>', at + 200000), end = cut < 0 ? h.length : cut + 9; d.write(h.slice(at, end)); at = end;
@@ -78,12 +80,13 @@ import { inflateSync } from 'fflate';
   S.play = function (id, more) {
     if (!way && held()) { way = 2; more = copy(more || {}); more.way = 2; }
     var h = text(id); now = id; S.metas = {}; ['viewport', 'theme-color'].forEach(function (k) { var m = new RegExp('<meta name="' + k + '" content="([^"]*)"').exec(h.slice(0, 300000)); if (m) S.metas[k] = m[1]; });
+    active = more && (more.s || more.prior) ? { s: more.s, prior: more.prior } : null;
     tell(more);
     var o = { pk: id, bp: 1, d: rest[id] || {} }; for (var k in more || {}) o[k] = more[k]; put(h, JSON.stringify(o));
   };
   // 게임 안에서 부르는 것. 진열장으로 돌아간다
   S.leave = function (d) {
-    if (d) rest[now] = copy(d); var id = now; now = ''; tell(); turn++;
+    if (d) rest[now] = copy(d); var id = now; now = ''; active = null; tell(); turn++;
     if (S.whole) return location.reload();
     var old = el; el = null; H.classList.remove('play'); if (before) { D.title = before.title; before.metas.forEach(function (m) { m[0].content = m[1]; }); W.scrollTo(0, before.y); before = null; }
     if (ear) { try { ear.destroy(); } catch (e) { } ear = null; }
@@ -91,7 +94,7 @@ import { inflateSync } from 'fflate';
     if (S.closed) S.closed(id);
   };
   // 게임이 다른 화면으로 옮겨 가려고 저를 처음부터 다시 열어 달라는 것
-  S.again = function (more) { more = copy(more); rest[now] = more.d; if (S.whole) { tell(more); return location.reload(); } var id = now; setTimeout(function () { S.play(id, more); }, 0); };
+  S.again = function (more) { if (!now) return; more = copy(more); rest[now] = more.d; if (S.whole) { tell(more); return location.reload(); } var id = now, n = turn; setTimeout(function () { if (turn === n && now === id) S.play(id, more); }, 0); };
   // 폰의 뒤로 가기. 초점이 게임 창에 있으면 게임이 듣고, 이 문서에 남아 있으면 여기서 듣고 게임에 넘긴다
   var hear = function () {
     if (ear || !W.CloseWatcher || !W.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
@@ -105,7 +108,11 @@ import { inflateSync } from 'fflate';
     if (named.shop) { rest = named.rest || {}; mem = named.mem || {}; if (named.pk) rest[named.pk] = named.d || {}; }
     try { S.shelf(); } catch (e) { if (W.console) console.error(e); return fail(); }
     H.classList.remove('still');
-    if (named.shop && named.pk && S.state(named.pk) === 'here') S.resume(named.pk, named.go ? { d: named.d, go: named.go, trail: named.trail, way: named.way } : null); else if (named.shop) tell();
+    if (named.shop && named.pk && S.state(named.pk) === 'here') {
+      var more = named.go ? { d: named.d, go: named.go, trail: named.trail, way: named.way, writes: named.writes } : {};
+      more.s = named.s; more.prior = named.prior;
+      S.resume(named.pk, more);
+    } else if (named.shop) tell();
   };
   var gone = false, once = function () { if (!gone) { gone = true; start(); } };
   S.go = function () { if (W.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(once, 0); }); setTimeout(once, 400); };
