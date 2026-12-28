@@ -5,7 +5,8 @@
     "page": "esteem.html",
     "file": "esteem.js"
    }
-  ]
+  ],
+  "skip": "(^|/)(tests?|tools|node_modules|docs)/|\\.(md|cjs|map|py|sh)$|(^|/)(LICENSE|COPYING|THIRD-PARTY[^/]*|\\.[^/]+)$|(^|/)og[-.\\w]*\\.(png|jpe?g|webp)$|(^|/)tiny-room\\.js$"
  },
  "ironfist": {
   "lazy": [
