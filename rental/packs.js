@@ -6,7 +6,7 @@ window.RENTAL_PACKS = [
   { id: 'lean-on-me', mb: 1.3, at: '2026-12-28 01:06' },
   { id: 'pull-together', mb: 1.2, at: '2026-12-27 22:37' },
   { id: 'plucking-negative-energy', mb: 2.1, at: '2026-12-27 22:37' },
-  { id: 'not-on-my-bridge', mb: 3.2, at: '2026-12-27 22:37' },
+  { id: 'not-on-my-bridge', mb: 3.2, at: '2026-12-28 23:28' },
   { id: 'kcwf', mb: 2.5, at: '2026-12-28 20:13' },
   { id: 'deep-down', mb: 1.5, at: '2026-12-27 22:37' },
   { id: 'ironfist', mb: 5.4, at: '2026-12-28 20:00' },
@@ -16,20 +16,20 @@ window.RENTAL_PACKS = [
   { id: 'spider', mb: 0.8, at: '2026-12-27 22:37' },
   { id: 'friendhazard', mb: 9.6, at: '2026-12-27 22:37' },
   { id: 'room-of-thought', mb: 1.8, at: '2026-12-27 22:37' },
-  { id: 'self-esteem-meter', mb: 2.7, at: '2026-12-28 01:06' },
+  { id: 'self-esteem-meter', mb: 2.7, at: '2026-12-28 23:28' },
   { id: 'meaning-of-life', mb: 1.4, at: '2026-12-28 07:07' },
   { id: 'crying-bowl', mb: 0.5, at: '2026-12-27 22:37' },
   { id: 'self-cultivation', mb: 3.8, at: '2026-12-28 22:44' },
   { id: 'kings-orbit', mb: 2.3, at: '2026-12-28 20:25' },
   { id: 'roach', mb: 10.0, at: '2026-12-28 01:06' },
-  { id: 'jockey-rider', mb: 3.0, at: '2026-12-28 01:06' },
+  { id: 'jockey-rider', mb: 3.0, at: '2026-12-28 23:28' },
   { id: 'pigeon', mb: 1.1, at: '2026-12-27 22:37' },
   { id: 'selflove', mb: 2.8, at: '2026-12-28 01:06' },
-  { id: 'split', mb: 1.4, at: '2026-12-27 22:37' },
+  { id: 'split', mb: 1.4, at: '2026-12-28 23:28' },
   { id: 'whale', mb: 0.4, at: '2026-12-27 22:37' },
   { id: 'jine', mb: 5.3, at: '2026-12-27 22:37' },
-  { id: 'forklift', mb: 1.9, at: '2026-12-28 01:06' },
-  { id: 'floor3', mb: 4.2, at: '2026-12-27 22:37' }
+  { id: 'forklift', mb: 1.9, at: '2026-12-28 23:28' },
+  { id: 'floor3', mb: 4.2, at: '2026-12-28 23:28' }
 ];
 
 // 게임이 전부 들어 있는 대여점 파일(릴리스의 rental-shop.html)의 크기. 이것도 저절로 고쳐집니다.
