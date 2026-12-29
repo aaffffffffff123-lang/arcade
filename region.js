@@ -77,7 +77,8 @@
     'self-cultivation',  // 나 기르기
     'kings-orbit',       // FIRST CONTACTS
     'ironfist',          // 鉄拳
-    'sajudosa'           // 사주도사
+    'sajudosa',          // 사주도사
+    'plucking-negative-energy' // 부정적인 생각 뽑기
   ];
 
   var ME = '1066e3641f1a110aff9dc6829f5f40f567542ef10b42d2b87b22d4caf69eaae8'; // 제작자 확인용 주소의 열쇠를 되돌릴 수 없게 바꾼 값
