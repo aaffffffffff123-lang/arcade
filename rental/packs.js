@@ -9,7 +9,7 @@ window.RENTAL_PACKS = [
   { id: 'not-on-my-bridge', mb: 3.2, at: '2026-12-29 06:20' },
   { id: 'kcwf', mb: 2.5, at: '2026-12-28 20:13' },
   { id: 'deep-down', mb: 1.5, at: '2026-12-27 22:37' },
-  { id: 'ironfist', mb: 5.5, at: '2026-12-29 12:00' },
+  { id: 'ironfist', mb: 5.4, at: '2026-12-29 12:00' },
   { id: 'egotrip', mb: 4.8, at: '2026-12-29 06:20' },
   { id: 'sajudosa', mb: 10.0, at: '2026-12-29 06:20' },
   { id: 'self-pity-defense', mb: 2.0, at: '2026-12-29 06:20' },
