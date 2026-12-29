@@ -17,7 +17,7 @@ window.RENTAL_PACKS = [
   { id: 'friendhazard', mb: 9.7, at: '2026-12-29 00:28' },
   { id: 'room-of-thought', mb: 1.8, at: '2026-12-27 22:37' },
   { id: 'self-esteem-meter', mb: 2.7, at: '2026-12-29 06:20' },
-  { id: 'meaning-of-life', mb: 1.4, at: '2026-12-29 06:20' },
+  { id: 'meaning-of-life', mb: 1.4, at: '2026-12-29 08:16' },
   { id: 'crying-bowl', mb: 0.5, at: '2026-12-27 22:37' },
   { id: 'self-cultivation', mb: 3.9, at: '2026-12-29 07:01' },
   { id: 'kings-orbit', mb: 2.3, at: '2026-12-29 06:20' },
