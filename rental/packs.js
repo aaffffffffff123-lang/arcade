@@ -11,7 +11,7 @@ window.RENTAL_PACKS = [
   { id: 'deep-down', mb: 1.5, at: '2026-12-27 22:37' },
   { id: 'ironfist', mb: 5.4, at: '2026-12-29 12:00' },
   { id: 'egotrip', mb: 4.8, at: '2026-12-29 06:20' },
-  { id: 'sajudosa', mb: 10.0, at: '2026-12-29 06:20' },
+  { id: 'sajudosa', mb: 10.2, at: '2026-12-29 21:36' },
   { id: 'self-pity-defense', mb: 2.0, at: '2026-12-29 06:20' },
   { id: 'spider', mb: 0.8, at: '2026-12-27 22:37' },
   { id: 'friendhazard', mb: 9.7, at: '2026-12-29 00:28' },
