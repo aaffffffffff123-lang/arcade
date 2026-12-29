@@ -74,6 +74,7 @@
     "location.protocol===\"file:\"||!window.crypto||!window.crypto.subtle",
     "true"
    ]
-  ]
+  ],
+  "skip": "(^|/)(tests?|tools|node_modules|docs)/|\\.(md|cjs|map|py|sh)$|(^|/)(LICENSE|COPYING|THIRD-PARTY[^/]*|\\.[^/]+)$|(^|/)og[-.\\w]*\\.(png|jpe?g|webp)$|(^|/)kr-core-[^/]*\\.js$"
  }
 }
