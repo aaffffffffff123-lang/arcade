@@ -12,7 +12,8 @@
   "lazy": [
    "game.js"
   ],
-  "han": true
+  "han": true,
+  "skip": "(^|/)(tests?|tools|node_modules|docs)/|\\.(md|cjs|map|py|sh)$|(^|/)(LICENSE|COPYING|THIRD-PARTY[^/]*|\\.[^/]+)$|(^|/)og[-.\\w]*\\.(png|jpe?g|webp)$|(^|/)susu\\.js$"
  },
  "jine": {
   "lazy": [
