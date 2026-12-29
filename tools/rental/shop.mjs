@@ -14,6 +14,20 @@ const read = f => fs.readFileSync(path.join(here, f), 'utf8'), b64 = f => fs.rea
 const uri = f => `data:image/${/svg$/.test(f) ? 'svg+xml' : /png$/.test(f) ? 'png' : /jpe?g$/.test(f) ? 'jpeg' : 'webp'};base64,${b64(f)}`, bare = s => s.replace(/data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+/g, '');
 let h = read('index.html'); const swap = (a, b, n = 1) => { const k = h.split(a).length - 1; if (k !== n) throw new Error(`${k}곳: ${String(a).slice(0, 70)}`); h = h.split(a).join(b); };
 
+function validateShop(input) {
+    function exactly(re,key) {
+      const n=(input.match(re)||[]).length;
+      if(n!==1)throw Error(n+'곳: '+key);
+    }
+    exactly(/<script>\/\* 한국에서 열 게임과/g,'region start');
+    exactly(/<script>\/\* 한국에서 열 게임과[\s\S]*?<\/script>/g,'region');
+    for(const file of ['../game-i18n.js','../messages.js','packs.js','updates.js','report.js']){
+      const escaped=file.replace(/\./g,'\\.');
+      exactly(new RegExp('<script src="'+escaped+'(?:\\?v=[^"\\s]+)?"></script>','g'),file);
+      exactly(new RegExp('<script\\b[^>]*\\bsrc\\s*=\\s*["\\x27]'+escaped+'(?=["\\x27?#])','gi'),file+' reference');
+    }
+  }
+validateShop(h);
 const packs = (0, eval)(`(()=>{const window={};${read('packs.js')};return window.RENTAL_PACKS})()`);
 const messages = (0, eval)(`(()=>{${read('../messages.js')};return arcadeMessages})()`);
 const need = Object.fromEntries(Object.entries(messages).map(([l, m]) => [l, Object.fromEntries(Object.entries(m).filter(([k]) => /^(site\.(title|arcade)|language\.)/.test(k) || packs.some(p => k === 'game.' + p.id)))]));

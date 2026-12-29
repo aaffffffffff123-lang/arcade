@@ -40,8 +40,16 @@ if (games.length < packs.length / 2) { console.log(`오락실 목록을 못 읽�
 
 if (process.env.GITHUB_EVENT_NAME === 'schedule' && !await there()) { console.log('릴리스가 아직 없습니다. Actions → 대여점 파일 → Run workflow 로 처음 한 번을 돌리면 그때부터 예약으로도 돕니다.'); process.exit(); }
 
+// 업로드 전에 검사한다. 모의 실행과 실제 빌드를 분리하고 검사에는 토큰을 넘기지 않는다.
+const regression = async (src) => {
+  const env = { PATH: process.env.PATH, LANG: 'C.UTF-8' };
+  const flags = src ? [src, '--quick'] : ['--self'];
+  console.log((await run('node', [path.join(HERE, 'regression.mjs'), ARCADE, ...flags], { cwd: HERE, env })).trim());
+};
+if (process.env.GITHUB_ACTIONS === 'true') await regression();
+
 // 전에 올린 것이 어느 커밋으로 묶은 것인지
-let had = {}; try { await run('gh', ['release', 'download', TAG, '-R', REPO, '-p', 'packs.json', '-O', path.join(OUT, 'packs.json')]); had = JSON.parse(fs.readFileSync(path.join(OUT, 'packs.json'), 'utf8')); } catch { console.log('올린 적 없음'); }
+let manifestLoaded=false, had = {}; try { await run('gh', ['release', 'download', TAG, '-R', REPO, '-p', 'packs.json', '-O', path.join(OUT, 'packs.json')]); had = JSON.parse(fs.readFileSync(path.join(OUT, 'packs.json'), 'utf8')); manifestLoaded=true; } catch { console.log('올린 적 없음'); }
 const tool = sum(['pack.mjs', 'fonts.mjs', 'inner.js', 'shell.js', 'shell.css', 'shell.html', 'words.json', 'face.svg', '../../rental/report.js', 'package-lock.json'].map(f => path.join(HERE, f))), toolBlock = sum(['block-puzzle.py', 'lower.cjs', 'words.json', '../../rental/report.js', 'package-lock.json'].map(f => path.join(HERE, f)));
 const conf = JSON.parse(fs.readFileSync(path.join(HERE, 'games.json'), 'utf8')), now = { ...had }, up = [], same = [], failed = [];
 // 릴리스 화면에 보이는 글. 파일의 「다른 게임 받기」가 이 화면을 연다
@@ -75,7 +83,64 @@ All the games are in this one file. Download it once and you can play without th
 ${ids.map(id => `| [${name('zh-Hans', id)}](${link(id)}) | [${name('ko', id)}](${link(id)}) | [${name('en', id)}](${link(id)}) | ${(when[id] || '').slice(0, 10).replace(/-/g, '.')} |`).join('\n')}
 `); write(packs.map(p => p.id));
 let made; const ensure = () => made ||= there().then(ok => ok || run('gh', ['release', 'create', TAG, '-R', REPO, '--title', '혐규대여점 / Hyeomgyu 租碟店', '--notes-file', notes, '--latest=false']));
-const send = async file => { if (dry) return; await ensure(); await run('gh', ['release', 'upload', TAG, '-R', REPO, '--clobber', file]); };
+const uncertain = new Set();
+async function send(file) {
+    if(dry)return;
+    await ensure();
+    const name=path.basename(file);
+    if(!/^[A-Za-z0-9_-]+\.(?:html|json)$/.test(name))throw Error('Invalid asset name');
+    const gh=(verb,...args)=>run('gh',['release',verb,TAG,'-R',REPO,...args]);
+    const dir=fs.mkdtempSync(path.join(OUT,'safe-'));
+    const old=path.join(dir,name);
+    const download=dest=>gh('download','-p',name,'-O',dest);
+    const upload=(source,replace)=>gh('upload',...(replace?['--clobber']:[]),source);
+    const list=async()=>{
+      const assets=JSON.parse(await gh('view','--json','assets')).assets;
+      if(!Array.isArray(assets))throw Error('No asset listing');
+      const matches=assets.filter(a=>a.name===name);
+      if(matches.length>1)throw Error('Ambiguous asset '+name);
+      return matches[0];
+    };
+    const prior=await list();
+    if(!prior){await upload(file,false);return;}
+    if(name==='packs.json' && !manifestLoaded)throw Error('기존 목록을 읽지 못해 교체 중단');
+    await download(old);
+    if(!prior.size || fs.statSync(old).size!==prior.size)throw Error('기존 파일 백업 크기 불일치');
+    if(prior.digest && prior.digest.startsWith('sha256:') &&
+       'sha256:'+crypto.createHash('sha256').update(fs.readFileSync(old)).digest('hex')!==prior.digest)
+      throw Error('백업 내용 불일치');
+    const current=await list();
+    if(!current || current.id!==prior.id || current.updatedAt!==prior.updatedAt || current.size!==prior.size)
+      throw Error('백업 중 파일 변경');
+    const same=(a,b)=>fs.readFileSync(a).equals(fs.readFileSync(b));
+    if(same(file,old))return;
+    try { await upload(file,true); return; }
+    catch(failure) {
+      // A reply may have been lost after an upload. Never overwrite a third party's bytes.
+      for(let i=0;i<3;i++){
+        const probe=path.join(dir,'probe-'+i);
+        try {
+          if(!await list())await upload(old,false);
+          await download(probe);
+          if(same(probe,file))return;
+          if(same(probe,old))throw Object.assign(Error('기존 파일 확인: '+failure.message),{verified:true});
+          break;
+        }catch(e){
+          if(e.verified)throw e;
+          // A non-clobber restore is safe even if the list request failed.
+          try{await upload(old,false);}catch{}
+          if(i<2)await new Promise(resolve=>setTimeout(resolve,300*(i+1)));
+        }
+      }
+      const last=path.join(dir,'last');
+      try{
+        await download(last);
+        if(same(last,file))return;
+        if(same(last,old))throw Object.assign(Error('기존 파일 확인: '+failure.message),{verified:true});
+      }catch(e){if(e.verified)throw e;}
+      throw Object.assign(Error('복구 확인 실패 '+name+' / 임시 백업 '+old),{uncertain:true});
+    }
+  }
 
 const refused = file => [...fs.readFileSync(file, 'utf8').matchAll(/<script\b[^>]*>((?:(?!<\/script)[\s\S]){0,1000})/g)].filter(m => m[1].includes('Math.random')).map(m => (/data-f="([^"]+)/.exec(m[0]) || [0, '?'])[1]);
 async function one({ id, repo, chip }) {
@@ -86,16 +151,17 @@ async function one({ id, repo, chip }) {
     const src = path.join(SRC, id), out = path.join(OUT, `${id}.html`); fs.rmSync(src, { recursive: true, force: true }); await run('git', ['clone', '-q', '--depth', '1', `https://github.com/${OWNER}/${repo}.git`, src]);
     const inside = await content(src); if (!when[id] || (old.content ? old.content !== inside : old.commit && old.commit !== commit)) when[id] = late(when[id], (await run('git', ['-C', src, 'log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M'], { env: { ...process.env, TZ: 'Asia/Seoul' } })).trim());
     if (!all && !only.length && onShelf.has(id) && old.content === inside && old.tool === key && old.at === when[id]) { now[id] = { ...old, commit }; same.push(id); return; } // 나라 가리는 코드나 소개 그림만 바뀌었다
+    if (block && process.env.GITHUB_ACTIONS === 'true') await regression(src);
     const said = await run(block ? 'python3' : 'node', block ? [path.join(HERE, 'block-puzzle.py'), src, out, when[id]] : [path.join(HERE, 'pack.mjs'), id, src, out, when[id]], { cwd: HERE });
     let bad = await check(out, { block }); if (bad.length) bad = await check(out, { block }); // 느린 컴퓨터에서 덜 떴을 수도 있으니 한 번 더 본다
     if (bad.length) throw new Error(bad.join('\n     '));
     if (!onShelf.has(id)) { const n = games.findIndex(g => g.id === id); fs.writeFileSync(path.join(ARCADE, 'rental/packs', `${id}.webp`), await art({ src, file: out, color: chip, yaw: [-12, 9, -7, 12, -10, 7, -13, 8][n % 8] })); }
     const mail = refused(out); if (mail.length) console.log(`  ! ${id}: 지메일이 이 파일을 막습니다. 난수를 쓰는 함수를 뒤로 옮기세요: ${mail.join(', ')}`);
     await send(out); onShelf.add(id); now[id] = { commit, tool: key, content: inside, at: when[id], bytes: fs.statSync(out).size, made: new Date().toISOString() }; up.push(id); fs.rmSync(src, { recursive: true, force: true }); console.log(`${said.trim()}\n  ✓ ${id} ${dry ? '묶음' : '올림'}`);
-  } catch (e) { failed.push(id); when[id] = before; const why = String(e.stderr || e.message); console.log(`✗ ${id} ${commit} — 전에 올린 파일을 그대로 둡니다\n     ${why.slice(0, 1500)}`); now[id] = { ...(had[id] || {}), failed: { commit, why: why.slice(0, 300) } }; }
+  } catch (e) { if(e.uncertain)uncertain.add(id); failed.push(id); when[id] = before; const why = String(e.stderr || e.message); console.log(`✗ ${id} ${commit} — 파일 생성 또는 교체 실패\n     ${why.slice(0, 1500)}`); now[id] = { ...(had[id] || {}), failed: { commit, why: why.slice(0, 300) } }; }
 }
 const line = games.filter(g => !only.length || only.includes(g.id)); await Promise.all([0, 1].map(async () => { while (line.length) await one(line.shift()); }));
-for (const g of games.filter(g => failed.includes(g.id))) { failed.splice(failed.indexOf(g.id), 1); console.log(`↻ ${g.id} 하나만 다시`); await one(g); } // 못 묶은 것은 다른 게임이 다 끝나 한가해진 뒤에 한 번 더
+for (const g of games.filter(g => failed.includes(g.id) && !uncertain.has(g.id))) { failed.splice(failed.indexOf(g.id), 1); console.log(`↻ ${g.id} 하나만 다시`); await one(g); } // 못 묶은 것은 다른 게임이 다 끝나 한가해진 뒤에 한 번 더
 
 // 진열장: 오락실 목록 차례대로, 파일이 올라간 게임만. 크기도 새로 묶은 것에 맞춘다
 const mb = id => Math.max(.1, Math.round((now[id] && now[id].bytes || (packs.find(p => p.id === id) || {}).mb * 1048576) / 104857.6) / 10).toFixed(1), shelf = games.filter(g => onShelf.has(g.id)).map(g => g.id), text = read('rental/packs.js'); let fresh = text.replace(/\[[\s\S]*\]/, () => `[\n${shelf.map(id => `  { id: '${id}', mb: ${mb(id)}, at: '${when[id]}' }`).join(',\n')}\n]`); const came = shelf.filter(id => !packs.some(p => p.id === id)), gone = packs.map(p => p.id).filter(id => !shelf.includes(id));
@@ -110,7 +176,7 @@ if (all || only.includes('rental-shop') || (had['rental-shop'] || {}).tool !== s
   const said = await run('node', [path.join(HERE, 'shop.mjs'), ARCADE, packed, out], { cwd: HERE }), ids = ['whale', 'block-puzzle'].filter(id => shelf.includes(id)); let bad = await checkShop(out, ids); if (bad.length) bad = await checkShop(out, ids); if (bad.length) throw new Error(bad.join('\n     '));
   await send(out); const bytes = fs.statSync(out).size; now['rental-shop'] = { tool: shop, bytes, made: new Date().toISOString() }; up.push('rental-shop'); console.log(`${said.trim()}\n  ✓ 대여점 파일 ${dry ? '묶음' : '올림'}`);
   const f = fresh.replace(size, `\nwindow.RENTAL_SHOP_MB = ${Math.round(bytes / 1048576)};`); if (f !== fresh) fs.writeFileSync(path.join(ARCADE, 'rental/packs.js'), fresh = f);
-} catch (e) { failed.push('rental-shop'); console.log(`✗ 대여점 파일을 못 묶었습니다. 전에 올린 파일을 그대로 둡니다\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }
+} catch (e) { failed.push('rental-shop'); console.log(`✗ 대여점 파일을 못 묶었습니다. 생성 또는 교체 상태를 확인하세요\n     ${String(e.stderr || e.message).slice(0, 1500)}`); }
 
 if (up.length || same.length || failed.length) { const f = path.join(OUT, 'packs.json'); fs.writeFileSync(f, JSON.stringify(now, null, 1)); await send(f); write(shelf); if (!dry) await run('gh', ['release', 'edit', TAG, '-R', REPO, '--notes-file', notes]); }
 // 지금 릴리스에 올라가 있는 파일들의 지문. 대여점의 다운로드 단추는 사이트에 옮겨 둔 파일이 이것과 똑같을 때만 그것을 주고, 아니면 릴리스에서 받게 한다
