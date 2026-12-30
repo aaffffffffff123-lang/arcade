@@ -87,8 +87,11 @@ const js = (code, o = {}) => esbuild.transform(code, { loader: 'js', target: TAR
 const start = h.indexOf('<script src="../game-i18n.js'), end = h.lastIndexOf('</script>') + 9, main = h.slice(h.lastIndexOf('<script>', end) + 8, end - 9); if (start < 0 || main.length < 5000) throw new Error('진열장의 스크립트를 못 찾음');
 const opener = (await esbuild.build({ entryPoints: [new URL('shop.js', import.meta.url).pathname], bundle: true, write: false, format: 'iife', target: ['chrome61', 'safari11.1', 'firefox60'], charset: 'utf8', legalComments: 'none', minifyWhitespace: true, logLevel: 'silent' })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 const front = await js(`(function(){var localStorage=window.__shop.store;\n${read('../game-i18n.js')}\nconst arcadeMessages=${JSON.stringify(need)};\n${read('packs.js')}\n${read('updates.js')}\n${read('report.js')}\nwindow.RENTAL_ART=${JSON.stringify(Object.fromEntries(packs.map(p => [p.id, uri(`packs/${p.id}.webp`)])))};\nwindow.__shop.shelf=function(){${main}\n};})();`);
-// 게임. 파일을 그대로 눌러(deflate) 글자로 바꿔 담는다. data-n 은 글자 수. 모자라면 파일이 끊긴 것이다
-const tapes = packs.map(p => { const s = zlib.deflateRawSync(fs.readFileSync(path.join(games, `${p.id}.html`)), { level: 9, memLevel: 9 }).toString('base64'); return `<script type="text/plain" data-g="${p.id}" data-n="${s.length}">${s}</script>`; });
+// 게임별로 원래 글자 수와 Base64 본문의 CRC32를 적는다. 길이가 그대로인 손상도 풀기 전에 알 수 있다.
+const tapes = packs.map(p => {
+  const s = zlib.deflateRawSync(fs.readFileSync(path.join(games, `${p.id}.html`)), { level: 9, memLevel: 9 }).toString('base64');
+  return `<script type="text/plain" data-g="${p.id}" data-n="${s.length}" data-crc="${zlib.crc32(s)}">${s}</script>`;
+});
 h = h.slice(0, start) + '<style>@@FONTS@@</style>\n@@OPENER@@' + h.slice(end);
 
 const words = bare(h + front), put = new Map(), fonts = await embed(['pretendard'], words, '', (k, b) => put.set(k, b), { pretendard: [600, 700, 800, 900] });

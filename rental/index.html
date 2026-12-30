@@ -85,6 +85,13 @@ setTimeout(function () { document.querySelectorAll('link.webfont').forEach(funct
   .no{display:none;min-height:52px;background:var(--red);color:#fff;font-size:15px;text-wrap:balance;}
   .buttons{display:grid;grid-template-columns:3fr 2fr;gap:12px;} .buttons .no{grid-column:1/-1;}
   .play{grid-column:1/-1;font-size:20px;} .drawer .play{min-height:60px;} .play:disabled{filter:grayscale(1);opacity:.6;cursor:default;} .play.short{font-size:14.5px;} .filed .get:not(.play){background:var(--paper);font-size:15px;}
+  .buttons .play[hidden]{display:none;}
+  .filed .buttons .repair{min-width:0;background:var(--sun);font-size:16px;overflow-wrap:anywhere;}
+  .filed .buttons .repair:lang(ja){word-break:normal;}
+  .filed .buttons .get[aria-disabled=true]{opacity:.6;cursor:default;}
+  .filed .buttons .recovery{grid-column:1/-1;min-width:0;padding:10px 12px;border:2px solid var(--ink);font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;}
+  .recovery p{margin:0;} .filed .buttons .recovery[role=alert]{border-left:6px solid var(--red);font-weight:800;}
+  .recovery a{display:block;color:var(--blue);font-weight:800;line-height:1.8;user-select:text;-webkit-user-select:text;}
   .talk .buttons{gap:9px;} .talk .btn{min-height:40px;padding:6px 4px;font-size:13.5px;} .talk .get{font-size:14px;}
   /* 한국에서 다운로드를 막은 게임은 두 버튼 대신 빨간 판(.no)이 나온다. 막을 때와 막을 게임은 region.js 가 정한다 */
   :lang(ja) .talk .buttons{grid-template-columns:1fr 1fr;} :lang(ja) .btn{word-break:keep-all;} :lang(ja) .talk .btn{font-size:12.5px;}
@@ -219,31 +226,51 @@ const WORDS = {
   ko: { title: '혐규대여점', name: '대여점', download: '다운로드', copy: '링크 복사', copied: '복사됨', no: '한국 지역에서는 다운로드 불가',
     once: '한 번 받아 두면 인터넷이 없어도 됩니다.', how: '여는 방법', android: '안드로이드', androidHow: '받은 파일을 눌러 브라우저로 엽니다.',
     iphone: '아이폰 · 아이패드', iphoneHow: '무료 앱 Documents를 깔고, 받은 파일을 그 앱으로 엽니다.', pc: '컴퓨터', pcHow: '받은 파일을 두 번 누릅니다.',
-    play: '게임 시작', wait: '불러오는 중…', cut: '파일이 끝까지 받아지지 않아서 이 게임은 열 수 없습니다.',
+    play: '게임 시작', wait: '불러오는 중…', cut: '대여점 파일에 이 게임의 데이터가 일부 빠져 있습니다.',
+    damaged: '이 게임의 데이터가 손상됐습니다.', trouble: '이 기기에서 게임을 꺼내지 못했습니다.',
+    repair: '이 게임만 다시 받기', separate: '아래 버튼으로 다시 받아 새 파일을 열어 주세요.',
+    byMail: '다운로드가 안 되면 메일 제목에 「游戏」만 쓰고 본문은 비워서 보내세요.',
+    request: '받은 메일에 이 게임이 없으면 숫자 「{n}」만 적어 답장하세요.',
     send: '게임이 전부 들어 있는 파일입니다. 이 사이트가 안 열리는 사람에게 보내 주세요.', whole: '대여점 파일 ({mb}\u00a0MB)', shut: '닫기', hub: '게임이 전부 이 파일 안에 들어 있습니다. 인터넷이 없어도 됩니다.',
     updated: '업데이트 {at}', news: '업데이트 내용', report: '오류 신고', ask: '어디서 어떻게 안 되는지 적어 주세요.', info: '같이 보내는 정보', mail: '메일 보내기', copyAll: '내용 복사', back: '돌아가기', mailHelp: '메일 앱이 안 열리면 「내용 복사」를 눌러서 아래 주소로 보내 주세요.' },
   en: { title: 'Hyeomgyu Rental Shop', name: 'Rental Shop', download: 'Download', copy: 'Copy link', copied: 'Copied', no: 'Downloads not available in Korea',
     once: 'Download it once and you can play without the internet.', how: 'How to open', android: 'Android', androidHow: 'Tap the downloaded file and open it in a browser.',
     iphone: 'iPhone · iPad', iphoneHow: 'Get the free app Documents and open the downloaded file in it.', pc: 'Computer', pcHow: 'Double-click the downloaded file.',
-    play: 'Play', wait: 'Loading…', cut: 'The file was not downloaded completely, so this game cannot open.',
+    play: 'Play', wait: 'Loading…', cut: 'Part of this game is missing from the shop file.',
+    damaged: 'This copy of the game is damaged.', trouble: 'This device could not open the game from the shop file.',
+    repair: 'Download just this game', separate: 'Download this game below and open the new file.',
+    byMail: 'If the download fails, send a blank email with just 游戏 in the subject.',
+    request: 'If the email doesn’t include this game, reply with just {n}.',
     send: 'This file has all the games in it. Send it to anyone who cannot open this site.', whole: 'Shop file ({mb}\u00a0MB)', shut: 'Close', hub: 'All the games are inside this file. No internet needed.',
     updated: 'Updated {at}', news: 'What’s new', report: 'Report a problem', ask: 'What went wrong, and where?', info: 'Sent with your message', mail: 'Send email', copyAll: 'Copy text', back: 'Back', mailHelp: 'If your mail app doesn’t open, tap “Copy text” and send it to the address below.' },
   ja: { title: 'ヒョムギュのレンタル店', name: 'レンタル店', download: 'ダウンロード', copy: 'リンクを\u200bコピー', copied: 'コピー\u200bしました', no: '韓国からはダウンロード不可',
     once: '一度ダウンロードすれば、ネットがなくても遊べます。', how: '開き方', android: 'Android', androidHow: 'ダウンロードしたファイルをタップして、ブラウザで開きます。',
     iphone: 'iPhone・iPad', iphoneHow: '無料アプリの Documents を入れて、ダウンロードしたファイルをそのアプリで開きます。', pc: 'パソコン', pcHow: 'ダウンロードしたファイルをダブルクリックします。',
-    play: '遊ぶ', wait: '読み込み中…', cut: 'ファイルが最後までダウンロードされていないため、このゲームは開けません。',
+    play: '遊ぶ', wait: '読み込み中…', cut: 'レンタル店のファイルにこのゲームのデータが一部入っていません。',
+    damaged: 'レンタル店のファイル内でこのゲームのデータが壊れています。', trouble: 'この端末ではゲームを取り出せませんでした。',
+    repair: 'このゲームだけ\u200b再ダウンロード', separate: '下のボタンでダウンロードし、新しいファイルを開いてください。',
+    byMail: 'ダウンロードできない場合は、件名に「游戏」とだけ入力し、本文を空欄にしてメールを送ってください。',
+    request: '届いたメールにこのゲームがなければ、そのメールに「{n}」とだけ返信してください。',
     send: 'ゲームが全部入ったファイルです。このサイトを開けない人に送ってください。', whole: 'レンタル店の\u200bファイル ({mb}\u00a0MB)', shut: '閉じる', hub: 'ゲームは全部このファイルに入っています。ネットがなくても遊べます。',
     updated: '{at} 更新', news: '更新内容', report: '不具合を報告', ask: 'どこで何がうまくいかないか書いてください。', info: '一緒に送る情報', mail: 'メールを送る', copyAll: '内容をコピー', back: '戻る', mailHelp: 'メールアプリが開かないときは「内容をコピー」を押して、下のアドレスに送ってください。' },
   'zh-Hans': { title: 'Hyeomgyu 租碟店', name: '租碟店', download: '下载', copy: '复制链接', copied: '已复制', no: '韩国地区不可下载',
     once: '下载一次，以后没有网也能玩。', how: '打开方法', android: '安卓', androidHow: '点下载好的文件，用浏览器打开。',
     iphone: 'iPhone · iPad', iphoneHow: '先装免费的 Documents，再用它打开下载好的文件。', pc: '电脑', pcHow: '双击下载好的文件。',
-    play: '开始游戏', wait: '加载中…', cut: '文件没有下载完整，这个游戏打不开。',
+    play: '开始游戏', wait: '加载中…', cut: '租碟店文件里缺少这个游戏的部分数据。',
+    damaged: '这个游戏的数据已损坏。', trouble: '这台设备无法从租碟店文件中提取游戏。',
+    repair: '只下载此游戏', separate: '请点下方按钮重新下载，再打开新文件。',
+    byMail: '如果下载不了，请发邮件到下面的邮箱，标题只写「游戏」，正文留空。',
+    request: '如果收到的邮件里没有这个游戏，请直接回复那封邮件，只写数字 {n}。',
     send: '这个文件里有全部游戏。有人打不开这个网站的话，把它发给他。', whole: '租碟店文件 ({mb}\u00a0MB)', shut: '关闭', hub: '全部游戏都在这个文件里，没有网也能玩。',
     updated: '{at} 更新', news: '更新内容', report: '反馈问题', ask: '请写下在哪里、出了什么问题。', info: '一起发送的信息', mail: '发送邮件', copyAll: '复制内容', back: '返回', mailHelp: '如果邮件应用没有打开，请点「复制内容」，再发到下面的邮箱。' },
   'zh-Hant': { title: 'Hyeomgyu 出租店', name: '出租店', download: '下載', copy: '複製連結', copied: '已複製', no: '韓國地區無法下載',
     once: '下載一次，以後沒有網路也能玩。', how: '開啟方法', android: 'Android', androidHow: '點下載好的檔案，用瀏覽器打開。',
     iphone: 'iPhone · iPad', iphoneHow: '先安裝免費的 Documents，再用它打開下載好的檔案。', pc: '電腦', pcHow: '雙擊下載好的檔案。',
-    play: '開始遊戲', wait: '載入中…', cut: '檔案沒有下載完整，這個遊戲打不開。',
+    play: '開始遊戲', wait: '載入中…', cut: '出租店檔案裡缺少這個遊戲的部分資料。',
+    damaged: '這個遊戲的資料已損毀。', trouble: '這台裝置無法從出租店檔案中取出遊戲。',
+    repair: '只下載此遊戲', separate: '請按下方按鈕重新下載，再開啟新檔案。',
+    byMail: '如果無法下載，請寄信到下方信箱，主旨只填簡體字「游戏」，內文留空。',
+    request: '如果收到的信裡沒有這個遊戲，請直接回覆那封信，只填數字 {n}。',
     send: '這個檔案裡有全部遊戲。有人打不開這個網站的話，把它傳給他。', whole: '出租店檔案 ({mb}\u00a0MB)', shut: '關閉', hub: '全部遊戲都在這個檔案裡，沒有網路也能玩。',
     updated: '{at} 更新', news: '更新內容', report: '回報問題', ask: '請寫下在哪裡、出了什麼問題。', info: '一起傳送的資訊', mail: '寄送郵件', copyAll: '複製內容', back: '返回', mailHelp: '如果郵件應用程式沒有打開，請按「複製內容」，再寄到下面的信箱。' }
 };
@@ -278,14 +305,32 @@ const text = createGameI18n({
   let want = filed ? '' : (/^#get=([\w-]+)$/.exec(location.hash) || [])[1] || ''; if (want) history.replaceState(null, '', location.pathname + location.search); // 카카오톡에서 넘어온 사람은 고른 것을 바로 받는다
   const picture = (img, id) => { img.src = window.RENTAL_ART ? RENTAL_ART[id] : 'packs/' + id + '.webp'; };
 
+  // 손상된 팩에서 다시 꺼내지 않는다. 사용자가 직접 눌렀을 때만 개별 배포 파일을 연다.
+  // 안내와 메일도 .get 안에 두어 기존 지역별 다운로드 규칙을 그대로 따른다.
+  function recovery(box, reason, saveOnly = false) {
+    const id = box.dataset.pack, get = box.querySelector('a.get'), play = box.querySelector('.play');
+    if (!saveOnly) play.hidden = play.disabled = true;
+    if (get.classList.contains('repair')) return;
+    const notice = make('div', 'get recovery');
+    notice.setAttribute('role', 'alert');
+    box.insertBefore(notice, play);
+    text.bind(make('p', '', notice), 'rental.' + reason);
+    text.bind(make('p', '', notice), 'rental.separate');
+    get.classList.add('repair');
+    text.bind(get, 'rental.repair');
+    const help = make('div', 'get recovery', box), n = RENTAL_PACKS.findIndex(p => p.id === id) + 1;
+    text.bind(make('p', '', help), 'rental.byMail');
+    const mail = make('a', '', help);
+    mail.textContent = $('mail').textContent;
+    mail.href = 'mailto:' + mail.textContent + '?subject=' + encodeURIComponent('游戏');
+    text.bind(make('p', '', help), 'rental.request', { n });
+    if (errors.length < 5) errors.push(id + ' / ' + reason);
+  }
+
   // 다운로드 · 링크 복사 · 막았을 때 한국에서 대신 나오는 빨간 판. 대여점 파일에서는 그 위에 「게임 시작」
   function counter(box, file, id, name, values) {
     box.textContent = ''; box.dataset.pack = id;
-    if (S) {
-      const play = make('button', 'btn get play', box); play.type = 'button';
-      const look = () => { const s = S.state(id); play.disabled = s !== 'here'; play.classList.toggle('short', s === 'cut'); text.bind(play, { here: 'rental.play', coming: 'rental.wait', cut: 'rental.cut' }[s]); if (s === 'coming' && play.isConnected) setTimeout(look, 250); }; look(); // 큰 파일이라 뒤쪽 게임은 아직 읽는 중일 수 있고, 파일이 중간에 끊겨 못 왔을 수도 있다
-      play.addEventListener('click', () => { play.disabled = true; text.bind(play, 'rental.wait'); setTimeout(() => { if (!begin(id)) text.bind(play, 'rental.cut'); }, 40); });
-    }
+    const play = S && make('button', 'btn get play', box);
     const get = make('a', 'btn get', box), copy = make('button', 'btn copy', box), no = make('button', 'btn no', box); let back = 0;
     text.bind(get, name, values); get.href = FROM + file; get.rel = 'noopener'; if (filed) get.target = '_blank';
     near.then(same => { if (same(id)) { get.href = NEAR + id + '.bin'; get.download = file; } if (want === id) { want = ''; if (getComputedStyle(get).display !== 'none') get.click(); } });
@@ -295,7 +340,33 @@ const text = createGameI18n({
       document.addEventListener('visibilitychange', () => clearTimeout(stay), { once: true });
       location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname + '#get=' + id);
     });
-    if (S) get.addEventListener('click', e => { if (S.state(id) === 'here') { e.preventDefault(); S.save(id); } }); // 이 파일 안에 든 것을 꺼내 준다
+    if (S) {
+      play.type = 'button';
+      const look = () => {
+        if (!play.isConnected || play.hidden) return;
+        const s = S.state(id);
+        if (s === 'coming') get.setAttribute('aria-disabled', 'true');
+        else get.removeAttribute('aria-disabled');
+        if (s === 'cut' || s === 'damaged') return recovery(box, s);
+        play.disabled = s === 'coming';
+        text.bind(play, play.disabled ? 'rental.wait' : 'rental.play');
+        if (play.disabled) setTimeout(look, 250);
+      };
+      look();
+      play.addEventListener('click', () => {
+        play.disabled = true;
+        text.bind(play, 'rental.wait');
+        setTimeout(() => { if (!deal.hidden && play.isConnected && !play.hidden) begin(id); }, 40);
+      });
+      get.addEventListener('click', e => {
+        if (get.classList.contains('repair')) return;
+        e.preventDefault();
+        if (get.hasAttribute('aria-disabled')) return;
+        try { S.save(id); } catch (err) {
+          failed(id, err, true);
+        }
+      });
+    }
     copy.type = no.type = 'button'; text.bind(copy, 'rental.copy'); copy.setAttribute('aria-live', 'polite');
     text.bind(no, 'rental.no'); no.dataset.hgNo = id;
     copy.addEventListener('click', async () => {
@@ -338,8 +409,19 @@ const text = createGameI18n({
   if (!filed && history.state && history.state.pack) history.replaceState(null, '');
 
   // 대여점 파일에서 게임 열기. 게임이 화면을 넘겨받으면 계산대를 치우고, 돌아오면 고른 팩에 초점을 둔다
+  function failed(id, err, saving = false) {
+    // 새로고침으로 게임에 돌아가던 중이라면 빈 화면에 남지 않게 해당 팩을 다시 연다.
+    if (deal.hidden) {
+      S.leave();
+      const i = RENTAL_PACKS.findIndex(p => p.id === id);
+      if (i < 0) return;
+      open(RENTAL_PACKS[i], shelf.children[i]);
+    }
+    if (errors.length < 5 && !err.packState) errors.push(id + ' / ' + err.message);
+    recovery($('dealButtons'), err.packState || 'trouble', saving && !err.packState);
+  }
   function begin(id, more) {
-    try { S.title = say('game.' + id); S.play(id, more); return true; } catch (e) { errors.push(e.message); return false; }
+    try { S.title = say('game.' + id); S.play(id, more); } catch (e) { failed(id, e); }
   }
   if (S) { S.opened = () => { from = null; shut(); }; S.resume = begin; S.closed = id => { const cell = shelf.children[RENTAL_PACKS.findIndex(p => p.id === id)]; if (cell) cell.focus({ preventScroll: true }); }; }
 

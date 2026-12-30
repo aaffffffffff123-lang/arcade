@@ -259,7 +259,7 @@ async function checkShop(read,compile,baseline){
     },writeFileSync(f,s){eq(f,'result','unexpected write');output=s;}};
     await compile(bodyOf(src),{fs,path:pathMock,process:{argv:['node','shop','/app','/games','result']},
       URL:class{constructor(k){this.k=k;}toString(){return this.k;}},
-      zlib:{deflateRawSync:()=> 'UVQ='},esbuild:{build:async()=>({outputFiles:[{text:'/* opener */'}]}),transform:async code=>({code})},embed:async()=>({css:''}),console:{log(){}},Buffer:{byteLength:s=>s.length}});
+      zlib:{deflateRawSync:()=> 'UVQ=',crc32:()=> 1315852938},esbuild:{build:async()=>({outputFiles:[{text:'/* opener */'}]}),transform:async code=>({code})},embed:async()=>({css:''}),console:{log(){}},Buffer:{byteLength:s=>s.length}});
     ok(output,'shop not written');return output;
   }
   preflight(html);

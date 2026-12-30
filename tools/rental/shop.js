@@ -10,11 +10,37 @@ import { inflateSync } from 'fflate';
   var fail = function () { H.classList.add('still'); D.getElementById('still').setAttribute('data-s', D.getElementById('end') ? 'no' : 'cut'); };
 
   // ── 게임 꺼내기 ─────────────────────────────────
-  var box = function (id) { return D.querySelector('script[data-g="' + id + '"]'); };
-  // 게임이 여기까지 왔는지. here 왔다   coming 아직 읽는 중   cut 파일이 중간에 끊겨서 못 왔다
-  S.state = function (id) { var b = box(id); return b && b.textContent.length === +b.getAttribute('data-n') ? 'here' : D.readyState === 'loading' ? 'coming' : 'cut'; };
+  // 선택한 게임만 확인한다. 페이지를 열 때 모든 게임을 풀거나 메모리에 따로 보관하지 않는다.
+  var table = new Uint32Array(256);
+  for (var j = 0; j < 256; j++) {
+    var c = j;
+    for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+    table[j] = c;
+  }
+  var inspect = function (id) {
+    var b = /^[\w-]+$/.test(id) && D.querySelector('script[data-g="' + id + '"]');
+    var data = b && b.textContent, n = b && Number(b.getAttribute('data-n'));
+    if (!b || data.length < n) return { state: D.readyState === 'loading' ? 'coming' : 'cut' };
+    if (!n || data.length !== n) return { state: 'damaged' };
+    var crc = -1;
+    for (var i = 0; i < n; i++) {
+      var code = data.charCodeAt(i);
+      if (code > 127) return { state: 'damaged' };
+      crc = (crc >>> 8) ^ table[(crc ^ code) & 255];
+    }
+    if (String((~crc) >>> 0) !== b.getAttribute('data-crc')) return { state: 'damaged' };
+    return { state: 'here', data: data };
+  };
+  S.state = function (id) { return inspect(id).state; };
   var text = function (id) {
-    var s = atob(box(id).textContent), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    // 선택 후 본문이 바뀌었어도, 검사한 문자열만 실행하거나 저장한다.
+    var pack = inspect(id);
+    if (pack.state !== 'here') {
+      var error = new Error(pack.state);
+      error.packState = pack.state;
+      throw error;
+    }
+    var s = atob(pack.data), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
     return new TextDecoder().decode(inflateSync(a));
   };
   // 게임 하나만 따로 파일로 받기
@@ -94,7 +120,7 @@ import { inflateSync } from 'fflate';
     if (S.closed) S.closed(id);
   };
   // 게임이 다른 화면으로 옮겨 가려고 저를 처음부터 다시 열어 달라는 것
-  S.again = function (more) { if (!now) return; more = copy(more); rest[now] = more.d; if (S.whole) { tell(more); return location.reload(); } var id = now, n = turn; setTimeout(function () { if (turn === n && now === id) S.play(id, more); }, 0); };
+  S.again = function (more) { if (!now) return; more = copy(more); rest[now] = more.d; if (S.whole) { tell(more); return location.reload(); } var id = now, n = turn; setTimeout(function () { if (turn === n && now === id) S.resume(id, more); }, 0); };
   // 폰의 뒤로 가기. 초점이 게임 창에 있으면 게임이 듣고, 이 문서에 남아 있으면 여기서 듣고 게임에 넘긴다
   var hear = function () {
     if (ear || !W.CloseWatcher || !W.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
@@ -108,7 +134,7 @@ import { inflateSync } from 'fflate';
     if (named.shop) { rest = named.rest || {}; mem = named.mem || {}; if (named.pk) rest[named.pk] = named.d || {}; }
     try { S.shelf(); } catch (e) { if (W.console) console.error(e); return fail(); }
     H.classList.remove('still');
-    if (named.shop && named.pk && S.state(named.pk) === 'here') {
+    if (named.shop && named.pk && W.RENTAL_PACKS.some(function (p) { return p.id === named.pk; })) {
       var more = named.go ? { d: named.d, go: named.go, trail: named.trail, way: named.way, writes: named.writes } : {};
       more.s = named.s; more.prior = named.prior;
       S.resume(named.pk, more);
