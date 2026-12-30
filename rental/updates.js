@@ -15,6 +15,7 @@
   const stuck = w('받은 파일이 앱에 따라 「불러오는 중」에서 멈추던 문제 고침', 'Fixed downloaded files getting stuck on “Loading…” in some apps', 'ダウンロードしたファイルが、アプリによって「読み込み中」のまま止まる不具合を修正', '修复下载的文件在某些应用里一直停在「加载中」的问题', '修正下載的檔案在某些應用程式裡一直停在「載入中」的問題');
   const apps = w('받은 파일이 안 열리던 앱에서도 열리게 고침', 'Downloaded files now open in apps where they used to get stuck', 'ダウンロードしたファイルが、開けなかったアプリでも開けるように修正', '下载的文件在以前打不开的应用里也能打开了', '下載的檔案在以前打不開的應用程式裡也能開啟了');
   const back = w('받은 파일에서 폰의 뒤로 가기를 누르면 게임이 꺼지던 문제 고침', 'Fixed the phone’s back button closing the game in downloaded files', 'ダウンロードしたファイルで、スマホの「戻る」を押すとゲームが閉じる不具合を修正', '修复下载的文件里按手机返回键会退出游戏的问题', '修正下載的檔案裡按手機返回鍵會退出遊戲的問題');
+  const sound = w('오래 하면 소리가 끊길 수 있던 문제 고침', 'Fixed sound that could break up during long play', '長く遊ぶと音が途切れることがある不具合を修正', '修复玩久了声音可能断断续续的问题', '修正玩久了聲音可能斷斷續續的問題');
 
   window.RENTAL_UPDATES = {
     'belittle': [
@@ -34,8 +35,8 @@
       ['2026-12-25 08:26', w('쓰레기통 안에서 바닥이 깜빡이던 문제 고침', 'Fixed the floor flickering inside the trash can', 'ゴミ箱の中で床がちらつく不具合を修正', '修复垃圾桶里地面闪烁的问题', '修正垃圾桶裡地面閃爍的問題')],
       ['2026-12-24 01:48', w('블록끼리 겹치거나 판을 뚫고 나오던 문제 고침', 'Fixed blocks overlapping each other or poking through the board', 'ブロック同士が重なったり、盤面を突き抜けたりする不具合を修正', '修复方块互相重叠或穿出盘面的问题', '修正方塊互相重疊或穿出盤面的問題')]
     ],
-    'lean-on-me': [['2026-12-28 01:06', back], ['2026-12-27 22:37', apps], ['2026-12-27 03:08', stuck], ['2026-12-25 13:59', black], ['2026-12-23 01:08', flicker], ['2026-12-22 00:50', layout]],
-    'pull-together': [['2026-12-27 22:37', apps], ['2026-12-27 03:08', stuck], ['2026-12-25 13:59', black], ['2026-12-23 01:08', flicker], ['2026-12-22 00:50', layout]],
+    'lean-on-me': [['2026-12-30 21:53', sound], ['2026-12-28 01:06', back], ['2026-12-27 22:37', apps], ['2026-12-27 03:08', stuck], ['2026-12-25 13:59', black], ['2026-12-23 01:08', flicker], ['2026-12-22 00:50', layout]],
+    'pull-together': [['2026-12-30 21:53', sound], ['2026-12-27 22:37', apps], ['2026-12-27 03:08', stuck], ['2026-12-25 13:59', black], ['2026-12-23 01:08', flicker], ['2026-12-22 00:50', layout]],
     'plucking-negative-energy': [
       ['2026-12-30 08:27', w('아직 차례가 아닌 손님이 뒤에 보이고, 다음 손님이 한참 걸려 걸어오던 문제 고침', 'Fixed a waiting customer showing in the background and the next one taking too long to walk in', '順番待ちのお客さんが後ろに見え、次のお客さんが来るまで時間がかかる不具合を修正', '修复还没轮到的客人出现在后面、下一位客人走过来要等很久的问题', '修正還沒輪到的客人出現在後面、下一位客人走過來要等很久的問題')],
       ['2026-12-29 06:20', w('일본어 제목이 낱말 중간에서 끊기던 문제 고침', 'Fixed the Japanese title breaking in the middle of a word', 'タイトルが単語の途中で改行される不具合を修正', '修复日文标题在单词中间换行的问题', '修正日文標題在單字中間換行的問題')],
