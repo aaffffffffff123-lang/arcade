@@ -399,7 +399,7 @@ const text = createGameI18n({
   }
   function show(box, state) {
     box.hidden = false; document.documentElement.classList.add('open'); box.querySelector('.panel').scrollTop = 0;
-    if (!filed) history.pushState({ pack: state }, ''); else if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; shut(); }; } catch (e) {}
+    if (!filed) history.pushState({ pack: state }, ''); else if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; shut(); }; } catch (e) {} else S.hold();
   }
   function shut() { if (deal.hidden && bug.hidden) return; deal.hidden = bug.hidden = true; document.documentElement.classList.remove('open'); if (from) { from.classList.remove('out'); from.focus({ preventScroll: true }); } if (watcher) { watcher.destroy(); watcher = null; } }
   const leave = () => { if (!filed && history.state && history.state.pack) history.back(); else shut(); };

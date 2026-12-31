@@ -79,6 +79,7 @@ import { inflateSync } from 'fflate';
   var whole = function (h) {
     if (D.readyState === 'loading') { var n = turn; return setTimeout(function () { if (n === turn) whole(h); }, 100); }
     way = 2; S.whole = true; if (el) el.remove(); el = null; try { D.open(); } catch (e) { S.whole = false; return fail(); }
+    W.addEventListener('popstate', pop); S.hold(); // 문서를 새로 쓰면 걸어 둔 것이 풀린다
     chunks(D, h, function () { return true; });
   };
   var put = function (h, tag) {
@@ -122,10 +123,18 @@ import { inflateSync } from 'fflate';
   // 게임이 다른 화면으로 옮겨 가려고 저를 처음부터 다시 열어 달라는 것
   S.again = function (more) { if (!now) return; more = copy(more); rest[now] = more.d; if (S.whole) { tell(more); return location.reload(); } var id = now, n = turn; setTimeout(function () { if (turn === n && now === id) S.resume(id, more); }, 0); };
   // 폰의 뒤로 가기. 초점이 게임 창에 있으면 게임이 듣고, 이 문서에 남아 있으면 여기서 듣고 게임에 넘긴다
+  var pass = function () { if (!now) return; try { (el ? el.contentWindow : W).postMessage({ __shop: 'back' }, '*'); if (el) el.focus(); } catch (e) { } setTimeout(function () { if (now) hear(); }, 0); };
   var hear = function () {
-    if (ear || !W.CloseWatcher || !W.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
-    try { ear = new CloseWatcher(); ear.onclose = function () { ear = null; if (!now) return; try { el.contentWindow.postMessage({ __shop: 'back' }, '*'); el.focus(); } catch (e) { } setTimeout(function () { if (now) hear(); }, 0); }; } catch (e) { ear = null; }
+    if (!W.CloseWatcher) return S.hold();
+    if (ear || !el || !W.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+    try { ear = new CloseWatcher(); ear.onclose = function () { ear = null; pass(); }; } catch (e) { ear = null; }
   };
+  // CloseWatcher 가 없는 브라우저(크롬 126 이전, 중국 폰에 깔려 나오는 것들)에서 뒤로 가기를 누르면 파일이 통째로 닫힌다. 방문 기록을 한 칸 쌓아 두고, 그 칸이 빠지면 뒤로 가기를 누른 것으로 듣는다.
+  // 화면의 단추로 진열장에 돌아오면 한 칸이 남는데, 다음에 여는 팩이나 게임이 그 칸을 그대로 쓴다
+  var mine = function (s) { return !!(s && s.shop); }, kept = false; try { kept = mine(history.state); } catch (e) { }
+  S.hold = function () { if (W.CloseWatcher || kept) return; try { history.pushState({ shop: 1 }, ''); kept = true; } catch (e) { } };
+  var pop = function (e) { var was = kept; kept = mine(e.state); if (was && !kept) pass(); };
+  W.addEventListener('popstate', pop);
 
   // ── 처음 ───────────────────────────────────────
   // 첫 게임이 읽히면 안내 화면이 한 번 그려진 다음 진열장을 꾸민다. 스크립트를 막거나 읽다가 멈추는 앱에서는 안내 화면이 그대로 남는다. 나머지 게임은 그 뒤로도 읽힌다
